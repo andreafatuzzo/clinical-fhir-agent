@@ -1,0 +1,17 @@
+# Dependabot version updates: GitHub Actions only, one grouped PR into develop per week.
+# Python dependencies in uv.lock are updated deliberately, because a new version of a runtime
+# package changes the software the evaluation reports describe (docs/regulatory/soup.md).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "develop"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    groups:
+      ci-actions:
+        patterns:
+          - "*"
