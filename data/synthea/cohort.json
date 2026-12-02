@@ -1,0 +1,19 @@
+{
+  "generator": {
+    "name": "Synthea",
+    "version": "4.0.0",
+    "jar": "synthea-with-dependencies.jar",
+    "jar_url": "https://github.com/synthetichealth/synthea/releases/download/v4.0.0/synthea-with-dependencies.jar",
+    "jar_sha256": "ed43c20ad40ba5c3bc724503a5af032715fe3c491620b766148e7c2361e6ecc1"
+  },
+  "population": 50,
+  "seed": 20261202,
+  "clinician_seed": 20261202,
+  "reference_date": "2026-12-01",
+  "properties": {
+    "generate.only_alive_patients": "true",
+    "generate.thread_pool_size": "1",
+    "exporter.years_of_history": "10",
+    "exporter.fhir.excluded_resources": "Claim,ExplanationOfBenefit,Provenance,ImagingStudy,Media,SupplyDelivery"
+  }
+}
