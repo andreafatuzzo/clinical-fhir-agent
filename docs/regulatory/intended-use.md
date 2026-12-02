@@ -1,6 +1,6 @@
 # Intended use and safety classification
 
-_Inspired by IEC 62304 §4.3 and ISO 14971 §5.2. Version 0.1, 2026-12-02. Status: draft, awaiting confirmation by the project owner (OP-006)._
+_Inspired by IEC 62304 §4.3 and ISO 14971 §5.2. Version 0.1, 2026-12-02. Status: confirmed by the project owner on 2026-12-02 (closes OP-006)._
 
 ## 1. What this software is
 
@@ -32,7 +32,7 @@ To choose a proportionate process, the project reasons as if the agent were a pr
 - Under the EU MDR (Annex VIII, Rule 11), software that provides information used to take decisions with diagnostic or therapeutic purposes is at least **Class IIa**.
 - Under IEC 62304, a wrong or missing answer could contribute to a delayed or wrong treatment decision, with a human clinician in the loop: **software safety Class B** is assumed for the process.
 
-These assumptions only scale the documentation and verification effort of this project (OP-006). They are not a regulatory claim.
+These assumptions only scale the documentation and verification effort of this project. They are not a regulatory claim.
 
 ## 5. Reasonably foreseeable misuse
 

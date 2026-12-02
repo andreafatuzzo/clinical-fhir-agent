@@ -1,6 +1,6 @@
 # Software Requirements Specification
 
-_Inspired by IEC 62304 §5.2. Version 0.1, 2026-12-02. Status: draft of the Milestone 0 requirements, awaiting confirmation by the project owner._
+_Inspired by IEC 62304 §5.2. Version 0.1, 2026-12-02. Status: Milestone 0 requirements SRS-001 to SRS-004 confirmed by the project owner on 2026-12-02._
 
 ## Conventions
 
@@ -14,7 +14,7 @@ _Inspired by IEC 62304 §5.2. Version 0.1, 2026-12-02. Status: draft of the Mile
 
 | Version | Date | Changes |
 |---|---|---|
-| 0.1 | 2026-12-02 | First draft: SRS-001 to SRS-004 (Milestone 0, synthetic cohort and loading) |
+| 0.1 | 2026-12-02 | First version: SRS-001 to SRS-004 (Milestone 0, synthetic cohort and loading). Confirmed by the project owner on 2026-12-02 |
 
 ## Requirements
 

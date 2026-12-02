@@ -1,6 +1,6 @@
 # Risk analysis
 
-_Inspired by ISO 14971:2019. Version 0.1, 2026-12-02. Status: draft, awaiting confirmation by the project owner (scales and acceptability: OP-004)._
+_Inspired by ISO 14971:2019. Version 0.1, 2026-12-02. Status: scales and acceptability rule confirmed by the project owner on 2026-12-02 (closes OP-004); hazards HAZ-002 to HAZ-007 get their risk controls from Milestone 1._
 
 ## Conventions
 
@@ -13,7 +13,7 @@ _Inspired by ISO 14971:2019. Version 0.1, 2026-12-02. Status: draft, awaiting co
 
 | Version | Date | Changes |
 |---|---|---|
-| 0.1 | 2026-12-02 | First draft: HAZ-001 to HAZ-007; RC-001, RC-002 (Milestone 0) |
+| 0.1 | 2026-12-02 | First version: HAZ-001 to HAZ-007; RC-001, RC-002 (Milestone 0). Scales and acceptability confirmed by the project owner (OP-004) |
 
 ## Scope
 
@@ -39,7 +39,7 @@ Hazards of the system as a whole, as if it were used as described in [`intended-
 | P3 Occasional | Likely to happen sometimes |
 | P4 Frequent | Expected to happen regularly |
 
-**Acceptability (draft, OP-004):** S3–S4 with P3–P4 not acceptable; S3–S4 with P1–P2 acceptable only with risk controls verified; S1–S2 acceptable.
+**Acceptability:** S3–S4 with P3–P4 not acceptable; S3–S4 with P1–P2 acceptable only with risk controls verified; S1–S2 acceptable.
 
 ## Hazards
 

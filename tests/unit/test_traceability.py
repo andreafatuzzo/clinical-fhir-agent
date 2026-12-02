@@ -139,8 +139,9 @@ def test_unknown_milestone_and_item_fail(tmp_path: Path) -> None:
     assert any("software item 'ui'" in e for e in errors)
 
 
-def test_closed_open_point_not_listed(tmp_path: Path) -> None:
-    root = make_repo(tmp_path, ops=OPS.replace("| Open |", "| Closed |"))
+@pytest.mark.parametrize("status", ["| Closed |", "| Closed | Decided: 50 patients |"])
+def test_closed_open_point_not_listed(tmp_path: Path, status: str) -> None:
+    root = make_repo(tmp_path, ops=OPS.replace("| Open |", status))
     assert "OP-001" not in tr.render(tr.build(root))
 
 

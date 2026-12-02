@@ -22,5 +22,5 @@ A model is SOUP: its behaviour is not specified by its supplier in a verifiable 
 
 | Name | Version | Purpose | Notes |
 |---|---|---|---|
-| Synthea | To be pinned (OP-005) | Generates the synthetic cohort | Run once; output committed with its manifest (SRS-001) |
-| HAPI FHIR JPA server | To be pinned with the container image digest | Local FHIR R4 server for development, tests and evaluation | Docker image; never exposed beyond localhost |
+| Synthea | v4.0.0 (`synthea-with-dependencies.jar` of the GitHub release) | Generates the synthetic cohort | Run once; output committed with its manifest (SRS-001) |
+| HAPI FHIR JPA server | `hapiproject/hapi:v8.12.0-2@sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e` | Local FHIR R4 server for development, tests and evaluation | Docker image; bound to localhost only |

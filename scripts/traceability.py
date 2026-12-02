@@ -119,7 +119,7 @@ def build(root: Path) -> Model:
     ops: dict[str, tuple[str, bool]] = {}
     for m in OP_ROW.finditer(op_text):
         cells = [c.strip() for c in m.group(2).split("|")]
-        ops[m.group(1)] = (m.group(2), not (cells and cells[-2:-1] == ["Closed"]))
+        ops[m.group(1)] = (m.group(2), "Closed" not in cells)
     milestones = set(MILESTONE_ROW.findall((reg / "milestones.md").read_text(encoding="utf-8")))
     defined = set(reqs) | risk_ids | set(ops)
 
