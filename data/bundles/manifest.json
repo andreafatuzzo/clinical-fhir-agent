@@ -1,0 +1,978 @@
+{
+  "schema_version": 1,
+  "generator": {
+    "name": "Synthea",
+    "version": "4.0.0",
+    "jar_sha256": "ed43c20ad40ba5c3bc724503a5af032715fe3c491620b766148e7c2361e6ecc1"
+  },
+  "seed": 20261202,
+  "clinician_seed": 20261202,
+  "reference_date": "2026-12-01",
+  "configuration": {
+    "population": 50,
+    "properties": {
+      "generate.only_alive_patients": "true",
+      "generate.thread_pool_size": "1",
+      "exporter.years_of_history": "10",
+      "exporter.fhir.excluded_resources": "Claim,ExplanationOfBenefit,Provenance,ImagingStudy,Media,SupplyDelivery"
+    },
+    "arguments": [
+      "-p",
+      "50",
+      "-s",
+      "20261202",
+      "-cs",
+      "20261202",
+      "-r",
+      "20261201",
+      "--generate.only_alive_patients=true",
+      "--generate.thread_pool_size=1",
+      "--exporter.years_of_history=10",
+      "--exporter.fhir.excluded_resources=Claim,ExplanationOfBenefit,Provenance,ImagingStudy,Media,SupplyDelivery"
+    ],
+    "normalization_version": 1
+  },
+  "resource_counts": {
+    "AllergyIntolerance": 88,
+    "CarePlan": 146,
+    "CareTeam": 146,
+    "Condition": 1565,
+    "Device": 48,
+    "DiagnosticReport": 4112,
+    "DocumentReference": 2286,
+    "Encounter": 2286,
+    "Immunization": 731,
+    "Location": 151,
+    "Medication": 114,
+    "MedicationAdministration": 114,
+    "MedicationRequest": 928,
+    "Observation": 14630,
+    "Organization": 150,
+    "Patient": 50,
+    "Practitioner": 150,
+    "PractitionerRole": 150,
+    "Procedure": 4865
+  },
+  "bundles": [
+    {
+      "file": "organizations.json",
+      "sha256": "b415b606f6526b0a29c72b46d5b7a020d1d439cc8539d6c06990c558c0906b24",
+      "resource_counts": {
+        "Location": 151,
+        "Organization": 150
+      }
+    },
+    {
+      "file": "practitioners.json",
+      "sha256": "407d7cbc6614b3b6e9da72e5917c453f0e1be1e5b0e48259fd10ac047b1e7f83",
+      "resource_counts": {
+        "Practitioner": 150,
+        "PractitionerRole": 150
+      }
+    },
+    {
+      "file": "patient-0049097a-1768-6479-a449-84ebc3a19a4f.json",
+      "sha256": "511e95a789701b8888535a301e4976a8263cfe167fda7a57bf7b11e7971bf8a9",
+      "resource_counts": {
+        "Condition": 21,
+        "Device": 1,
+        "DiagnosticReport": 35,
+        "DocumentReference": 18,
+        "Encounter": 18,
+        "Immunization": 11,
+        "MedicationRequest": 1,
+        "Observation": 101,
+        "Patient": 1,
+        "Procedure": 57
+      }
+    },
+    {
+      "file": "patient-02466743-da6f-7c81-f621-2c16b75ed893.json",
+      "sha256": "6c3fd52b72f0490a1ad2a2cb68de821ed04e387b864a989ac86dc455055245d7",
+      "resource_counts": {
+        "CarePlan": 1,
+        "CareTeam": 1,
+        "Condition": 10,
+        "DiagnosticReport": 26,
+        "DocumentReference": 20,
+        "Encounter": 20,
+        "Immunization": 21,
+        "MedicationRequest": 1,
+        "Observation": 116,
+        "Patient": 1,
+        "Procedure": 31
+      }
+    },
+    {
+      "file": "patient-078f01b0-d76b-209c-6c43-371ccd48eb3b.json",
+      "sha256": "4e73340d2519bbb929c356365742fe3637ceef468585c86d6143955709924950",
+      "resource_counts": {
+        "AllergyIntolerance": 12,
+        "CarePlan": 6,
+        "CareTeam": 6,
+        "Condition": 37,
+        "Device": 2,
+        "DiagnosticReport": 128,
+        "DocumentReference": 105,
+        "Encounter": 105,
+        "Immunization": 17,
+        "MedicationRequest": 37,
+        "Observation": 194,
+        "Patient": 1,
+        "Procedure": 277
+      }
+    },
+    {
+      "file": "patient-0ff10c39-5e28-9f07-75fe-3645d1259154.json",
+      "sha256": "7f78ae7b27a977e96c2c1366d693c9a3bc630703c757c64d8663d232a0aabbf7",
+      "resource_counts": {
+        "CarePlan": 2,
+        "CareTeam": 2,
+        "Condition": 21,
+        "Device": 1,
+        "DiagnosticReport": 73,
+        "DocumentReference": 29,
+        "Encounter": 29,
+        "Immunization": 13,
+        "Observation": 255,
+        "Patient": 1,
+        "Procedure": 61
+      }
+    },
+    {
+      "file": "patient-11449e4b-cc56-36d4-7993-3e5fc93b09b3.json",
+      "sha256": "482300c8c42454d1093102ecf84cf725a91e0258ae990b264d3112feb8328db5",
+      "resource_counts": {
+        "CarePlan": 1,
+        "CareTeam": 1,
+        "Condition": 24,
+        "DiagnosticReport": 43,
+        "DocumentReference": 23,
+        "Encounter": 23,
+        "Immunization": 14,
+        "Observation": 103,
+        "Patient": 1,
+        "Procedure": 49
+      }
+    },
+    {
+      "file": "patient-164f82d1-d6f3-9dfb-4dad-cecbc5528523.json",
+      "sha256": "2f4787f59e77b9c1ab057c71e3657b67db04a0f0a552b6ca73c984d3da980396",
+      "resource_counts": {
+        "CarePlan": 2,
+        "CareTeam": 2,
+        "Condition": 29,
+        "Device": 2,
+        "DiagnosticReport": 119,
+        "DocumentReference": 86,
+        "Encounter": 86,
+        "Immunization": 13,
+        "Medication": 1,
+        "MedicationAdministration": 1,
+        "MedicationRequest": 3,
+        "Observation": 194,
+        "Patient": 1,
+        "Procedure": 127
+      }
+    },
+    {
+      "file": "patient-1ae82293-5472-9b2e-8209-ad9aa226e6a7.json",
+      "sha256": "1715763c1b01f55d43092b1799833e138fdcb0e1a2461328fe6e1255053bb538",
+      "resource_counts": {
+        "CarePlan": 4,
+        "CareTeam": 4,
+        "Condition": 46,
+        "Device": 2,
+        "DiagnosticReport": 153,
+        "DocumentReference": 38,
+        "Encounter": 38,
+        "Immunization": 15,
+        "Medication": 39,
+        "MedicationAdministration": 39,
+        "MedicationRequest": 63,
+        "Observation": 928,
+        "Patient": 1,
+        "Procedure": 91
+      }
+    },
+    {
+      "file": "patient-1fc85ed9-50b9-1c16-0728-5ca0c83a56c3.json",
+      "sha256": "44c90f28b947f3c9123f31720dd1d2e925983978be202bf19207ffc8218641f7",
+      "resource_counts": {
+        "AllergyIntolerance": 2,
+        "CarePlan": 6,
+        "CareTeam": 6,
+        "Condition": 34,
+        "DiagnosticReport": 133,
+        "DocumentReference": 112,
+        "Encounter": 112,
+        "Immunization": 17,
+        "MedicationRequest": 16,
+        "Observation": 207,
+        "Patient": 1,
+        "Procedure": 194
+      }
+    },
+    {
+      "file": "patient-23807974-9170-02fc-da63-7c0a51dcf858.json",
+      "sha256": "2fe825c8774bf86570bded7558688aeb0ca211205b066280b504c7278e6a5644",
+      "resource_counts": {
+        "CarePlan": 3,
+        "CareTeam": 3,
+        "Condition": 40,
+        "Device": 1,
+        "DiagnosticReport": 80,
+        "DocumentReference": 35,
+        "Encounter": 35,
+        "Immunization": 15,
+        "MedicationRequest": 15,
+        "Observation": 265,
+        "Patient": 1,
+        "Procedure": 81
+      }
+    },
+    {
+      "file": "patient-27716e87-8b7d-4143-5979-50abd3bee4a9.json",
+      "sha256": "e9047cbe27cec58f6c8313151a1ff15d8e1921470c25ad0a0bf8bdbb2e54b357",
+      "resource_counts": {
+        "Condition": 21,
+        "DiagnosticReport": 42,
+        "DocumentReference": 24,
+        "Encounter": 24,
+        "Immunization": 18,
+        "Observation": 139,
+        "Patient": 1,
+        "Procedure": 65
+      }
+    },
+    {
+      "file": "patient-27838ff5-779a-861c-3dc2-b00eb069f89f.json",
+      "sha256": "578b0bfacd59156a932e2261774f39979c1174d80fe80736bd2b805edcc7a415",
+      "resource_counts": {
+        "CarePlan": 2,
+        "CareTeam": 2,
+        "Condition": 32,
+        "Device": 2,
+        "DiagnosticReport": 60,
+        "DocumentReference": 30,
+        "Encounter": 30,
+        "Immunization": 13,
+        "MedicationRequest": 2,
+        "Observation": 197,
+        "Patient": 1,
+        "Procedure": 53
+      }
+    },
+    {
+      "file": "patient-299f95fe-ab77-d5c7-2729-339e9c57a3c1.json",
+      "sha256": "0184d6b571282b5c69ee4c914b771c680164979101b02ffc8ef922be37f2dbfc",
+      "resource_counts": {
+        "AllergyIntolerance": 7,
+        "CarePlan": 2,
+        "CareTeam": 2,
+        "Condition": 15,
+        "DiagnosticReport": 25,
+        "DocumentReference": 23,
+        "Encounter": 23,
+        "Immunization": 33,
+        "Medication": 1,
+        "MedicationAdministration": 1,
+        "MedicationRequest": 6,
+        "Observation": 203,
+        "Patient": 1,
+        "Procedure": 13
+      }
+    },
+    {
+      "file": "patient-2e106d41-e73f-8975-fee8-d1521f07f2de.json",
+      "sha256": "d322f9176f8f82ab6aab4a1b5f108643c068b757fa58f63ec250fb6174309d19",
+      "resource_counts": {
+        "CarePlan": 6,
+        "CareTeam": 6,
+        "Condition": 50,
+        "Device": 2,
+        "DiagnosticReport": 152,
+        "DocumentReference": 84,
+        "Encounter": 84,
+        "Immunization": 13,
+        "MedicationRequest": 22,
+        "Observation": 485,
+        "Patient": 1,
+        "Procedure": 152
+      }
+    },
+    {
+      "file": "patient-2f2fbf45-8d36-bba3-79c8-9f10181297f6.json",
+      "sha256": "e32dc717fdb8ef255619ec49f3c1c162a6606abe354fddac34a5dcd8bc8f7ff4",
+      "resource_counts": {
+        "CarePlan": 1,
+        "CareTeam": 1,
+        "Condition": 20,
+        "DiagnosticReport": 32,
+        "DocumentReference": 17,
+        "Encounter": 17,
+        "Immunization": 13,
+        "MedicationRequest": 2,
+        "Observation": 100,
+        "Patient": 1,
+        "Procedure": 43
+      }
+    },
+    {
+      "file": "patient-49784ce7-6438-b7cd-cf3b-df9371cea9d8.json",
+      "sha256": "6601c3d399a4207a7bf02e0cddbf4712ed73760b5befa9b1bfeb5834e6b8be7c",
+      "resource_counts": {
+        "CarePlan": 3,
+        "CareTeam": 3,
+        "Condition": 25,
+        "Device": 1,
+        "DiagnosticReport": 90,
+        "DocumentReference": 74,
+        "Encounter": 74,
+        "Immunization": 11,
+        "Medication": 4,
+        "MedicationAdministration": 4,
+        "MedicationRequest": 6,
+        "Observation": 120,
+        "Patient": 1,
+        "Procedure": 115
+      }
+    },
+    {
+      "file": "patient-541df76f-a149-0cf7-6dd1-df2bef5dc8f1.json",
+      "sha256": "6cbb490fc5f97b0ae4b25adde2bb11c68c1caca9151ef34277b1631dd5ed9425",
+      "resource_counts": {
+        "AllergyIntolerance": 8,
+        "CarePlan": 4,
+        "CareTeam": 4,
+        "Condition": 47,
+        "DiagnosticReport": 134,
+        "DocumentReference": 111,
+        "Encounter": 111,
+        "Immunization": 15,
+        "Medication": 4,
+        "MedicationAdministration": 4,
+        "MedicationRequest": 36,
+        "Observation": 169,
+        "Patient": 1,
+        "Procedure": 150
+      }
+    },
+    {
+      "file": "patient-59dec487-ace4-e21e-1e6e-9cb4123c0231.json",
+      "sha256": "ace1c73334d4295043256c5862b3b34dccdbc6c89f39378ce6816542c07f5126",
+      "resource_counts": {
+        "AllergyIntolerance": 2,
+        "CarePlan": 3,
+        "CareTeam": 3,
+        "Condition": 22,
+        "Device": 1,
+        "DiagnosticReport": 33,
+        "DocumentReference": 21,
+        "Encounter": 21,
+        "Immunization": 9,
+        "MedicationRequest": 4,
+        "Observation": 71,
+        "Patient": 1,
+        "Procedure": 63
+      }
+    },
+    {
+      "file": "patient-6bf0e831-2743-f928-1f27-aadf0a038ce7.json",
+      "sha256": "e408699a44239e1449341c11c41b2b5bc63a7abdbe1108cae4762609f7ded09c",
+      "resource_counts": {
+        "CarePlan": 2,
+        "CareTeam": 2,
+        "Condition": 19,
+        "DiagnosticReport": 38,
+        "DocumentReference": 23,
+        "Encounter": 23,
+        "Immunization": 12,
+        "MedicationRequest": 3,
+        "Observation": 81,
+        "Patient": 1,
+        "Procedure": 45
+      }
+    },
+    {
+      "file": "patient-6efa795a-37cd-c395-7a0f-b2909844a654.json",
+      "sha256": "b09186da336973c3c8926d13bdb15d0e1278cc6afa23d40f713239430178fe8b",
+      "resource_counts": {
+        "CarePlan": 1,
+        "CareTeam": 1,
+        "Condition": 33,
+        "DiagnosticReport": 93,
+        "DocumentReference": 42,
+        "Encounter": 42,
+        "Immunization": 12,
+        "MedicationRequest": 11,
+        "Observation": 355,
+        "Patient": 1,
+        "Procedure": 76
+      }
+    },
+    {
+      "file": "patient-70b66444-cbda-ee5c-c2eb-847022f9029a.json",
+      "sha256": "798ab3a851fbf3564c07391333ecbb9abef01fdc1e6f8ffc64e39b93796edfc1",
+      "resource_counts": {
+        "CarePlan": 5,
+        "CareTeam": 5,
+        "Condition": 38,
+        "DiagnosticReport": 66,
+        "DocumentReference": 56,
+        "Encounter": 56,
+        "Immunization": 10,
+        "MedicationRequest": 5,
+        "Observation": 75,
+        "Patient": 1,
+        "Procedure": 142
+      }
+    },
+    {
+      "file": "patient-71f6e228-8a85-ccb6-6f1e-5d69ece76cbd.json",
+      "sha256": "c25fb7697600091f1546bb5f987ad62831d79987fedfb499f190eb1ab19aaebc",
+      "resource_counts": {
+        "CarePlan": 2,
+        "CareTeam": 2,
+        "Condition": 25,
+        "Device": 2,
+        "DiagnosticReport": 62,
+        "DocumentReference": 25,
+        "Encounter": 25,
+        "Immunization": 14,
+        "MedicationRequest": 1,
+        "Observation": 230,
+        "Patient": 1,
+        "Procedure": 66
+      }
+    },
+    {
+      "file": "patient-79c85421-510d-cdd7-7601-c6372ee04833.json",
+      "sha256": "7b0b664d4e32ef9e4a214957875994f696bff0c8b2301a64d38dd6900d4f0659",
+      "resource_counts": {
+        "AllergyIntolerance": 9,
+        "CarePlan": 6,
+        "CareTeam": 6,
+        "Condition": 41,
+        "Device": 2,
+        "DiagnosticReport": 101,
+        "DocumentReference": 41,
+        "Encounter": 41,
+        "Immunization": 15,
+        "Medication": 9,
+        "MedicationAdministration": 9,
+        "MedicationRequest": 55,
+        "Observation": 388,
+        "Patient": 1,
+        "Procedure": 163
+      }
+    },
+    {
+      "file": "patient-82ae5edd-35e5-c911-cb03-bed7b3418059.json",
+      "sha256": "6aaf0ad6cebc4cd3dc6f0b2c7f155f5206258ea21cff7b5f192d81c0691b216d",
+      "resource_counts": {
+        "Condition": 10,
+        "Device": 1,
+        "DiagnosticReport": 13,
+        "DocumentReference": 12,
+        "Encounter": 12,
+        "Immunization": 24,
+        "Observation": 101,
+        "Patient": 1,
+        "Procedure": 7
+      }
+    },
+    {
+      "file": "patient-83b96a84-0fa2-e05c-4755-16dc1b001191.json",
+      "sha256": "c18471882a849966f6f7063d7f083c695c617ca9361525cd718af2dfcf372d85",
+      "resource_counts": {
+        "AllergyIntolerance": 2,
+        "CarePlan": 3,
+        "CareTeam": 3,
+        "Condition": 18,
+        "DiagnosticReport": 27,
+        "DocumentReference": 17,
+        "Encounter": 17,
+        "Immunization": 7,
+        "MedicationRequest": 5,
+        "Observation": 67,
+        "Patient": 1,
+        "Procedure": 37
+      }
+    },
+    {
+      "file": "patient-8a90398c-3541-d035-23ed-44bd0f198571.json",
+      "sha256": "cfdc791524ea42020348b7076c79d8cc6fac6d65a5a19d3377c81c3313f4169a",
+      "resource_counts": {
+        "Condition": 7,
+        "DiagnosticReport": 11,
+        "DocumentReference": 10,
+        "Encounter": 10,
+        "Immunization": 24,
+        "MedicationRequest": 2,
+        "Observation": 101,
+        "Patient": 1,
+        "Procedure": 6
+      }
+    },
+    {
+      "file": "patient-8b3215ad-c788-f200-558e-74511866067b.json",
+      "sha256": "c24877d5e02e64805bf4b0af1761ed7c2bc04af623ef1ef0df93f60011270fee",
+      "resource_counts": {
+        "CarePlan": 5,
+        "CareTeam": 5,
+        "Condition": 26,
+        "Device": 2,
+        "DiagnosticReport": 43,
+        "DocumentReference": 22,
+        "Encounter": 22,
+        "Immunization": 7,
+        "MedicationRequest": 4,
+        "Observation": 132,
+        "Patient": 1,
+        "Procedure": 104
+      }
+    },
+    {
+      "file": "patient-9169db4d-46e6-42dc-67a2-621304740874.json",
+      "sha256": "c99fc7ce0043efa65d626a3cfed56b89c275227e548d5868416cfb6aaa3d4a35",
+      "resource_counts": {
+        "CarePlan": 2,
+        "CareTeam": 2,
+        "Condition": 36,
+        "Device": 2,
+        "DiagnosticReport": 79,
+        "DocumentReference": 32,
+        "Encounter": 32,
+        "Immunization": 15,
+        "MedicationRequest": 23,
+        "Observation": 328,
+        "Patient": 1,
+        "Procedure": 78
+      }
+    },
+    {
+      "file": "patient-945cb003-41ad-ea3c-446a-b64a62c1490f.json",
+      "sha256": "bc0d0b5d362b1557c9a7c3783f0add5739b3782cb0ed5075f4c791fbe156a9d4",
+      "resource_counts": {
+        "CarePlan": 2,
+        "CareTeam": 2,
+        "Condition": 35,
+        "Device": 1,
+        "DiagnosticReport": 81,
+        "DocumentReference": 43,
+        "Encounter": 43,
+        "Immunization": 13,
+        "Medication": 1,
+        "MedicationAdministration": 1,
+        "MedicationRequest": 3,
+        "Observation": 239,
+        "Patient": 1,
+        "Procedure": 88
+      }
+    },
+    {
+      "file": "patient-946ada68-3232-bf0d-6c5b-10e63eff160f.json",
+      "sha256": "928d494bc133664442e530087743cede55c9600ffafb68e71d47423a3bb2ce5a",
+      "resource_counts": {
+        "AllergyIntolerance": 8,
+        "CarePlan": 7,
+        "CareTeam": 7,
+        "Condition": 113,
+        "Device": 1,
+        "DiagnosticReport": 390,
+        "DocumentReference": 130,
+        "Encounter": 130,
+        "Immunization": 15,
+        "MedicationRequest": 248,
+        "Observation": 2614,
+        "Patient": 1,
+        "Procedure": 288
+      }
+    },
+    {
+      "file": "patient-9b254fd1-a2d1-207c-16f2-4fddcda08e5b.json",
+      "sha256": "7813400f2adf39ea9d29eb9039b116680298655546b0ae2e1e78061fc16b69f2",
+      "resource_counts": {
+        "CarePlan": 3,
+        "CareTeam": 3,
+        "Condition": 57,
+        "Device": 3,
+        "DiagnosticReport": 125,
+        "DocumentReference": 92,
+        "Encounter": 92,
+        "Immunization": 15,
+        "Medication": 4,
+        "MedicationAdministration": 4,
+        "MedicationRequest": 23,
+        "Observation": 277,
+        "Patient": 1,
+        "Procedure": 99
+      }
+    },
+    {
+      "file": "patient-9b5e8835-82e8-07bc-fead-ce7067a83c03.json",
+      "sha256": "6bf828504db42a3d02248f2712ff80a4aac1beae41f4b9807e38cfed547b65b1",
+      "resource_counts": {
+        "CarePlan": 2,
+        "CareTeam": 2,
+        "Condition": 37,
+        "DiagnosticReport": 108,
+        "DocumentReference": 47,
+        "Encounter": 47,
+        "Immunization": 13,
+        "Medication": 9,
+        "MedicationAdministration": 9,
+        "MedicationRequest": 21,
+        "Observation": 442,
+        "Patient": 1,
+        "Procedure": 98
+      }
+    },
+    {
+      "file": "patient-abc7f001-f4d6-e615-15f9-14d115d5199e.json",
+      "sha256": "d59612609a4569370aabce7f0ee50bc6747937f54e8d6eac3ba531cdc2770833",
+      "resource_counts": {
+        "AllergyIntolerance": 6,
+        "CarePlan": 5,
+        "CareTeam": 5,
+        "Condition": 23,
+        "Device": 1,
+        "DiagnosticReport": 99,
+        "DocumentReference": 80,
+        "Encounter": 80,
+        "Immunization": 13,
+        "MedicationRequest": 3,
+        "Observation": 136,
+        "Patient": 1,
+        "Procedure": 107
+      }
+    },
+    {
+      "file": "patient-adafa87c-abce-4c0e-cefc-1565776a0d9d.json",
+      "sha256": "994a50208b3a2682fb036a997d1ed013a19f0f9d264037c8e032e6fa1b91f4d4",
+      "resource_counts": {
+        "AllergyIntolerance": 8,
+        "CarePlan": 3,
+        "CareTeam": 3,
+        "Condition": 18,
+        "DiagnosticReport": 35,
+        "DocumentReference": 19,
+        "Encounter": 19,
+        "Immunization": 8,
+        "MedicationRequest": 2,
+        "Observation": 77,
+        "Patient": 1,
+        "Procedure": 37
+      }
+    },
+    {
+      "file": "patient-ae58efc4-5484-6fa5-5e57-e3f79c31db97.json",
+      "sha256": "92b9d1e535860749a88620d06e4762ddfc513e5f4ca3c3ee125359f4fca7938f",
+      "resource_counts": {
+        "AllergyIntolerance": 10,
+        "CarePlan": 5,
+        "CareTeam": 5,
+        "Condition": 23,
+        "Device": 1,
+        "DiagnosticReport": 41,
+        "DocumentReference": 23,
+        "Encounter": 23,
+        "Immunization": 12,
+        "MedicationRequest": 4,
+        "Observation": 95,
+        "Patient": 1,
+        "Procedure": 43
+      }
+    },
+    {
+      "file": "patient-b5c00b60-2f17-73c3-245f-1a4f03be12b7.json",
+      "sha256": "46358ad1a43c71c82fc533a8a6fb1e0d96eed3c0248ebec14f4d5a514c21e3d6",
+      "resource_counts": {
+        "AllergyIntolerance": 4,
+        "CarePlan": 3,
+        "CareTeam": 3,
+        "Condition": 32,
+        "Device": 2,
+        "DiagnosticReport": 116,
+        "DocumentReference": 51,
+        "Encounter": 51,
+        "Immunization": 15,
+        "MedicationRequest": 13,
+        "Observation": 452,
+        "Patient": 1,
+        "Procedure": 89
+      }
+    },
+    {
+      "file": "patient-c0d91b41-8153-09c4-f9c5-938115173550.json",
+      "sha256": "546d66128956fb02c8f46a1aef473968b177d95199c59d7b5ea3c3b5f705f194",
+      "resource_counts": {
+        "AllergyIntolerance": 9,
+        "CarePlan": 3,
+        "CareTeam": 3,
+        "Condition": 37,
+        "DiagnosticReport": 90,
+        "DocumentReference": 68,
+        "Encounter": 68,
+        "Immunization": 13,
+        "MedicationRequest": 17,
+        "Observation": 150,
+        "Patient": 1,
+        "Procedure": 93
+      }
+    },
+    {
+      "file": "patient-c33860e3-81a5-b076-3c1e-314b8ca81aca.json",
+      "sha256": "361a8a0fe39f95838d69aa1bb9f032ecb888ad93d3ac054a9df28c3c7782e2b2",
+      "resource_counts": {
+        "CarePlan": 6,
+        "CareTeam": 6,
+        "Condition": 50,
+        "DiagnosticReport": 103,
+        "DocumentReference": 72,
+        "Encounter": 72,
+        "Immunization": 13,
+        "Medication": 1,
+        "MedicationAdministration": 1,
+        "MedicationRequest": 22,
+        "Observation": 170,
+        "Patient": 1,
+        "Procedure": 226
+      }
+    },
+    {
+      "file": "patient-c3e28ecd-9989-d91b-151a-af74d91729a3.json",
+      "sha256": "36f9f4d5ef9ba94b1aaba313b65876e622684c3d59f4032989331eb2ab331c19",
+      "resource_counts": {
+        "CarePlan": 1,
+        "CareTeam": 1,
+        "Condition": 32,
+        "Device": 1,
+        "DiagnosticReport": 93,
+        "DocumentReference": 63,
+        "Encounter": 63,
+        "Immunization": 12,
+        "Medication": 1,
+        "MedicationAdministration": 1,
+        "MedicationRequest": 7,
+        "Observation": 179,
+        "Patient": 1,
+        "Procedure": 80
+      }
+    },
+    {
+      "file": "patient-c5b61051-ed1b-f7f3-3c5a-292af354a50d.json",
+      "sha256": "355b2bfae9bb666fcea17b451cc52d0cbb25f43f1542ca3e08571b65358e1fd4",
+      "resource_counts": {
+        "Condition": 3,
+        "DiagnosticReport": 4,
+        "DocumentReference": 3,
+        "Encounter": 3,
+        "Immunization": 7,
+        "Observation": 41,
+        "Patient": 1,
+        "Procedure": 3
+      }
+    },
+    {
+      "file": "patient-d69a2cd5-aa2f-78be-d416-336480b1ba87.json",
+      "sha256": "16dbb74bcddd7c9efadf1385c6aa8ceb4c56d87b90e9df479a7e3dc9eea8dc7b",
+      "resource_counts": {
+        "Condition": 8,
+        "DiagnosticReport": 19,
+        "DocumentReference": 18,
+        "Encounter": 18,
+        "Immunization": 32,
+        "MedicationRequest": 4,
+        "Observation": 159,
+        "Patient": 1,
+        "Procedure": 8
+      }
+    },
+    {
+      "file": "patient-dc594f84-4119-1528-d06a-085b24a74cb6.json",
+      "sha256": "49fc8b237c6ac64f8ca98b6bcbe43bf495fdcbdac78d08715ead9add54654a5b",
+      "resource_counts": {
+        "CarePlan": 1,
+        "CareTeam": 1,
+        "Condition": 16,
+        "DiagnosticReport": 36,
+        "DocumentReference": 27,
+        "Encounter": 27,
+        "Immunization": 17,
+        "MedicationRequest": 4,
+        "Observation": 114,
+        "Patient": 1,
+        "Procedure": 49
+      }
+    },
+    {
+      "file": "patient-ed8efc9c-bb13-7bcb-4e66-4010529a8c36.json",
+      "sha256": "7bc94f4283122570c34970ea1e3160324c5b0bf635843436ce675ab38f570e74",
+      "resource_counts": {
+        "CarePlan": 3,
+        "CareTeam": 3,
+        "Condition": 40,
+        "DiagnosticReport": 61,
+        "DocumentReference": 35,
+        "Encounter": 35,
+        "Immunization": 15,
+        "MedicationRequest": 15,
+        "Observation": 158,
+        "Patient": 1,
+        "Procedure": 76
+      }
+    },
+    {
+      "file": "patient-f336577d-5d0c-6f90-3f67-82114080bf52.json",
+      "sha256": "662f6744815d1ed75411f662fe87646244e61e52c9842a5ba2aadb83618742b4",
+      "resource_counts": {
+        "CarePlan": 1,
+        "CareTeam": 1,
+        "Condition": 16,
+        "Device": 1,
+        "DiagnosticReport": 44,
+        "DocumentReference": 34,
+        "Encounter": 34,
+        "Immunization": 17,
+        "MedicationRequest": 3,
+        "Observation": 139,
+        "Patient": 1,
+        "Procedure": 55
+      }
+    },
+    {
+      "file": "patient-f4eb3317-1a6d-be30-b3e8-4c14105beac8.json",
+      "sha256": "3ee6a1868397031267f484ba6fb66820af995d9c82c9c41c4859e9067c3d1d9c",
+      "resource_counts": {
+        "CarePlan": 3,
+        "CareTeam": 3,
+        "Condition": 69,
+        "Device": 1,
+        "DiagnosticReport": 184,
+        "DocumentReference": 60,
+        "Encounter": 60,
+        "Immunization": 15,
+        "MedicationRequest": 47,
+        "Observation": 1094,
+        "Patient": 1,
+        "Procedure": 163
+      }
+    },
+    {
+      "file": "patient-f62589ac-ec12-787e-74e9-3466b07be936.json",
+      "sha256": "4ca28a72482711902a80d23561a1d2c7077b82c626be529647d33ca644e1d627",
+      "resource_counts": {
+        "CarePlan": 4,
+        "CareTeam": 4,
+        "Condition": 52,
+        "Device": 1,
+        "DiagnosticReport": 184,
+        "DocumentReference": 76,
+        "Encounter": 76,
+        "Immunization": 11,
+        "Medication": 11,
+        "MedicationAdministration": 11,
+        "MedicationRequest": 70,
+        "Observation": 726,
+        "Patient": 1,
+        "Procedure": 280
+      }
+    },
+    {
+      "file": "patient-f8149fd2-d45e-045d-664a-5fc82385e867.json",
+      "sha256": "7bf020b854792131c2bd2aad871d460bbae6dee0ec339d6849afc7eb6511cca8",
+      "resource_counts": {
+        "AllergyIntolerance": 1,
+        "CarePlan": 5,
+        "CareTeam": 5,
+        "Condition": 48,
+        "Device": 1,
+        "DiagnosticReport": 163,
+        "DocumentReference": 43,
+        "Encounter": 43,
+        "Immunization": 15,
+        "Medication": 28,
+        "MedicationAdministration": 28,
+        "MedicationRequest": 41,
+        "Observation": 963,
+        "Patient": 1,
+        "Procedure": 111
+      }
+    },
+    {
+      "file": "patient-fb641e6a-5872-564c-9710-6293fbe2fc95.json",
+      "sha256": "01149ded0407969069b69f1b9cec43aaa3898c9e2890908d2ea65b301d1cae9d",
+      "resource_counts": {
+        "CarePlan": 7,
+        "CareTeam": 7,
+        "Condition": 18,
+        "Device": 3,
+        "DiagnosticReport": 77,
+        "DocumentReference": 71,
+        "Encounter": 71,
+        "Immunization": 8,
+        "Medication": 1,
+        "MedicationAdministration": 1,
+        "MedicationRequest": 8,
+        "Observation": 68,
+        "Patient": 1,
+        "Procedure": 267
+      }
+    },
+    {
+      "file": "patient-fb7cdd48-9baa-e46b-de7a-9911424c6f3e.json",
+      "sha256": "49a26fe74f86500f9d28d5ae706b56ea619f24535262cbc4ca1bb03368ca8fbb",
+      "resource_counts": {
+        "CarePlan": 3,
+        "CareTeam": 3,
+        "Condition": 36,
+        "Device": 4,
+        "DiagnosticReport": 81,
+        "DocumentReference": 36,
+        "Encounter": 36,
+        "Immunization": 15,
+        "MedicationRequest": 40,
+        "Observation": 299,
+        "Patient": 1,
+        "Procedure": 161
+      }
+    },
+    {
+      "file": "patient-fdfc5507-4126-9a96-36cb-913f27bae418.json",
+      "sha256": "6c8fe7d2a910ddb66003094251d5c19aa473e0fb7c58e8b456e7ff5ed7283637",
+      "resource_counts": {
+        "CarePlan": 1,
+        "CareTeam": 1,
+        "Condition": 15,
+        "DiagnosticReport": 27,
+        "DocumentReference": 26,
+        "Encounter": 26,
+        "Immunization": 20,
+        "MedicationRequest": 2,
+        "Observation": 154,
+        "Patient": 1,
+        "Procedure": 25
+      }
+    },
+    {
+      "file": "patient-ff0533e8-1efb-5e7b-2684-df037a41a8ce.json",
+      "sha256": "4ce16fd22a216aa8ee15b18dac8066ad8a8ad71d417d27daa6a8b5daba9550cb",
+      "resource_counts": {
+        "CarePlan": 6,
+        "CareTeam": 6,
+        "Condition": 40,
+        "Device": 3,
+        "DiagnosticReport": 60,
+        "DocumentReference": 39,
+        "Encounter": 39,
+        "Immunization": 16,
+        "MedicationRequest": 8,
+        "Observation": 179,
+        "Patient": 1,
+        "Procedure": 73
+      }
+    }
+  ]
+}
