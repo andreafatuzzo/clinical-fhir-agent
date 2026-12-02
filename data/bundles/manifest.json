@@ -12,6 +12,7 @@
     "population": 50,
     "properties": {
       "generate.only_alive_patients": "true",
+      "generate.thread_pool_size": "1",
       "exporter.years_of_history": "10",
       "exporter.fhir.excluded_resources": "Claim,ExplanationOfBenefit,Provenance,ImagingStudy,Media,SupplyDelivery"
     },
@@ -25,6 +26,7 @@
       "-r",
       "20261201",
       "--generate.only_alive_patients=true",
+      "--generate.thread_pool_size=1",
       "--exporter.years_of_history=10",
       "--exporter.fhir.excluded_resources=Claim,ExplanationOfBenefit,Provenance,ImagingStudy,Media,SupplyDelivery"
     ],
@@ -263,7 +265,7 @@
     },
     {
       "file": "patient-299f95fe-ab77-d5c7-2729-339e9c57a3c1.json",
-      "sha256": "0802e38221bcfd10f9bb22050388deffe2de09454f9afb19df1b87b462bd4193",
+      "sha256": "0184d6b571282b5c69ee4c914b771c680164979101b02ffc8ef922be37f2dbfc",
       "resource_counts": {
         "AllergyIntolerance": 7,
         "CarePlan": 2,

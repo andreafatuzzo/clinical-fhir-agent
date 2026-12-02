@@ -1,6 +1,6 @@
 # Software architecture
 
-_Inspired by IEC 62304 §5.3–5.4. Version 0.2.1, 2026-12-02. Status: general architecture accepted by the project owner on 2026-12-02 (ADRs 0001–0004); M0 detailed design proposed 2026-12-02, approval by the project owner at the review of the M0 pull request._
+_Inspired by IEC 62304 §5.3–5.4. Version 0.2.2, 2026-12-02. Status: general architecture accepted by the project owner on 2026-12-02 (ADRs 0001–0004); M0 detailed design proposed 2026-12-02, approval by the project owner at the review of the M0 pull request._
 
 ## 1. Overview
 
@@ -60,7 +60,7 @@ Added per milestone, one section per requirement, before implementation. Code ci
 
 #### 4.1.2 SRS-001: generation, normalization and manifest
 
-**Configuration** `data/synthea/cohort.json` (keys in this order): `generator` {`name`: `"Synthea"`, `version`: `"4.0.0"`, `jar`: `"synthea-with-dependencies.jar"`, `jar_url`: the GitHub release URL, `jar_sha256`: lowercase hex, computed once by the developer and also recorded in `soup.md`}, `population`: 50, `seed`: 20261202, `clinician_seed`: 20261202, `reference_date`: `"2026-12-01"`, `properties`: Synthea property overrides, written explicitly even where equal to the default: `generate.only_alive_patients=true` (OP-005: 50 living patients; by default Synthea also exports the deceased patients met while generating), `exporter.years_of_history=10`, `exporter.fhir.excluded_resources=Claim,ExplanationOfBenefit,Provenance,ImagingStudy,Media,SupplyDelivery`. `DocumentReference` is kept (clinical notes, needed for HAZ-006 at M4).
+**Configuration** `data/synthea/cohort.json` (keys in this order): `generator` {`name`: `"Synthea"`, `version`: `"4.0.0"`, `jar`: `"synthea-with-dependencies.jar"`, `jar_url`: the GitHub release URL, `jar_sha256`: lowercase hex, computed once by the developer and also recorded in `soup.md`}, `population`: 50, `seed`: 20261202, `clinician_seed`: 20261202, `reference_date`: `"2026-12-01"`, `properties`: Synthea property overrides, written explicitly even where equal to the default: `generate.only_alive_patients=true` (OP-005: 50 living patients; by default Synthea also exports the deceased patients met while generating), `generate.thread_pool_size=1` (with the default multi-threaded generator the output is not always byte-identical for the same seed: one patient's CarePlan activities differed in 2 of 4 regenerations; with one thread 4 of 4 runs were identical, measured 2026-12-02), `exporter.years_of_history=10`, `exporter.fhir.excluded_resources=Claim,ExplanationOfBenefit,Provenance,ImagingStudy,Media,SupplyDelivery`. `DocumentReference` is kept (clinical notes, needed for HAZ-006 at M4).
 
 **`scripts/generate_cohort.py [--check]`**, run from `product/`:
 1. Read the configuration; verify that `data/synthea/<jar>` exists and its SHA-256 equals `jar_sha256` (else exit 3, message gives `jar_url`); verify `java -version` runs (else exit 4).

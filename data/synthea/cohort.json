@@ -12,6 +12,7 @@
   "reference_date": "2026-12-01",
   "properties": {
     "generate.only_alive_patients": "true",
+    "generate.thread_pool_size": "1",
     "exporter.years_of_history": "10",
     "exporter.fhir.excluded_resources": "Claim,ExplanationOfBenefit,Provenance,ImagingStudy,Media,SupplyDelivery"
   }
