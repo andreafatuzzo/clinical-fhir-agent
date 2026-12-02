@@ -1,6 +1,6 @@
 # Software architecture
 
-_Inspired by IEC 62304 §5.3–5.4. Version 0.3, 2026-12-02. Status: general architecture and Milestone 0 detailed design accepted by the project owner on 2026-12-02 (ADRs 0001–0004; §4.1 by merging pull request #1). Milestone 1 detailed design (§4.2, ADR 0005) proposed, awaiting approval by the project owner._
+_Inspired by IEC 62304 §5.3–5.4. Version 0.3, 2026-12-02. Status: general architecture and Milestone 0 detailed design accepted by the project owner on 2026-12-02 (ADRs 0001–0004; §4.1 by merging pull request #1). Milestone 1 detailed design (§4.2, ADR 0005) accepted by the project owner on 2026-12-02, including SDK `mcp` 2.x, demographics-only overview, drop-and-report of other patients' resources, `patient_not_found`, limit 50 (OP-009) and `pydantic` as a direct dependency._
 
 ## Revision history
 
@@ -10,7 +10,7 @@ _Inspired by IEC 62304 §5.3–5.4. Version 0.3, 2026-12-02. Status: general arc
 | 0.2 | 2026-12-02 | Milestone 0 detailed design (§4.1), SRS-001 to SRS-004 |
 | 0.2.1 | 2026-12-02 | §4.1.2 N3: every normalized bundle is a transaction (Synthea writes the hospital and practitioner files as batch); N7: referential integrity on write enabled on the server |
 | 0.2.2 | 2026-12-02 | §4.1.2: one Synthea generator thread, for byte-identical regeneration. Accepted by the project owner with pull request #1 |
-| 0.3 | 2026-12-02 | Milestone 1 detailed design (§4.2), SRS-005 to SRS-011; ADR 0005; §1 module names `fhir_agent.tools` and `fhir_agent.mcp_server`. Proposed |
+| 0.3 | 2026-12-02 | Milestone 1 detailed design (§4.2), SRS-005 to SRS-011; ADR 0005; §1 module names `fhir_agent.tools` and `fhir_agent.mcp_server`. Accepted by the project owner on 2026-12-02 |
 
 ## 1. Overview
 

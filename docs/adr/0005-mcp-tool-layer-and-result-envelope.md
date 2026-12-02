@@ -1,6 +1,6 @@
 # ADR 0005: MCP tools as a pure layer with one result envelope; complete fetch, local count, fixed limit
 
-- **Status:** Proposed
+- **Status:** Accepted (project owner, 2026-12-02)
 - **Date:** 2026-12-02
 - **Deciders:** project owner (decision); tech lead (proposal)
 - **Related:** SRS-005 to SRS-011, HAZ-002, HAZ-003, HAZ-007, HAZ-008, RC-003 to RC-005, OP-009, [`architecture.md`](../regulatory/architecture.md) §4.2
