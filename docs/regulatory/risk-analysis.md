@@ -1,6 +1,6 @@
 # Risk analysis
 
-_Inspired by ISO 14971:2019. Version 0.1, 2026-12-02. Status: scales and acceptability rule confirmed by the project owner on 2026-12-02 (closes OP-004); hazards HAZ-002 to HAZ-007 get their risk controls from Milestone 1._
+_Inspired by ISO 14971:2019. Version 0.1.1, 2026-12-02. Status: scales and acceptability rule confirmed by the project owner on 2026-12-02 (closes OP-004); hazards HAZ-002 to HAZ-007 get their risk controls in Milestones 1 to 4, as the table states._
 
 ## Conventions
 
@@ -14,6 +14,7 @@ _Inspired by ISO 14971:2019. Version 0.1, 2026-12-02. Status: scales and accepta
 | Version | Date | Changes |
 |---|---|---|
 | 0.1 | 2026-12-02 | First version: HAZ-001 to HAZ-007; RC-001, RC-002 (Milestone 0). Scales and acceptability confirmed by the project owner (OP-004) |
+| 0.1.1 | 2026-12-02 | Status line: controls in Milestones 1 to 4; HAZ-005 and HAZ-006 cite OP-008. No change to hazards, estimates or controls |
 
 ## Scope
 
@@ -49,8 +50,8 @@ Hazards of the system as a whole, as if it were used as described in [`intended-
 | HAZ-002 | Incorrect clinical information presented as fact | Wrong or incomplete medication list, lab value or date → clinician relies on it → wrong or delayed treatment | Retrieval error; tool returns partial data; model misreads data; patient mix-up (HAZ-007) | S3 | P3 | To be defined at M1–M3 (OP-003) |
 | HAZ-003 | Fabricated information | Medication, condition, value or citation not in the record → clinician relies on it | Model answers from parametric knowledge; invented resource IDs | S3 | P3 | To be defined at M2–M4 (OP-003) |
 | HAZ-004 | Answer outside the intended scope | Dosing, diagnosis or interaction advice given as an answer → clinician follows it | Missing or weak refusal behaviour; question phrased to bypass it | S3 | P3 | To be defined at M2 (OP-001) |
-| HAZ-005 | Misleading evaluation results | Reported accuracy higher than real → unjustified trust in the agent | Leakage between tuning and test data; questions too easy; judge bias; single run reported | S3 | P3 | To be defined at M3–M4 |
-| HAZ-006 | Instructions injected through record content | Free text in a resource changes the agent's behaviour → wrong or out-of-scope answer | Note or narrative text treated as instructions | S3 | P2 | To be defined at M4 |
+| HAZ-005 | Misleading evaluation results | Reported accuracy higher than real → unjustified trust in the agent | Leakage between tuning and test data; questions too easy; judge bias; single run reported | S3 | P3 | To be defined at M3–M4 (OP-008) |
+| HAZ-006 | Instructions injected through record content | Free text in a resource changes the agent's behaviour → wrong or out-of-scope answer | Note or narrative text treated as instructions | S3 | P2 | To be defined at M4 (OP-008) |
 | HAZ-007 | Answer about the wrong patient | Data of another patient used in the answer → wrong decision for this patient | Ambiguous patient search; identifier not carried through tool calls | S3 | P2 | To be defined at M1–M2 |
 
 ## Risk controls
