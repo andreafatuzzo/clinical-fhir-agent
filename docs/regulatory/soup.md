@@ -8,10 +8,10 @@ _Inspired by IEC 62304 §8.1.2. Every new runtime dependency, external service o
 |---|---|---|---|---|---|
 | Python (CPython) | all | 3.12 (`.python-version`; `requires-python = ">=3.12"`) | — | Interpreter and standard library | Not yet reviewed |
 | httpx | data | `>=0.27` (resolved in `uv.lock`) | — | HTTP client of the FHIR client | Not yet reviewed |
-| mcp (official MCP Python SDK) — _Proposed (M1)_ | agent | `>=2.3,<3` (2.3.0 resolved on 2026-12-02) | — | MCP server of the tools (`MCPServer`, stdio transport); MCP client of the agent from M2 (`architecture.md` §4.2.10) | Not yet reviewed |
-| pydantic — _Proposed (M1)_ | agent | `>=2.12` (2.14.4 resolved on 2026-12-02; already required by `mcp`) | — | Parameter descriptions and validation of the tool signatures | Not yet reviewed |
+| mcp (official MCP Python SDK) | agent | `>=2.3,<3` (2.3.0 resolved in `uv.lock`) | — | MCP server of the tools (`MCPServer`, stdio transport); MCP client of the agent from M2 (`architecture.md` §4.2.10) | Not yet reviewed |
+| pydantic | agent | `>=2.12` (2.14.4 resolved in `uv.lock`; also required by `mcp`) | — | Parameter descriptions and validation of the tool signatures | Not yet reviewed |
 
-The exact resolved versions are in `uv.lock`. Dev-only tools (pytest, ruff, mypy) are not SOUP. Rows marked _Proposed_ are designed but not yet added to `pyproject.toml`; the mark is removed in the change that adds the dependency. Transitive runtime packages brought by `mcp` (among them `mcp-types`, `anyio`, `pydantic-core`, `jsonschema`, `httpx2`, `starlette`, `uvicorn`, `cryptography`) are listed in `architecture.md` §4.2.10 and reviewed with their parent under OP-007.
+The exact resolved versions are in `uv.lock`. Dev-only tools (pytest, ruff, mypy) are not SOUP. Transitive runtime packages brought by `mcp` (among them `mcp-types`, `anyio`, `pydantic-core`, `jsonschema`, `httpx2`, `starlette`, `uvicorn`, `cryptography`) are listed in `architecture.md` §4.2.10 and reviewed with their parent under OP-007.
 
 ## LLM models
 

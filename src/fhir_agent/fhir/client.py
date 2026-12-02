@@ -8,17 +8,20 @@ Design: docs/regulatory/architecture.md section 4.1.3.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import TracebackType
-from typing import Any, Final
+from typing import Any, Final, Protocol
 
 import httpx
 
 from fhir_agent.fhir.errors import (
     FhirHttpError,
+    FhirResponseError,
+    FhirTimeoutError,
     FhirUnavailableError,
     HostNotAllowedError,
+    SearchLimitError,
 )
 
 JsonObject = dict[str, Any]
@@ -30,6 +33,24 @@ DEFAULT_ALLOWED_HOSTS: Final = frozenset({"localhost", "127.0.0.1", "hapi"})
 _FHIR_JSON: Final = "application/fhir+json"
 _TYPE_RE: Final = re.compile(r"^[A-Z][A-Za-z]+$")
 _DETAIL_MAX: Final = 500
+SEARCH_PAGE_SIZE: Final = 200  # _count sent on the first page (SRS-005)
+SEARCH_MAX_MATCHES: Final = 5000  # ceiling per search (SRS-010)
+
+
+@dataclass(frozen=True)
+class SearchResult:
+    """Result of a complete search: every page followed (SRS-005, SRS-010)."""
+
+    resource_type: str
+    matches: tuple[JsonObject, ...]
+    included: tuple[JsonObject, ...]
+    pages: int
+
+
+class FhirReader(Protocol):
+    """Read-only FHIR access: the only thing the tools layer can reach (SRS-005)."""
+
+    def search(self, resource_type: str, params: Sequence[tuple[str, str]]) -> SearchResult: ...
 
 
 @dataclass(frozen=True)
@@ -113,6 +134,8 @@ class FhirClient:
         url = str(request.url)
         try:
             response = self._http.send(request)
+        except httpx.TimeoutException as exc:
+            raise FhirTimeoutError(url, exc) from exc
         except httpx.TransportError as exc:
             raise FhirUnavailableError(url, exc) from exc
         if response.status_code >= 400:
@@ -162,3 +185,93 @@ class FhirClient:
         if not isinstance(total, int):
             raise FhirHttpError(200, f"{self._base}/{resource_type}", "Bundle.total missing")
         return total
+
+    def search(
+        self,
+        resource_type: str,
+        params: Sequence[tuple[str, str]],
+        *,
+        max_matches: int = SEARCH_MAX_MATCHES,
+    ) -> SearchResult:
+        """GET [base]/<Type>?<params>&_count=200 and follow ``next`` links (SRS-005).
+
+        The method is always GET and the path is always the resource type, so no
+        write or operation can be reached through this method.
+        """
+        if not _TYPE_RE.fullmatch(resource_type):
+            raise ValueError(f"invalid resource type: {resource_type!r}")
+        query: list[tuple[str, str | int | float | bool | None]] = [
+            *params,
+            ("_count", str(SEARCH_PAGE_SIZE)),
+        ]
+        request = self._http.build_request(
+            "GET",
+            f"{self._base}/{resource_type}",
+            params=query,
+            headers={"Accept": _FHIR_JSON, "Cache-Control": "no-cache"},
+        )
+        max_pages = max_matches // SEARCH_PAGE_SIZE + 2
+        matches: list[JsonObject] = []
+        included: list[JsonObject] = []
+        visited: set[str] = set()
+        pages = 0
+        while True:
+            url = str(request.url)
+            if url in visited or pages >= max_pages:
+                raise FhirResponseError(url, "paging loop or too many pages")
+            visited.add(url)
+            body = self._send(request)
+            pages += 1
+            _collect_page(body, url, matches, included)
+            if len(matches) > max_matches:
+                raise SearchLimitError(resource_type, max_matches)
+            next_url = _next_link(body, url, self._base)
+            if next_url is None:
+                break
+            request = self._http.build_request(
+                "GET",
+                next_url,
+                headers={"Accept": _FHIR_JSON, "Cache-Control": "no-cache"},
+            )
+        return SearchResult(resource_type, tuple(matches), tuple(included), pages)
+
+
+def _collect_page(
+    body: JsonObject, url: str, matches: list[JsonObject], included: list[JsonObject]
+) -> None:
+    if body.get("resourceType") != "Bundle" or body.get("type") != "searchset":
+        raise FhirResponseError(url, "response is not a searchset Bundle")
+    entries = body.get("entry", [])
+    if not isinstance(entries, list):
+        raise FhirResponseError(url, "Bundle.entry is not a list")
+    for entry in entries:
+        resource = entry.get("resource") if isinstance(entry, dict) else None
+        if (
+            not isinstance(resource, dict)
+            or not isinstance(resource.get("resourceType"), str)
+            or not isinstance(resource.get("id"), str)
+        ):
+            raise FhirResponseError(url, "entry without a resource with resourceType and id")
+        search = entry.get("search")
+        mode = search.get("mode") if isinstance(search, dict) else None
+        if mode is None or mode == "match":
+            matches.append(resource)
+        elif mode == "include":
+            included.append(resource)
+        elif mode != "outcome":
+            raise FhirResponseError(url, f"unexpected search mode {mode!r}")
+
+
+def _next_link(body: JsonObject, url: str, base: str) -> str | None:
+    links = body.get("link", [])
+    if not isinstance(links, list):
+        raise FhirResponseError(url, "Bundle.link is not a list")
+    for link in links:
+        if isinstance(link, dict) and link.get("relation") == "next":
+            target = link.get("url")
+            if not isinstance(target, str) or not (
+                target.startswith(base + "?") or target.startswith(base + "/")
+            ):
+                raise FhirResponseError(url, f"next link outside the FHIR base: {target!r}")
+            return target
+    return None

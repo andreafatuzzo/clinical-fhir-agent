@@ -55,6 +55,10 @@ class FhirUnavailableError(FhirClientError):
         super().__init__(f"FHIR server unavailable at {url}{suffix}")
 
 
+class FhirTimeoutError(FhirUnavailableError):
+    """The FHIR server did not answer in time (SRS-011)."""
+
+
 class FhirHttpError(FhirClientError):
     """The FHIR server answered with an HTTP error status."""
 
@@ -63,6 +67,24 @@ class FhirHttpError(FhirClientError):
         self.url = url
         self.detail = detail
         super().__init__(f"FHIR server answered {status_code} for {url}: {detail}")
+
+
+class FhirResponseError(FhirClientError):
+    """A response is not a valid searchset, a next link is unsafe, or paging loops (SRS-005)."""
+
+    def __init__(self, url: str, detail: str) -> None:
+        self.url = url
+        self.detail = detail
+        super().__init__(f"invalid FHIR response for {url}: {detail}")
+
+
+class SearchLimitError(FhirClientError):
+    """A search matched more resources than the ceiling; no partial result (SRS-010)."""
+
+    def __init__(self, resource_type: str, max_matches: int) -> None:
+        self.resource_type = resource_type
+        self.max_matches = max_matches
+        super().__init__(f"search for {resource_type} matched more than {max_matches} resources")
 
 
 class CohortError(Exception):
