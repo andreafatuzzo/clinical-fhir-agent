@@ -1,6 +1,6 @@
 # Software Requirements Specification
 
-_Inspired by IEC 62304 §5.2. Version 0.1, 2026-12-02. Status: Milestone 0 requirements SRS-001 to SRS-004 confirmed by the project owner on 2026-12-02._
+_Inspired by IEC 62304 §5.2. Version 0.2, 2026-12-02. Status: Milestone 0 requirements SRS-001 to SRS-004 and Milestone 1 requirements SRS-005 to SRS-011 confirmed by the project owner on 2026-12-02._
 
 ## Conventions
 
@@ -15,6 +15,7 @@ _Inspired by IEC 62304 §5.2. Version 0.1, 2026-12-02. Status: Milestone 0 requi
 | Version | Date | Changes |
 |---|---|---|
 | 0.1 | 2026-12-02 | First version: SRS-001 to SRS-004 (Milestone 0, synthetic cohort and loading). Confirmed by the project owner on 2026-12-02 |
+| 0.2 | 2026-12-02 | SRS-005 to SRS-011 (Milestone 1, MCP server). Confirmed by the project owner on 2026-12-02 |
 
 ## Requirements
 
@@ -57,3 +58,73 @@ _Inspired by IEC 62304 §5.2. Version 0.1, 2026-12-02. Status: Milestone 0 requi
 **Verification level:** System
 **Verification:** test against the local FHIR server: after a load into an empty server, the reported counts equal the manifest; with one resource deleted on the server, the verification reports failure and names the type.
 **Risk controls:** RC-001
+
+### SRS-005: Read-only tool set
+
+**Software item:** agent
+**Milestone:** M1
+**Statement:** The MCP server shall expose exactly the tools `search_patients`, `get_patient_overview`, `get_medications`, `get_observations`, `get_conditions`, `get_allergies` and `get_encounters`, and no tool shall send to the FHIR server any request other than a read (HTTP GET).
+**Rationale:** The agent must not be able to create, change or delete clinical data; a small fixed tool surface is also what the evaluation measures.
+**Verification level:** Requirement
+**Verification:** test. The tool list equals the seven names; calling every tool with valid and invalid arguments against a recording fake server produces only GET requests.
+**Risk controls:** RC-003
+
+### SRS-006: Results limited to the requested patient
+
+**Software item:** agent
+**Milestone:** M1
+**Statement:** Every tool except `search_patients` shall require exactly one patient ID and shall return only resources whose patient reference is that patient; a resource that refers to another patient shall not be returned.
+**Rationale:** An answer built on another patient's data is a wrong-patient error (HAZ-007). The check is on the returned data, not only on the query, so a server or query error cannot leak other patients' resources.
+**Verification level:** Requirement
+**Verification:** test. With a fake server that returns resources of two patients for a query about one, only that patient's resources are returned; a missing or empty patient ID is rejected.
+**Risk controls:** RC-004
+
+### SRS-007: Ambiguous patient search
+
+**Software item:** agent
+**Milestone:** M1
+**Statement:** `search_patients` shall return every patient that matches the given name and/or birth date, each with its ID, name, birth date and gender, and shall never select one of several matches on the caller's behalf.
+**Rationale:** Choosing the "most likely" patient silently is a classic cause of wrong-patient errors (HAZ-007); the agent must see the ambiguity and ask or refuse.
+**Verification level:** Requirement
+**Verification:** test. Two patients with the same family name are both returned with the four fields; no match gives an empty result that says so.
+**Risk controls:** RC-004
+
+### SRS-008: Resource reference on every item
+
+**Software item:** agent
+**Milestone:** M1
+**Statement:** Every item returned by a tool shall carry the reference `<ResourceType>/<id>` of the FHIR resource it comes from, as stored on the server.
+**Rationale:** The agent's citations (M2) and the citation-validity metric (M3) need a verifiable identifier for every fact the agent can use (HAZ-003).
+**Verification level:** Requirement
+**Verification:** test. For each tool, every returned item has a reference that matches the resource the fake server returned.
+**Risk controls:** RC-005
+
+### SRS-009: Values as recorded
+
+**Software item:** agent
+**Milestone:** M1
+**Statement:** For every item returned, the clinical values (codes with system and display, quantities with units, dates and statuses) shall equal those of the source resource on the FHIR server, without unit conversion, rounding, date reformatting or inferred values.
+**Rationale:** The data layer must not introduce errors that the model would then repeat with a valid citation (HAZ-002).
+**Verification level:** System
+**Verification:** test against the local FHIR server loaded with the cohort: for every patient and every tool, the returned values equal those computed by the test from the committed bundles.
+**Risk controls:** RC-005
+
+### SRS-010: No silent truncation
+
+**Software item:** agent
+**Milestone:** M1
+**Statement:** When the matching resources exceed the number a tool returns in one call, the result shall state the total number of matches and that the list is incomplete; a tool shall never return a partial list without that statement.
+**Rationale:** A medication or problem list that is silently cut is an incorrect answer that looks complete (HAZ-002). Patients in the cohort have up to several hundred observations.
+**Verification level:** Requirement
+**Verification:** test. With more matches than the limit, the result states the total and the incompleteness; with fewer, it states completeness.
+**Risk controls:** RC-005
+
+### SRS-011: Empty result distinguished from failure
+
+**Software item:** agent
+**Milestone:** M1
+**Statement:** A tool shall return an empty result only when the FHIR server answered successfully with no matching resource; on any server or network failure it shall return an error result that names the cause, never an empty result.
+**Rationale:** "No allergies recorded" and "allergies could not be retrieved" lead to opposite answers; confusing them makes the agent assert the absence of data that exists (HAZ-002) or refuse wrongly.
+**Verification level:** Requirement
+**Verification:** test. Server error 500, timeout and connection refused each give an error result naming the cause; a successful empty search gives an empty result marked as such.
+**Risk controls:** RC-005
