@@ -146,8 +146,9 @@ def test_per_bundle_counts_match_independent_count(cohort: Cohort) -> None:
     assert dict(summed) == cohort.manifest["resource_counts"]
 
 
+@pytest.mark.requirement("SRS-002")
 def test_every_resource_carries_htest_label(cohort: Cohort) -> None:
-    """Synthetic-data intent (RC-001); left to SRS-002, deliberately not tagged.
+    """Synthetic-data intent (RC-001): the committed cohort satisfies the SRS-002 marker rule.
 
     Input: every resource of every bundle. Expected: meta.security contains the
     v3-ActReason HTEST coding.
