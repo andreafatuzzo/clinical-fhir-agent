@@ -39,8 +39,8 @@ def test_error_hierarchy_and_messages() -> None:
     assert issubclass(FhirHttpError, FhirClientError)
     assert issubclass(ManifestError, CohortError)
     assert issubclass(NormalizationError, CohortError)
-    assert "evil.example" in str(HostNotAllowedError("evil.example"))
-    assert HostNotAllowedError("h").host == "h"
+    assert "evil.example" in str(HostNotAllowedError("evil.example", ["hapi"]))
+    assert HostNotAllowedError("h", []).host == "h"
     problem = FileProblem("a.json", ProblemKind.MISSING, "gone")
     rejected = CohortRejectedError((problem,))
     assert rejected.problems == (problem,)

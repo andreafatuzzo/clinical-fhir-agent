@@ -1,6 +1,6 @@
 # Software architecture
 
-_Inspired by IEC 62304 §5.3–5.4. Version 0.2, 2026-12-02. Status: general architecture accepted by the project owner on 2026-12-02 (ADRs 0001–0004); M0 detailed design proposed 2026-12-02, approval by the project owner at the review of the M0 pull request._
+_Inspired by IEC 62304 §5.3–5.4. Version 0.2.1, 2026-12-02. Status: general architecture accepted by the project owner on 2026-12-02 (ADRs 0001–0004); M0 detailed design proposed 2026-12-02, approval by the project owner at the review of the M0 pull request._
 
 ## 1. Overview
 
@@ -72,11 +72,11 @@ Exit 0 on success, 2 on usage error (argparse).
 **Normalization** (`normalize.py`), deterministic and fail-closed. Purpose: HAPI assigns load-order-dependent IDs to `POST` entries; resource IDs are the citation keys of the agent and of the golden answers, so they must be the Synthea UUIDs.
 - N1 *Files.* Read only `<tmp>/fhir/*.json`, sorted by name. `hospitalInformation*.json` → `organizations.json`, `practitionerInformation*.json` → `practitioners.json` (exactly one of each), any other file must contain exactly one `Patient` → `patient-<Patient.id>.json`. No person names in file names.
 - N2 *IDs.* Every `entry.fullUrl` must be `urn:uuid:<uuid>`; set `resource.id = <uuid>` (an existing different `id` is an error). `(resourceType, id)` must be unique across the cohort.
-- N3 *Requests.* Replace every `entry.request` with `{"method": "PUT", "url": "<Type>/<id>"}` (drops `ifNoneExist`). `fullUrl` stays `urn:uuid:<uuid>`; `Bundle.type` stays `transaction`.
+- N3 *Requests.* Replace every `entry.request` with `{"method": "PUT", "url": "<Type>/<id>"}` (drops `ifNoneExist`). `fullUrl` stays `urn:uuid:<uuid>`. Set `Bundle.type` to `transaction` in every output bundle (Synthea writes the hospital and practitioner files as `batch`; with PUT entries and literal references the transaction is equivalent and atomic per bundle).
 - N4 *References.* Build two indexes over all input bundles first: `urn:uuid:<uuid>` → `<Type>/<uuid>`, and `(Type, identifier.system, identifier.value)` → `<Type>/<id>`. Walk every resource recursively and rewrite each **string** value of a key `reference`: `urn:uuid:…` via the first index; conditional `<Type>?identifier=<system>|<value>` via the second (exactly one match); an existing `<Type>/<id>` must resolve in the cohort; `#…` (contained) is kept. Anything else (no match, several matches, absolute URL) is a `NormalizationError` naming file, resource and reference. Result: only literal references inside the cohort, so loading needs no server-side search and the eval oracle can resolve references from the files alone.
 - N5 *Synthetic marker* (used by SRS-002). Append to `resource.meta.security` (create `meta`/`security` if absent, do not duplicate) the coding `SYNTHETIC_MARKER = {"system": "http://terminology.hl7.org/CodeSystem/v3-ActReason", "code": "HTEST", "display": "test health data"}`.
 - N6 *Serialization* (`dump_json`, shared with the manifest): `json.dumps(obj, indent=2, ensure_ascii=False) + "\n"`, UTF-8, LF, key order as produced (Synthea output is byte-stable for a fixed seed and reference date). Digests are of these bytes; `.gitattributes` (`eol=lf`) keeps them identical on Windows and Linux. Add `data/bundles/*.json linguist-generated=true` so review diffs collapse.
-- N7 *Load order.* `organizations.json`, `practitioners.json`, then patient files by name; the manifest lists bundles in this order and the loader follows it (literal references require their targets to exist: HAPI enforces referential integrity on write).
+- N7 *Load order.* `organizations.json`, `practitioners.json`, then patient files by name; the manifest lists bundles in this order and the loader follows it (literal references require their targets to exist: the local server runs with `hapi.fhir.enforce_referential_integrity_on_write: true`, set explicitly in `docker-compose.yml` and in the CI service because the image default is false, so a dangling reference or a wrong order fails the load).
 
 **Manifest** `data/bundles/manifest.json` (no timestamps, so regeneration is byte-identical):
 ```json

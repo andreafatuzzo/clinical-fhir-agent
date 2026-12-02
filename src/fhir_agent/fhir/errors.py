@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -34,23 +35,34 @@ class FhirClientError(Exception):
 
 
 class HostNotAllowedError(FhirClientError):
-    """The configured FHIR host is not on the allowlist."""
+    """The configured FHIR host is not on the allowlist (SRS-003)."""
 
-    def __init__(self, host: str, message: str | None = None) -> None:
+    def __init__(self, host: str, allowed: Iterable[str]) -> None:
         self.host = host
-        super().__init__(message or f"FHIR host not allowed: {host!r}")
+        self.allowed = tuple(sorted(allowed))
+        super().__init__(
+            f"FHIR host '{host}' is not in the allowlist ({', '.join(self.allowed)}); "
+            "request refused"
+        )
 
 
 class FhirUnavailableError(FhirClientError):
     """The FHIR server could not be reached."""
 
+    def __init__(self, url: str, cause: BaseException | None = None) -> None:
+        self.url = url
+        suffix = f": {cause}" if cause is not None else ""
+        super().__init__(f"FHIR server unavailable at {url}{suffix}")
+
 
 class FhirHttpError(FhirClientError):
     """The FHIR server answered with an HTTP error status."""
 
-    def __init__(self, status: int, message: str) -> None:
-        self.status = status
-        super().__init__(message)
+    def __init__(self, status_code: int, url: str, detail: str) -> None:
+        self.status_code = status_code
+        self.url = url
+        self.detail = detail
+        super().__init__(f"FHIR server answered {status_code} for {url}: {detail}")
 
 
 class CohortError(Exception):
