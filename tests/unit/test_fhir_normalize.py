@@ -55,6 +55,15 @@ def fhir_dir(tmp_path: Path) -> Path:
     return tmp_path
 
 
+def test_batch_bundles_become_transaction(fhir_dir: Path) -> None:
+    for name in ("hospitalInformation1.json", "practitionerInformation1.json"):
+        obj = json.loads((fhir_dir / name).read_text(encoding="utf-8"))
+        obj["type"] = "batch"
+        write(fhir_dir, name, obj)
+    out = normalize_synthea_output(fhir_dir)
+    assert {b["type"] for b in out.values()} == {"transaction"}
+
+
 def test_files_ids_requests_references_marker(fhir_dir: Path) -> None:
     out = normalize_synthea_output(fhir_dir)
     assert list(out) == ["organizations.json", "practitioners.json", f"patient-{PAT}.json"]

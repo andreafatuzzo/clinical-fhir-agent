@@ -1,6 +1,6 @@
 {
   "resourceType": "Bundle",
-  "type": "batch",
+  "type": "transaction",
   "entry": [
     {
       "fullUrl": "urn:uuid:4e18f12b-da92-3157-be01-dbdc615f97f8",

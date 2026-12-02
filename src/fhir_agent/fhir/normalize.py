@@ -139,6 +139,7 @@ def normalize_synthea_output(fhir_dir: Path) -> dict[str, JsonObject]:
     # N3, N4, N5 per resource.
     for name, bundle in parsed.items():
         src = source_name[name]
+        bundle["type"] = "transaction"  # N3: Synthea writes hospital/practitioner files as batch
         for entry, resource in _entries(src, bundle):
             rtype, rid = resource["resourceType"], resource["id"]
             entry["request"] = {"method": "PUT", "url": f"{rtype}/{rid}"}

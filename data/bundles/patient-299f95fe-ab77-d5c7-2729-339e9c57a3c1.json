@@ -7845,7 +7845,7 @@
         },
         "text": {
           "status": "generated",
-          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Care Plan for Self-care interventions (procedure).<br/>Activities: <ul><li>Self-care interventions (procedure)</li><li>Self-care interventions (procedure)</li></ul></div>"
+          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Care Plan for Self-care interventions (procedure).<br/>Activities: <ul><li>Self-care interventions (procedure)</li><li>Self-care interventions (procedure)</li><li>Self-care interventions (procedure)</li></ul></div>"
         },
         "status": "active",
         "intent": "order",
@@ -7895,6 +7895,24 @@
                   }
                 ],
                 "text": "Food allergy diet (finding)"
+              },
+              "status": "in-progress",
+              "location": {
+                "display": "CARNEY HOSPITAL"
+              }
+            }
+          },
+          {
+            "detail": {
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "58332002",
+                    "display": "Allergy education (procedure)"
+                  }
+                ],
+                "text": "Allergy education (procedure)"
               },
               "status": "in-progress",
               "location": {
@@ -8334,8 +8352,7 @@
                 ],
                 "text": "Nasal discharge present (situation)"
               }
-            ],
-            "severity": "mild"
+            ]
           }
         ]
       },

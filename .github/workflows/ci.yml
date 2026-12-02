@@ -40,6 +40,7 @@ jobs:
         env:
           hapi.fhir.fhir_version: R4
           hapi.fhir.client_id_strategy: ALPHANUMERIC
+          hapi.fhir.enforce_referential_integrity_on_write: "true"
     env:
       FHIR_BASE_URL: http://localhost:8080/fhir
       FHIR_REQUIRED: "1"

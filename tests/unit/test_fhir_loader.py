@@ -184,11 +184,6 @@ def test_cli_exit_codes(cohort: Path, capsys: pytest.CaptureFixture[str]) -> Non
     assert exit_info.value.code == 2
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="organizations.json and practitioners.json are Bundle type batch (Synthea), "
-    "not transaction: design gap N3 vs 4.1.4, awaiting decision",
-)
 def test_committed_cohort_passes_preflight() -> None:
     root = Path(__file__).resolve().parents[2] / "data" / "bundles"
     manifest = read_manifest(root / MANIFEST_FILE_NAME)
