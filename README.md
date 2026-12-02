@@ -32,7 +32,7 @@ Details: [architecture](docs/regulatory/architecture.md) and [ADRs](docs/adr/REA
 
 ## Status
 
-**Milestone 0 (foundations) in progress.** See [milestones](docs/regulatory/milestones.md).
+**Milestone 0 (foundations) complete:** a pinned synthetic cohort of 50 patients, loaded into a local FHIR server by a loader that accepts only verified synthetic data. **Milestone 1 (MCP server) in progress.** See [milestones](docs/regulatory/milestones.md).
 
 | Milestone | Content |
 |---|---|

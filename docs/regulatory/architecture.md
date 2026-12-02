@@ -1,6 +1,15 @@
 # Software architecture
 
-_Inspired by IEC 62304 §5.3–5.4. Version 0.2.2, 2026-12-02. Status: general architecture accepted by the project owner on 2026-12-02 (ADRs 0001–0004); M0 detailed design proposed 2026-12-02, approval by the project owner at the review of the M0 pull request._
+_Inspired by IEC 62304 §5.3–5.4. Version 0.2.2, 2026-12-02. Status: general architecture and Milestone 0 detailed design accepted by the project owner on 2026-12-02 (ADRs 0001–0004; §4.1 by merging pull request #1)._
+
+## Revision history
+
+| Version | Date | Changes |
+|---|---|---|
+| 0.1 | 2026-12-02 | General architecture (§1–§3); ADRs 0001–0004 |
+| 0.2 | 2026-12-02 | Milestone 0 detailed design (§4.1), SRS-001 to SRS-004 |
+| 0.2.1 | 2026-12-02 | §4.1.2 N3: every normalized bundle is a transaction (Synthea writes the hospital and practitioner files as batch); N7: referential integrity on write enabled on the server |
+| 0.2.2 | 2026-12-02 | §4.1.2: one Synthea generator thread, for byte-identical regeneration. Accepted by the project owner with pull request #1 |
 
 ## 1. Overview
 
@@ -192,5 +201,5 @@ CI: new job `integration` in `ci.yml`, parallel to `checks`, same checkout/setup
 
 - **Shared fixtures** (developer, `tests/conftest.py`, infrastructure only, no requirement marker): a `pytest_collection_modifyitems` hook probes `capabilities()` once (client from `FhirSettings.from_env()`, `timeout_s=5`) when any collected test has `needs_fhir`. Unreachable or HTTP error → those tests are skipped with the URL in the reason, unless `FHIR_REQUIRED=1`, in which case the session fails (CI never skips silently). A `HostNotAllowedError` always fails the session. Fixtures: `fhir_client` (from env) and `bundles_dir` (`<repo>/data/bundles`, located from the conftest path). The conftest never loads data.
 - **Requirement tests** (evaluation engineer, `tests/requirements/data/`, no server): SRS-001 on the committed `data/bundles/` with the test's own JSON counting and hashing (not `count_resources`/`sha256_file`); SRS-002 on small hand-built bundles in `tmp_path` with a manifest from `build_manifest`, a `FhirClient` on `httpx.MockTransport` recording requests: clean cohort → one POST per bundle in manifest order; modified, unlisted and unmarked bundle (manifest digest recomputed so only the marker check fails) → `CohortRejectedError` naming the file and kind, zero recorded requests; SRS-003 with `MockTransport` for `localhost`, `127.0.0.1`, `hapi` (request reaches the transport) and for public hosts such as `hapi.fhir.org` (`HostNotAllowedError`, `exc.host` and message name the host, zero recorded requests).
-- **System test** (evaluation engineer, `tests/system/`, `needs_fhir`): SRS-004: `load_cohort` (idempotent) → verification counts equal the manifest; DELETE (with `httpx` directly: `FhirClient` has no write method other than `transaction`) one resource with no incoming references (e.g. an `Immunization`; HAPI refuses with 409 to delete a referenced resource) → `verify_cohort` not ok and `mismatched_types == ("Immunization",)`; restore it by `PUT` from its bundle in a `finally` block and re-verify, so later `needs_fhir` tests see the full cohort.
+- **System test** (evaluation engineer, `tests/system/`, `needs_fhir`): SRS-004. *Empty-server precondition:* the CI job `integration` starts a fresh service container, so the server holds nothing before the first load; locally, run `docker compose down -v` before `up`. The test does not rely on it silently: count **equality** fails on any resource not in the cohort. Steps: `load_cohort` (idempotent) → verification counts equal the manifest; DELETE (with `httpx` directly: `FhirClient` has no write method other than `transaction`) one resource with no incoming references (e.g. an `Immunization`; HAPI refuses with 409 to delete a referenced resource) → `verify_cohort` not ok and `mismatched_types == ("Immunization",)`; restore it by `PUT` from its bundle in a `finally` block and re-verify, so later `needs_fhir` tests see the full cohort.
 - **Unit tests** (developer, `tests/unit/`): normalization rules N1–N7 on small fixtures, manifest round trip, client error mapping, CLI exit codes.

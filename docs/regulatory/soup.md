@@ -1,6 +1,6 @@
 # SOUP list (Software Of Unknown Provenance)
 
-_Inspired by IEC 62304 §8.1.2. Every new runtime dependency, external service or LLM model is added here in the same change that introduces it._
+_Inspired by IEC 62304 §8.1.2. Every new runtime dependency, external service or LLM model is added here in the same change that introduces it. The review of known anomalies of every item is open point OP-007 (before the Milestone 5 release)._
 
 ## Runtime dependencies
 
@@ -24,4 +24,4 @@ A model is SOUP: its behaviour is not specified by its supplier in a verifiable 
 | Name | Version | Purpose | Notes |
 |---|---|---|---|
 | Synthea | v4.0.0 (`synthea-with-dependencies.jar` of the GitHub release; SHA-256 `ed43c20ad40ba5c3bc724503a5af032715fe3c491620b766148e7c2361e6ecc1`) | Generates the synthetic cohort | Run once; output committed with its manifest (SRS-001) |
-| HAPI FHIR JPA server | `hapiproject/hapi:v8.12.0-2@sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e` | Local FHIR R4 server for development, tests and evaluation | Docker image; bound to localhost only |
+| HAPI FHIR JPA server | `hapiproject/hapi:v8.12.0-2@sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e` | Local FHIR R4 server for development, tests and evaluation | Docker image; bound to localhost only. Configuration relevant to risk: `hapi.fhir.enforce_referential_integrity_on_write: true` (image default false), so a dangling reference fails the load (RC-001); `hapi.fhir.client_id_strategy` set to accept the cohort's UUIDs |
