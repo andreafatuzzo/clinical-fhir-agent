@@ -32,7 +32,7 @@ Details: [architecture](docs/regulatory/architecture.md) and [ADRs](docs/adr/REA
 
 ## Status
 
-**Milestone 0 (foundations) complete:** a pinned synthetic cohort of 50 patients, loaded into a local FHIR server by a loader that accepts only verified synthetic data. **Milestone 1 (MCP server) in progress.** See [milestones](docs/regulatory/milestones.md).
+**Milestone 0 (foundations) complete:** a pinned synthetic cohort of 50 patients, loaded into a local FHIR server by a loader that accepts only verified synthetic data. **Milestone 1 (MCP server) complete:** seven read-only tools over MCP, scoped to one patient, returning every value as recorded with the reference of its FHIR resource, and never a silently cut or silently empty list. **Milestone 2 (agent) in progress.** See [milestones](docs/regulatory/milestones.md).
 
 | Milestone | Content |
 |---|---|
@@ -53,6 +53,14 @@ uv run pytest
 uv run ruff check . && uv run ruff format --check .
 uv run mypy
 uv run python scripts/traceability.py --check
+```
+
+Local FHIR server with the synthetic cohort, and the MCP server over stdio:
+
+```sh
+docker compose up -d
+uv run python -m fhir_agent.fhir.loader load --wait 600   # first start of the server can take minutes
+uv run python -m fhir_agent.mcp_server                    # FHIR_BASE_URL defaults to http://localhost:8080/fhir
 ```
 
 ## Documentation
