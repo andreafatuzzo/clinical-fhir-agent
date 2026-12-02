@@ -143,6 +143,8 @@ class FhirClient:   # context manager; close()
 
 #### 4.1.4 SRS-002: preflight and all-or-nothing load
 
+`ProblemKind` and `FileProblem` are defined in `errors.py` (needed by `CohortRejectedError`, §4.1.7; avoids a circular import) and re-exported by `loader.py`.
+
 ```python
 class ProblemKind(StrEnum): UNLISTED; MISSING; DIGEST_MISMATCH; INVALID_BUNDLE; NOT_SYNTHETIC
 @dataclass(frozen=True) class FileProblem: file: str; kind: ProblemKind; detail: str
