@@ -1,6 +1,6 @@
 # ADR 0006: Agent session with per-run guards, fixed refusal causes, key from the environment, curated table as digested package data
 
-- **Status:** Proposed
+- **Status:** Accepted (project owner, 2026-12-02)
 - **Date:** 2026-12-02
 - **Deciders:** project owner (decision); tech lead (proposal)
 - **Related:** SRS-005, SRS-012 to SRS-018, HAZ-002, HAZ-003, HAZ-005, HAZ-007, HAZ-009, RC-004, RC-006 to RC-009, OP-010, OP-012, [`architecture.md`](../regulatory/architecture.md) §4.3

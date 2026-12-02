@@ -9,4 +9,4 @@ Each significant technical decision is recorded as an ADR (template: [`0000-temp
 | [0003](0003-evaluation-design.md) | Evaluation built by an oracle, split by patient, deterministic scoring first | Accepted |
 | [0004](0004-traceability-gates.md) | Requirement tagging and traceability gates in CI | Accepted |
 | [0005](0005-mcp-tool-layer-and-result-envelope.md) | MCP tools as a pure layer with one result envelope; complete fetch, local count, fixed limit | Accepted |
-| [0006](0006-agent-session-guards-and-run-record.md) | Agent session with per-run guards, fixed refusal causes, key from the environment, curated table as digested package data | Proposed |
+| [0006](0006-agent-session-guards-and-run-record.md) | Agent session with per-run guards, fixed refusal causes, key from the environment, curated table as digested package data | Accepted |
