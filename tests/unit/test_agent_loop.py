@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,7 @@ from fhir_agent.llm.types import (
 )
 
 SETTINGS = MODELS["claude-haiku-5-5"]
+REF = date(2026, 6, 1)
 SPECS = tuple(
     ToolSpec(n, f"{n} description", {"type": "object"})
     for n in ("search_patients", "get_medications", "get_allergies", "check_interaction")
@@ -90,7 +92,9 @@ def run(
     stub = session or StubSession()
 
     async def go() -> RunResult:
-        return await Agent(provider, stub, fhir_base_url="http://x/fhir").run(question)
+        return await Agent(provider, stub, reference_date=REF, fhir_base_url="http://x/fhir").run(
+            question
+        )
 
     return anyio.run(go), provider, stub
 
@@ -107,7 +111,7 @@ def test_answer_accepted_with_grounded_citation() -> None:
     assert not result.answer.refused and result.answer.citations == ("MedicationRequest/m1",)
     assert provider.questions == ["What?"]
     assert provider.tools[0][-1] == SUBMIT_ANSWER and len(provider.tools[0]) == 5
-    assert provider.systems == [load_system_prompt()]
+    assert provider.systems == [load_system_prompt(REF)]
 
 
 def test_ungrounded_citation_refuses_and_keeps_raw_answer() -> None:
@@ -137,7 +141,7 @@ def test_reference_from_previous_run_does_not_ground() -> None:
     )
 
     async def go() -> tuple[RunResult, RunResult]:
-        agent = Agent(provider, session)
+        agent = Agent(provider, session, reference_date=REF)
         return await agent.run("one"), await agent.run("two")
 
     first, second = anyio.run(go)
@@ -302,7 +306,7 @@ def test_run_record_fields_and_digests() -> None:
     rec = result.record.to_json()
     assert list(rec) == [
         "record_version", "run_id", "software_version", "started_at", "duration_s", "question",
-        "model", "digests", "tool_names", "mcp_transport", "fhir_base_url", "turns", "tool_calls",
+        "reference_date", "model", "digests", "tool_names", "mcp_transport", "fhir_base_url", "turns", "tool_calls",
         "bound_patient_id", "retrieved_references", "raw_answer", "answer_check",
         "accepted_answer", "provider_error", "usage_total",
     ]  # fmt: skip
@@ -350,5 +354,5 @@ def test_append_record_writes_json_lines(tmp_path: Path) -> None:
 
 
 def test_system_prompt_is_committed_text() -> None:
-    prompt = load_system_prompt()
+    prompt = load_system_prompt(REF)
     assert "submit_answer" in prompt and "check_interaction" in prompt and "\r" not in prompt

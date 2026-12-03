@@ -1,8 +1,8 @@
-"""CLI: ``python -m fhir_agent ask [--model M] [--record PATH] QUESTION`` (SRS-017, SRS-018).
+"""CLI: ``python -m fhir_agent ask [--model M] [--record PATH] [--manifest PATH] QUESTION`` (SRS-017, SRS-018).
 
 Architecture.md section 4.3.14. Exit codes: 0 a final answer was produced (answered or
 refused: a refusal is a valid outcome), 2 usage, 3 configuration (key missing, unknown model,
-host not allowed), 5 the MCP server failed to start, 1 unexpected. No output ever includes
+host not allowed, manifest unreadable or invalid), 5 the MCP server failed to start, 1 unexpected. No output ever includes
 an exception text from the LLM SDK (SRS-018).
 """
 
@@ -19,16 +19,18 @@ from typing import NoReturn
 import anyio
 
 from fhir_agent.agent.loop import Agent, RunResult
+from fhir_agent.agent.prompts import reference_date_from_manifest
 from fhir_agent.agent.record import append_record
 from fhir_agent.agent.session import ToolTransportError, stdio_tool_session
 from fhir_agent.fhir.client import FhirClient, FhirSettings
-from fhir_agent.fhir.errors import HostNotAllowedError
+from fhir_agent.fhir.errors import HostNotAllowedError, ManifestError
 from fhir_agent.llm.anthropic_provider import AnthropicProvider, api_key_from_env
 from fhir_agent.llm.settings import MODELS
 from fhir_agent.llm.types import ConfigurationError
 
 DEFAULT_MODEL = "claude-haiku-5-5"
 DEFAULT_RECORD = Path("runs") / "agent-runs.jsonl"
+DEFAULT_MANIFEST = Path("data") / "bundles" / "manifest.json"
 
 
 class _Parser(argparse.ArgumentParser):
@@ -44,16 +46,20 @@ def _parser() -> argparse.ArgumentParser:
     ask = sub.add_parser("ask", help="ask one question about one synthetic patient")
     ask.add_argument("--model", default=DEFAULT_MODEL, choices=sorted(MODELS))
     ask.add_argument("--record", type=Path, default=DEFAULT_RECORD)
+    ask.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     ask.add_argument("question")
     return parser
 
 
-async def _run(model: str, question: str) -> RunResult:
+async def _run(model: str, question: str, manifest: Path) -> RunResult:
+    reference_date = reference_date_from_manifest(manifest)  # SRS-023: never the clock
     settings = FhirSettings.from_env()
     FhirClient(settings).close()  # validates the host allowlist before any subprocess (SRS-003)
     provider = AnthropicProvider(MODELS[model], api_key=api_key_from_env())
     async with stdio_tool_session(settings.base_url) as session:
-        agent = Agent(provider, session, fhir_base_url=settings.base_url)
+        agent = Agent(
+            provider, session, reference_date=reference_date, fhir_base_url=settings.base_url
+        )
         return await agent.run(question)
 
 
@@ -68,8 +74,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("question must have 1 to 4000 characters", file=sys.stderr)
         return 2
     try:
-        result = anyio.run(_run, args.model, question)
-    except (ConfigurationError, HostNotAllowedError) as exc:
+        result = anyio.run(_run, args.model, question, args.manifest)
+    except (ConfigurationError, HostNotAllowedError, ManifestError) as exc:
         print(f"configuration error: {exc}", file=sys.stderr)
         return 3
     except ToolTransportError:
