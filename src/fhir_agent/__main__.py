@@ -27,7 +27,7 @@ from fhir_agent.llm.anthropic_provider import AnthropicProvider, api_key_from_en
 from fhir_agent.llm.settings import MODELS
 from fhir_agent.llm.types import ConfigurationError
 
-DEFAULT_MODEL = "claude-opus-5-5"
+DEFAULT_MODEL = "claude-haiku-5-5"
 DEFAULT_RECORD = Path("runs") / "agent-runs.jsonl"
 
 

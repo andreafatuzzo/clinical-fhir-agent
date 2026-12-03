@@ -42,7 +42,8 @@ class ModelSettings:
         }
 
 
+# One agent model (owner decision 2026-12-03, OP-002 amended); a comparison with a larger model
+# is deferred to a phase after the project is complete (OP-016).
 MODELS: Final[Mapping[str, ModelSettings]] = {
-    "claude-opus-5-5": ModelSettings("claude-opus-5-5", "medium", 16_000, 12, 300.0, 2),
     "claude-haiku-5-5": ModelSettings("claude-haiku-5-5", "medium", 16_000, 12, 300.0, 2),
 }

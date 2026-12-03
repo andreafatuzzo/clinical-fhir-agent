@@ -16,7 +16,7 @@ from fhir_agent.llm.settings import ModelSettings
 from fhir_agent.llm.types import ProviderError, StopKind, ToolOutcome, ToolSpec
 
 KEY = "sk-sentinel-0000"
-SETTINGS = ModelSettings("claude-opus-5-5", "medium", 16000, 12, 300.0, 0)  # no SDK retries
+SETTINGS = ModelSettings("claude-haiku-5-5", "medium", 16000, 12, 300.0, 0)  # no SDK retries
 
 
 def message(
@@ -26,7 +26,7 @@ def message(
         "id": "msg_1",
         "type": "message",
         "role": "assistant",
-        "model": "claude-opus-5-5-served",
+        "model": "claude-haiku-5-5-served",
         "content": content,
         "stop_reason": stop,
         "stop_sequence": None,
@@ -55,7 +55,7 @@ def test_request_body_and_headers() -> None:
     assert str(request.url).startswith(ANTHROPIC_BASE_URL)
     assert request.headers["authorization"] == f"Bearer {KEY}"
     body = json.loads(request.content)
-    assert body["model"] == "claude-opus-5-5" and body["max_tokens"] == 16000
+    assert body["model"] == "claude-haiku-5-5" and body["max_tokens"] == 16000
     assert body["output_config"] == {"effort": "medium"}
     assert body["tool_choice"] == {"type": "auto"}
     assert body["cache_control"] == {"type": "ephemeral"}
@@ -68,7 +68,7 @@ def test_request_body_and_headers() -> None:
     assert set(body["tools"][0]) == {"name", "description", "input_schema"}
     assert turn.stop is StopKind.END_TURN and turn.text == "hi"
     assert (turn.usage.input_tokens, turn.usage.output_tokens) == (5, 7)
-    assert turn.served_model == "claude-opus-5-5-served"
+    assert turn.served_model == "claude-haiku-5-5-served"
 
 
 def test_history_keeps_assistant_content_and_tool_results_in_order() -> None:

@@ -27,7 +27,7 @@ from fhir_agent.llm.types import (
     ToolSpec,
 )
 
-SETTINGS = MODELS["claude-opus-5-5"]
+SETTINGS = MODELS["claude-haiku-5-5"]
 SPECS = tuple(
     ToolSpec(n, f"{n} description", {"type": "object"})
     for n in ("search_patients", "get_medications", "get_allergies", "check_interaction")
@@ -193,7 +193,7 @@ def test_submit_with_other_call_or_twice_is_malformed() -> None:
 
 
 def test_tool_call_cap_executes_exactly_max_calls() -> None:
-    settings = ModelSettings("claude-opus-5-5", "medium", 16000, 3, 300.0, 2)
+    settings = ModelSettings("claude-haiku-5-5", "medium", 16000, 3, 300.0, 2)
     script: list[ScriptStep] = [tool_turn(("get_allergies", {"patient_id": "p"}))] * 5
     result, _provider, session = run(script, settings=settings)
     assert result.answer.refusal_cause is RefusalCause.TOOL_CALL_LIMIT
@@ -202,7 +202,7 @@ def test_tool_call_cap_executes_exactly_max_calls() -> None:
 
 
 def test_cap_inside_one_response() -> None:
-    settings = ModelSettings("claude-opus-5-5", "medium", 16000, 2, 300.0, 2)
+    settings = ModelSettings("claude-haiku-5-5", "medium", 16000, 2, 300.0, 2)
     call = ("get_allergies", {"patient_id": "p"})
     result, _, session = run([tool_turn(call, call, call)], settings=settings)
     assert result.answer.refusal_cause is RefusalCause.TOOL_CALL_LIMIT

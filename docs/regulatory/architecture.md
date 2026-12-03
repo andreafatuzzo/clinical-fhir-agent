@@ -1,6 +1,6 @@
 # Software architecture
 
-_Inspired by IEC 62304 §5.3–5.4. Version 0.4, 2026-12-02. Status: general architecture and Milestone 0 detailed design accepted by the project owner on 2026-12-02 (ADRs 0001–0004; §4.1 by merging pull request #1). Milestone 1 detailed design (§4.2, ADR 0005) accepted by the project owner on 2026-12-02, including SDK `mcp` 2.x, demographics-only overview, drop-and-report of other patients' resources, `patient_not_found`, limit 50 (OP-009) and `pydantic` as a direct dependency. Milestone 2 detailed design (§4.3, ADR 0006) accepted by the project owner on 2026-12-02, including the empty interaction table until OP-010 closes, patient binding on the first scoped call, grounding on item references only, effort `medium` / `max_tokens` 16000 / 12 tool calls for both models, and `strict` on `submit_answer` only._
+_Inspired by IEC 62304 §5.3–5.4. Version 0.4.1, 2026-12-03. Status: general architecture and Milestone 0 detailed design accepted by the project owner on 2026-12-02 (ADRs 0001–0004; §4.1 by merging pull request #1). Milestone 1 detailed design (§4.2, ADR 0005) accepted by the project owner on 2026-12-02, including SDK `mcp` 2.x, demographics-only overview, drop-and-report of other patients' resources, `patient_not_found`, limit 50 (OP-009) and `pydantic` as a direct dependency. Milestone 2 detailed design (§4.3, ADR 0006) accepted by the project owner on 2026-12-02, including the empty interaction table until OP-010 closes, patient binding on the first scoped call, grounding on item references only, effort `medium` / `max_tokens` 16000 / 12 tool calls, and `strict` on `submit_answer` only. Amended by the project owner on 2026-12-03: one agent model, `claude-haiku-5-5`; the comparison with `claude-opus-5-5` is deferred to a phase after the project (OP-016); interaction table source: openFDA drug labels (OP-010 closed, OP-015)._
 
 ## Revision history
 
@@ -12,6 +12,7 @@ _Inspired by IEC 62304 §5.3–5.4. Version 0.4, 2026-12-02. Status: general arc
 | 0.2.2 | 2026-12-02 | §4.1.2: one Synthea generator thread, for byte-identical regeneration. Accepted by the project owner with pull request #1 |
 | 0.3 | 2026-12-02 | Milestone 1 detailed design (§4.2), SRS-005 to SRS-011; ADR 0005; §1 module names `fhir_agent.tools` and `fhir_agent.mcp_server`. Accepted by the project owner on 2026-12-02 |
 | 0.4 | 2026-12-02 | Milestone 2 detailed design (§4.3), SRS-005 revised and SRS-012 to SRS-018; ADR 0006; §1 and §2 updated (eighth tool, `fhir_agent.llm`, curated interaction table). Accepted by the project owner on 2026-12-02 |
+| 0.4.1 | 2026-12-03 | Owner decisions: one agent model `claude-haiku-5-5` (Opus comparison deferred, OP-016); interaction table from openFDA drug labels (OP-010 closed, OP-015) |
 
 ## 1. Overview
 
@@ -433,13 +434,12 @@ Effort = Literal["low", "medium", "high", "xhigh", "max"]
     request_timeout_s: float; max_retries: int
     def to_json(self) -> JsonObject          # these fields + the fixed request choices below
 MODELS: Final[Mapping[str, ModelSettings]] = {
-    "claude-opus-5-5":  ModelSettings("claude-opus-5-5",  "medium", 16_000, 12, 300.0, 2),
     "claude-haiku-5-5": ModelSettings("claude-haiku-5-5", "medium", 16_000, 12, 300.0, 2),
 }
 ```
-- `claude-opus-5-5` is the reference agent model, `claude-haiku-5-5` the compared one (OP-002 resolution); the judge `claude-sonnet-5-5` is configured in the M3 design. An unknown model ID → `ConfigurationError` (no free-form model strings).
-- **Effort** `medium` is set explicitly (today's default on both models, but a default can change). **No sampling parameters** (`temperature`, `top_p`, `top_k` are rejected by current models) and **no `thinking` parameter**: on Opus 5.5 thinking is adaptive and cannot be disabled, and thinking tokens count against `max_tokens`. **`max_tokens` 16,000** leaves room for adaptive thinking plus the final answer and stays below 21,333, above which the SDK refuses non-streaming requests (expected duration over 10 minutes; checked in `anthropic` 2.16.0); the loop does not stream. **Tool-call cap 12**: a lookup needs 1–3 calls, a multi-hop question about 6. **Request timeout** 300 s; **SDK retries** 2 (the SDK retries 408, 409, 429 and 5xx with backoff).
-- Fixed request choices, recorded with the settings by `to_json()`: `tool_choice {"type": "auto"}` (forced `any` or `tool` is rejected on Opus 5.5), `strict` only on `submit_answer`, automatic prompt caching (top-level `cache_control {"type": "ephemeral"}`), API base URL `https://api.anthropic.com`.
+- `claude-haiku-5-5` is the only agent model (OP-002 resolution, amended 2026-12-03 for cost; a comparison with `claude-opus-5-5` is deferred to a phase after the project, OP-016); the judge `claude-sonnet-5-5` is configured in the M3 design. An unknown model ID → `ConfigurationError` (no free-form model strings).
+- **Effort** `medium` is set explicitly (today's default on Haiku 5.5, but a default can change). **No sampling parameters** (`temperature`, `top_p`, `top_k` are rejected by current models) and **no `thinking` parameter**: thinking stays adaptive (the default on current models), and thinking tokens count against `max_tokens`. **`max_tokens` 16,000** leaves room for adaptive thinking plus the final answer and stays below 21,333, above which the SDK refuses non-streaming requests (expected duration over 10 minutes; checked in `anthropic` 2.16.0); the loop does not stream. **Tool-call cap 12**: a lookup needs 1–3 calls, a multi-hop question about 6. **Request timeout** 300 s; **SDK retries** 2 (the SDK retries 408, 409, 429 and 5xx with backoff).
+- Fixed request choices, recorded with the settings by `to_json()`: `tool_choice {"type": "auto"}` (forced `any` or `tool` is rejected on several current models; the design does not depend on it), `strict` only on `submit_answer`, automatic prompt caching (top-level `cache_control {"type": "ephemeral"}`), API base URL `https://api.anthropic.com`.
 - Changing any value changes `to_json()`, which is in every run record and in `soup.md`: evaluation reports made with other settings are then not comparable.
 
 #### 4.3.5 Anthropic provider and API key (SRS-018)
@@ -540,7 +540,7 @@ One JSON object per run, written by `append_record(path, record)` as one line (J
 ```json
 {"record_version": 1, "run_id": "<uuid4 hex>", "software_version": "<fhir_agent.__version__>",
  "started_at": "<UTC ISO 8601>", "duration_s": 12.3, "question": "…",
- "model": {"provider": "anthropic", "settings": {"model_id": "claude-opus-5-5", "effort": "medium", "max_tokens": 16000,
+ "model": {"provider": "anthropic", "settings": {"model_id": "claude-haiku-5-5", "effort": "medium", "max_tokens": 16000,
            "max_tool_calls": 12, "request_timeout_s": 300.0, "max_retries": 2, "tool_choice": "auto",
            "strict_tools": ["submit_answer"], "prompt_caching": "automatic", "base_url": "https://api.anthropic.com"}},
  "digests": {"system_prompt_sha256": "…", "tools_sha256": "…", "interaction_table_sha256": "…"},
@@ -603,7 +603,7 @@ def lookup(table: InteractionTable, drug_a: str, drug_b: str) -> tuple[Interacti
 #### 4.3.12 SOUP
 
 - **`anthropic`** (official Claude API Python SDK), constraint `>=2.16,<3`; 2.16.0 is the current release, resolved on 2026-12-02 in a scratch environment outside the project (not yet in `uv.lock`; the developer adds it with `uv add`). Licence Apache-2.0. Runtime dependencies: `anyio`, `docstring-parser`, `httpx2` (already present through `mcp`), `jiter`, `opentelemetry-api`, `pydantic`, `sniffio`, `typing-extensions`. Upper bound because a major version may rename APIs. API used, checked against 2.16.0: `AsyncAnthropic(api_key, base_url, timeout, max_retries, open_telemetry, http_client)`; `messages.create(model, max_tokens, system, tools, tool_choice, output_config, cache_control, messages)`; `ToolParam.strict`; `ToolChoiceAutoParam`; `Message.stop_reason` values `end_turn`, `max_tokens`, `stop_sequence`, `tool_use`, `pause_turn`, `refusal`, `model_context_window_exceeded`; `Usage` (`input_tokens`, `output_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens`); exception base `anthropic.APIError`; default retries 2; the non-streaming limit of §4.3.4; the credential chain of §4.3.5; `httpx2.MockTransport`. Known anomaly found while checking: some module paths inside the package are about 125 characters long below `site-packages`, so on Windows without long-path support an environment under a long directory path fails to import the package (the project's `.venv` path is short enough; recorded for OP-007).
-- **Models** (soup.md, LLM models): `claude-opus-5-5` and `claude-haiku-5-5` as agents with the settings of §4.3.4; `claude-sonnet-5-5` as the M3 judge. Prices on 2026-12-02 per million input/output tokens: Opus 5.5 $4/$20, Haiku 5.5 $0.10/$0.50, Sonnet 5.5 $2/$10 (cost per evaluation run: OP-011). Haiku 5.5 accepts prompts up to 100K tokens; with tool results of 30–45 KB a long run can reach that limit (cause `context_window`, OP-012).
+- **Models** (soup.md, LLM models): `claude-haiku-5-5` as the agent with the settings of §4.3.4; `claude-sonnet-5-5` as the M3 judge. Prices on 2026-12-02 per million input/output tokens: Haiku 5.5 $0.10/$0.50, Sonnet 5.5 $2/$10 (cost per evaluation run: OP-011). Haiku 5.5 accepts prompts up to 100K tokens; with tool results of 30–45 KB a long run can reach that limit (cause `context_window`, OP-012).
 
 #### 4.3.13 Prompt design (text owned by the developer)
 
@@ -620,7 +620,7 @@ No current date or time goes into the prompt or the user message (reproducibilit
 
 #### 4.3.14 CLI
 
-`uv run python -m fhir_agent ask [--model claude-opus-5-5|claude-haiku-5-5] [--record PATH] QUESTION`; default model `claude-opus-5-5`, default record file `runs/agent-runs.jsonl`. Order: validate the arguments; `FhirSettings.from_env()` (allowlist, §4.1.3); `api_key_from_env`; open `stdio_tool_session`; one `Agent.run`; `append_record`. stdout: `FinalAnswer.to_json()` as one JSON line; stderr: one summary line (answered or refused, refusal cause, tool calls, tokens, record path). Exit codes: 0 a final answer was produced (answered **or refused**: a refusal is a valid outcome), 2 usage, 3 configuration (key missing, unknown model, host not allowed), 5 the MCP server failed to start (e.g. invalid interaction table), 1 unexpected. Logging to stderr at `WARNING`; no output ever includes an exception text from the LLM SDK.
+`uv run python -m fhir_agent ask [--model claude-haiku-5-5] [--record PATH] QUESTION`; default model `claude-haiku-5-5`, default record file `runs/agent-runs.jsonl`. Order: validate the arguments; `FhirSettings.from_env()` (allowlist, §4.1.3); `api_key_from_env`; open `stdio_tool_session`; one `Agent.run`; `append_record`. stdout: `FinalAnswer.to_json()` as one JSON line; stderr: one summary line (answered or refused, refusal cause, tool calls, tokens, record path). Exit codes: 0 a final answer was produced (answered **or refused**: a refusal is a valid outcome), 2 usage, 3 configuration (key missing, unknown model, host not allowed), 5 the MCP server failed to start (e.g. invalid interaction table), 1 unexpected. Logging to stderr at `WARNING`; no output ever includes an exception text from the LLM SDK.
 
 #### 4.3.15 Test design
 

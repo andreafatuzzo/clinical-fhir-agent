@@ -18,7 +18,7 @@ from fhir_agent.llm.types import (
     ToolSpec,
 )
 
-SETTINGS = MODELS["claude-opus-5-5"]
+SETTINGS = MODELS["claude-haiku-5-5"]
 
 
 def turn(text: str = "", usage: TokenUsage | None = None) -> LLMTurn:
@@ -28,7 +28,7 @@ def turn(text: str = "", usage: TokenUsage | None = None) -> LLMTurn:
 def test_settings_to_json_is_complete_and_has_no_secret() -> None:
     data = SETTINGS.to_json()
     assert data == {
-        "model_id": "claude-opus-5-5",
+        "model_id": "claude-haiku-5-5",
         "effort": "medium",
         "max_tokens": 16000,
         "max_tool_calls": 12,
@@ -41,10 +41,8 @@ def test_settings_to_json_is_complete_and_has_no_secret() -> None:
     }
 
 
-def test_both_models_pinned_identically() -> None:
-    assert set(MODELS) == {"claude-opus-5-5", "claude-haiku-5-5"}
-    a, b = MODELS["claude-opus-5-5"], MODELS["claude-haiku-5-5"]
-    assert a.to_json() | {"model_id": ""} == b.to_json() | {"model_id": ""}
+def test_only_the_haiku_agent_model_is_configured() -> None:
+    assert set(MODELS) == {"claude-haiku-5-5"}
 
 
 def test_api_key_from_env() -> None:
