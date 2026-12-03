@@ -1,6 +1,6 @@
 # Intended use and safety classification
 
-_Inspired by IEC 62304 §4.3 and ISO 14971 §5.2. Version 0.1, 2026-12-02. Status: confirmed by the project owner on 2026-12-02 (closes OP-006)._
+_Inspired by IEC 62304 §4.3 and ISO 14971 §5.2. Version 0.2, 2026-12-02. Status: confirmed by the project owner on 2026-12-02 (closes OP-006); §3 interaction scope updated with the owner's decision on OP-001._
 
 ## 1. What this software is
 
@@ -24,12 +24,13 @@ Demonstrate, measure and document the behaviour of a retrieval-grounded LLM agen
 - Real patient data of any kind, de-identified or not.
 - Connection to any production EHR or FHIR server.
 - Diagnosis, treatment, dosing, triage or prognosis recommendations: the agent must refuse these.
-- Drug–drug interaction checking, unless a sourced reference is added (OP-001).
+- Drug–drug interaction checking beyond the curated, sourced table of the tool `check_interaction` (SRS-016; owner decision on OP-001): the agent reports what the table lists, with its source, and does not judge pairs the table does not list.
 
 ## 4. Hypothetical classification (if it were a product)
 
 To choose a proportionate process, the project reasons as if the agent were a product used by clinicians to retrieve and summarise patient information:
 - Under the EU MDR (Annex VIII, Rule 11), software that provides information used to take decisions with diagnostic or therapeutic purposes is at least **Class IIa**.
+- Reporting drug–drug interactions from a curated table is decision support on medication: it does not change the class reasoning above, and it adds HAZ-009.
 - Under IEC 62304, a wrong or missing answer could contribute to a delayed or wrong treatment decision, with a human clinician in the loop: **software safety Class B** is assumed for the process.
 
 These assumptions only scale the documentation and verification effort of this project. They are not a regulatory claim.

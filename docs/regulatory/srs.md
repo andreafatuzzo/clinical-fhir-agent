@@ -1,6 +1,6 @@
 # Software Requirements Specification
 
-_Inspired by IEC 62304 §5.2. Version 0.2, 2026-12-02. Status: Milestone 0 requirements SRS-001 to SRS-004 and Milestone 1 requirements SRS-005 to SRS-011 confirmed by the project owner on 2026-12-02._
+_Inspired by IEC 62304 §5.2. Version 0.4, 2026-12-03. Status: Milestone 0 requirements SRS-001 to SRS-004 Milestone 1 requirements SRS-005 to SRS-011 and Milestone 2 requirements SRS-012 to SRS-018 (with SRS-005 revised) confirmed by the project owner on 2026-12-02; SRS-019 (Milestone 2) confirmed by the project owner on 2026-12-03._
 
 ## Conventions
 
@@ -16,6 +16,8 @@ _Inspired by IEC 62304 §5.2. Version 0.2, 2026-12-02. Status: Milestone 0 requi
 |---|---|---|
 | 0.1 | 2026-12-02 | First version: SRS-001 to SRS-004 (Milestone 0, synthetic cohort and loading). Confirmed by the project owner on 2026-12-02 |
 | 0.2 | 2026-12-02 | SRS-005 to SRS-011 (Milestone 1, MCP server). Confirmed by the project owner on 2026-12-02 |
+| 0.3 | 2026-12-02 | SRS-012 to SRS-018 (Milestone 2, agent); SRS-005 revised to add `check_interaction` (OP-001). Confirmed by the project owner on 2026-12-02 |
+| 0.4 | 2026-12-03 | SRS-019 (Milestone 2): answer text consistent with its citations, after the first live run (OP-014). Confirmed by the project owner on 2026-12-03 |
 
 ## Requirements
 
@@ -63,10 +65,10 @@ _Inspired by IEC 62304 §5.2. Version 0.2, 2026-12-02. Status: Milestone 0 requi
 
 **Software item:** agent
 **Milestone:** M1
-**Statement:** The MCP server shall expose exactly the tools `search_patients`, `get_patient_overview`, `get_medications`, `get_observations`, `get_conditions`, `get_allergies` and `get_encounters`, and no tool shall send to the FHIR server any request other than a read (HTTP GET).
+**Statement:** The MCP server shall expose exactly the tools `search_patients`, `get_patient_overview`, `get_medications`, `get_observations`, `get_conditions`, `get_allergies`, `get_encounters` and `check_interaction`; no tool shall send to the FHIR server any request other than a read (HTTP GET), and `check_interaction` shall read only the curated interaction table (SRS-016). _Revised in version 0.3 (eighth tool)._
 **Rationale:** The agent must not be able to create, change or delete clinical data; a small fixed tool surface is also what the evaluation measures.
 **Verification level:** Requirement
-**Verification:** test. The tool list equals the seven names; calling every tool with valid and invalid arguments against a recording fake server produces only GET requests.
+**Verification:** test. The tool list equals the eight names; `check_interaction` sends no request to the FHIR server; calling every tool with valid and invalid arguments against a recording fake server produces only GET requests.
 **Risk controls:** RC-003
 
 ### SRS-006: Results limited to the requested patient
@@ -128,3 +130,83 @@ _Inspired by IEC 62304 §5.2. Version 0.2, 2026-12-02. Status: Milestone 0 requi
 **Verification level:** Requirement
 **Verification:** test. Server error 500, timeout and connection refused each give an error result naming the cause; a successful empty search gives an empty result marked as such.
 **Risk controls:** RC-005
+
+### SRS-012: Structured final answer
+
+**Software item:** agent
+**Milestone:** M2
+**Statement:** The agent shall end every run with a final answer containing `answer` (text), `citations` (a list of references), `refused` (true or false) and `refusal_reason` (text when refused); a refused answer shall carry no clinical statement and no citation.
+**Rationale:** Citations and refusals must be machine-checkable for the evaluation and for the controls of HAZ-002 and HAZ-003 (ADR 0002).
+**Verification level:** Requirement
+**Verification:** test with a fake LLM provider: a well-formed final answer is returned as given; a refused answer with clinical text or citations is not accepted; a malformed answer is handled as in SRS-014.
+**Risk controls:** RC-007
+
+### SRS-013: Citations grounded in retrieved data
+
+**Software item:** agent
+**Milestone:** M2
+**Statement:** The agent shall accept a final answer only if every citation is a reference returned by a tool during the same run; otherwise it shall return a refusal with the reason "ungrounded citation", and the run record shall keep the rejected answer.
+**Rationale:** A deterministic control on fabricated references (HAZ-003). Keeping the rejected answer lets the evaluation measure the model's fabricated-citation rate before the control as well as after it.
+**Verification level:** Requirement
+**Verification:** test with a fake LLM provider: citations all retrieved in the run → accepted; one citation invented, or retrieved only in another run → refusal, and the rejected answer is in the run record.
+**Risk controls:** RC-006
+
+### SRS-014: Fail closed
+
+**Software item:** agent
+**Milestone:** M2
+**Statement:** When a run reaches its maximum number of tool calls, the LLM provider still fails after its retries, or the model does not produce a well-formed final answer, the agent shall return a refusal whose reason names the cause, never a partial or guessed answer.
+**Rationale:** Every failure path must end in a visible refusal, not in an answer that looks complete (HAZ-002, HAZ-003).
+**Verification level:** Requirement
+**Verification:** test with a fake LLM provider, one case per cause.
+**Risk controls:** RC-007
+
+### SRS-015: One patient per conversation
+
+**Software item:** agent
+**Milestone:** M2
+**Statement:** Once a run has called a patient-scoped tool for one patient, the agent shall refuse any tool call for a different patient in the same run, returning an error to the model without sending the call to the MCP server.
+**Rationale:** Agent-side control of wrong-patient answers (HAZ-007); Milestone 1 controls the data side (SRS-006, SRS-007).
+**Verification level:** Requirement
+**Verification:** test with a fake LLM provider that issues tool calls for two patients: the second patient's calls reach no tool and the model receives an error.
+**Risk controls:** RC-004
+
+### SRS-016: Curated interaction lookup
+
+**Software item:** agent
+**Milestone:** M2
+**Statement:** `check_interaction` shall answer from a versioned, curated table whose entries state the drug pair, the interaction, its severity and its source; every result shall carry the entry reference and the source, and a pair not in the table shall be reported as "no entry in the curated table", never as "no interaction".
+**Rationale:** Synthea data contain no interaction information (OP-001). Reading a missing entry as "no interaction" is the main hazard of a curated list (HAZ-009).
+**Verification level:** Requirement
+**Verification:** test: a listed pair, in either order, returns the entry with its reference and source; an unlisted pair returns the no-entry statement; the table file matches its recorded digest.
+**Risk controls:** RC-008
+
+### SRS-017: Run record
+
+**Software item:** agent
+**Milestone:** M2
+**Statement:** Every run shall write a record with the question, the model ID and settings, the digests of the prompt and of the tool descriptions, each tool call with its arguments and the digest of its result, the raw and the accepted final answer, token usage and duration.
+**Rationale:** Evaluation reports must be reproducible and auditable (HAZ-005).
+**Verification level:** Requirement
+**Verification:** test with a fake LLM provider: every field is present and consistent with the calls made.
+**Risk controls:** RC-009
+
+### SRS-018: API key handling
+
+**Software item:** agent
+**Milestone:** M2
+**Statement:** The LLM API key shall be read only from the environment and shall never be written to run records, logs or error messages.
+**Rationale:** A leaked key is a security incident; it is not a patient-safety hazard, so no risk control is linked.
+**Verification level:** Requirement
+**Verification:** test: a sentinel key value never appears in run records, logs or error text, including after an authentication failure.
+**Risk controls:** —
+
+### SRS-019: Answer text consistent with its citations
+
+**Software item:** agent
+**Milestone:** M2
+**Statement:** The agent shall accept a final answer that is not a refusal only if every FHIR reference written in its answer text is among its citations and its answer text contains no tool-call markup; otherwise it shall return a refusal with the reason "malformed final answer", or "ungrounded citation" when a reference in the text was not returned by a tool during the same run, and the run record shall keep the rejected answer.
+**Rationale:** Found in the first live run against the Claude API (OP-014): the model wrote its list of citations into the answer text and sent an empty citation list, and the answer passed SRS-013, which has nothing to check when there are no citations. A reference shown to the clinician must be as verifiable as a citation (HAZ-003). At least one citation is not required: a correct "nothing recorded" answer has nothing to cite.
+**Verification level:** Requirement
+**Verification:** test with a fake LLM provider: every reference in the text cited and retrieved → accepted; a reference in the text retrieved but not cited → refusal "malformed final answer"; a reference in the text never retrieved → refusal "ungrounded citation"; tool-call markup in the text → refusal "malformed final answer"; an answer with no reference and no citation → accepted; in every refusal the rejected answer is in the run record.
+**Risk controls:** RC-006
