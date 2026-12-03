@@ -308,3 +308,10 @@ def test_per_run_estimate_uses_the_prior_until_twenty_runs_are_recorded() -> Non
     assert per_run_estimate(ledger(19, "0.095"), "b1", "m1", prior) == prior
     assert per_run_estimate(ledger(20, "0.10"), "b1", "m1", prior) == Decimal("0.005")
     assert per_run_estimate(ledger(20, "0.10"), "b1", "other-model", prior) == prior
+
+
+def test_cli_runs_every_question_three_times_unless_configured() -> None:
+    from fhir_agent_eval.__main__ import _parser
+
+    assert _parser().parse_args(["run", "--split", "dev"]).n == 3
+    assert _parser().parse_args(["run", "--split", "dev", "--n", "5"]).n == 5
