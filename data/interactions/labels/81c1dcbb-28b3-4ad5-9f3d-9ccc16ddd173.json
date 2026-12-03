@@ -1,0 +1,58 @@
+{
+  "set_id": "81c1dcbb-28b3-4ad5-9f3d-9ccc16ddd173",
+  "id": "fb8ea8ca-b8a9-46af-9c21-d2df1100e9ff",
+  "version": "64",
+  "effective_time": "20260414",
+  "openfda": {
+    "brand_name": [
+      "Allegra Allergy"
+    ],
+    "generic_name": [
+      "FEXOFENADINE HYDROCHLORIDE"
+    ],
+    "manufacturer_name": [
+      "Chattem, Inc."
+    ],
+    "application_number": [
+      "NDA020872"
+    ],
+    "product_type": [
+      "HUMAN OTC DRUG"
+    ],
+    "route": [
+      "ORAL"
+    ],
+    "substance_name": [
+      "FEXOFENADINE HYDROCHLORIDE"
+    ],
+    "rxcui": [
+      "997420",
+      "997422",
+      "997501",
+      "997502"
+    ]
+  },
+  "sections": {
+    "do_not_use": [
+      "Do not use if you have ever had an allergic reaction to this product or any of its ingredients."
+    ],
+    "warnings": [
+      "Warnings Do not use if you have ever had an allergic reaction to this product or any of its ingredients. Ask a doctor before use if you have kidney disease. Your doctor should determine if you need a different dose. When using this product do not take more than directed do not take at the same time as aluminum or magnesium antacids do not take with fruit juices (see Directions) Stop use and ask a doctor if an allergic reaction to this product occurs. Seek medical help right away. If pregnant or breast-feeding, ask a health professional before use. Keep out of reach of children. In case of overdose, get medical help or contact a Poison Control Center right away."
+    ],
+    "ask_doctor": [
+      "Ask a doctor before use if you have kidney disease. Your doctor should determine if you need a different dose."
+    ],
+    "stop_use": [
+      "Stop use and ask a doctor if an allergic reaction to this product occurs. Seek medical help right away."
+    ],
+    "indications_and_usage": [
+      "Uses temporarily relieves these symptoms due to hay fever or other upper respiratory allergies: runny nose sneezing itchy, watery eyes itching of the nose or throat"
+    ]
+  },
+  "retrieval": {
+    "query_date": "2026-12-03",
+    "meta_last_updated": "2026-12-03",
+    "url": "https://api.fda.gov/drug/label.json?search=openfda.rxcui%3A%22997501%22+AND+openfda.application_number%3ANDA%2A&sort=effective_time%3Adesc&limit=10",
+    "step": 1
+  }
+}

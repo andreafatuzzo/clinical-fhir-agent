@@ -1,0 +1,168 @@
+{
+  "reviewer": "project owner (not a clinician); extraction fidelity only (ADR 0007)",
+  "decisions": {
+    "ix-03ef3c8f0a": {
+      "decision": "accept",
+      "sentences": [
+        "s-5843ccb8dd",
+        "s-e2e8b6bbca",
+        "s-fc79609f46"
+      ],
+      "reviewed_on": "2026-12-03",
+      "note": ""
+    },
+    "ix-0e80066505": {
+      "decision": "accept",
+      "sentences": [
+        "s-3820939428"
+      ],
+      "reviewed_on": "2026-12-03",
+      "note": ""
+    },
+    "ix-216ee6b777": {
+      "decision": "accept",
+      "sentences": [
+        "s-890d39b23b",
+        "s-1bcbe90157",
+        "s-c2b7357960"
+      ],
+      "reviewed_on": "2026-12-03",
+      "note": "The candidate sentence is only a list; the effect is in the two context sentences."
+    },
+    "ix-4a4b8254a7": {
+      "decision": "accept",
+      "sentences": [
+        "s-d1bb0cbd63",
+        "s-473f0d8467",
+        "s-cacb0012df"
+      ],
+      "reviewed_on": "2026-12-03",
+      "note": "The candidate is a list; the risk (serotonin syndrome) is in s-473f0d8467."
+    },
+    "ix-4ddbdb3681": {
+      "decision": "accept",
+      "sentences": [
+        "s-f72b6f4777"
+      ],
+      "reviewed_on": "2026-12-03",
+      "note": "s-ab62ce59f4 (Highlights) does not say \"while taking beta-blockers\"; s-f72b6f4777 is complete."
+    },
+    "ix-63032b3448": {
+      "decision": "accept",
+      "sentences": [
+        "s-241597c5e4",
+        "s-7e1f05597a",
+        "s-bdc8a1f9d4"
+      ],
+      "reviewed_on": "2026-12-03",
+      "note": ""
+    },
+    "ix-63e65d37e7": {
+      "decision": "accept",
+      "sentences": [
+        "s-890d39b23b",
+        "s-1bcbe90157",
+        "s-c2b7357960"
+      ],
+      "reviewed_on": "2026-12-03",
+      "note": "As group ix-216ee6b777."
+    },
+    "ix-8c598260bb": {
+      "decision": "reject",
+      "sentences": [],
+      "reviewed_on": "2026-12-03",
+      "note": "About diuretics as heart-failure therapy, not about taking the drugs together; \"such symptoms\" is left without a referent."
+    },
+    "ix-919d1a4078": {
+      "decision": "accept",
+      "sentences": [
+        "s-3052882df0"
+      ],
+      "reviewed_on": "2026-12-03",
+      "note": ""
+    },
+    "ix-a172fd8cde": {
+      "decision": "accept",
+      "sentences": [
+        "s-09289a7aad",
+        "s-6cc9b2820a"
+      ],
+      "reviewed_on": "2026-12-03",
+      "note": "s-c45f6bcff0 (\"these medical conditions\") and s-8611980eb7 (\"this reaction\") cannot be read on their own."
+    },
+    "ix-a537f78981": {
+      "decision": "accept",
+      "sentences": [
+        "s-928f50fa89"
+      ],
+      "reviewed_on": "2026-12-03",
+      "note": "s-a799cf5368 is the same sentence with the text \"See illustrated...\" attached."
+    },
+    "ix-b32787022a": {
+      "decision": "reject",
+      "sentences": [],
+      "reviewed_on": "2026-12-03",
+      "note": "The sentence is about acetaminophen, not oxycodone, and names only propranolol."
+    },
+    "ix-bbc3efb05f": {
+      "decision": "reject",
+      "sentences": [],
+      "reviewed_on": "2026-12-03",
+      "note": "Names only propranolol; extending it to metoprolol goes beyond the text."
+    },
+    "ix-c32ac4b183": {
+      "decision": "reject",
+      "sentences": [],
+      "reviewed_on": "2026-12-03",
+      "note": "The sentence names only diltiazem and verapamil; amlodipine enters only through the section title."
+    },
+    "ix-d30d03e6b0": {
+      "decision": "accept",
+      "sentences": [
+        "s-9f3c89a81a",
+        "s-2654358714",
+        "s-7a10c81190"
+      ],
+      "reviewed_on": "2026-12-03",
+      "note": ""
+    },
+    "ix-eaaa3c6524": {
+      "decision": "accept",
+      "sentences": [
+        "s-5a172bbc19",
+        "s-a98e4e3be3",
+        "s-b4f58a40b6"
+      ],
+      "reviewed_on": "2026-12-03",
+      "note": "s-1f8941c313 is the whole Highlights block and is mostly about other drugs."
+    },
+    "ix-f1d31085aa": {
+      "decision": "accept",
+      "sentences": [
+        "s-46ef289b55"
+      ],
+      "reviewed_on": "2026-12-03",
+      "note": "A table row joined into one sentence, but it holds the risk, the list and the intervention."
+    },
+    "ix-f7e41f79a4": {
+      "decision": "accept",
+      "sentences": [
+        "s-c52592cd5b",
+        "s-259fc5386c",
+        "s-d6ed884e50"
+      ],
+      "reviewed_on": "2026-12-03",
+      "note": ""
+    },
+    "ix-fc1bd9b087": {
+      "decision": "accept",
+      "sentences": [
+        "s-4c9371ab60",
+        "s-240ca19890",
+        "s-3d8b48d76d"
+      ],
+      "reviewed_on": "2026-12-03",
+      "note": "s-7413e5a9ba does not name amlodipine and repeats s-240ca19890."
+    }
+  }
+}

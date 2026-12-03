@@ -1,0 +1,55 @@
+{
+  "set_id": "c66de0d3-3b0f-4e52-a712-60357a107676",
+  "id": "4dc53fa6-22ad-c2f5-e063-6394a90a526a",
+  "version": "13",
+  "effective_time": "20260324",
+  "openfda": {
+    "brand_name": [
+      "epinephrine"
+    ],
+    "generic_name": [
+      "EPINEPHRINE"
+    ],
+    "manufacturer_name": [
+      "REMEDYREPACK INC."
+    ],
+    "application_number": [
+      "NDA020800"
+    ],
+    "product_type": [
+      "HUMAN PRESCRIPTION DRUG"
+    ],
+    "route": [
+      "SUBCUTANEOUS"
+    ],
+    "substance_name": [
+      "EPINEPHRINE"
+    ],
+    "rxcui": [
+      "1870230"
+    ]
+  },
+  "sections": {
+    "contraindications": [
+      "4 CONTRAINDICATIONS None. None. ( 4 )"
+    ],
+    "warnings_and_cautions": [
+      "5 WARNINGS AND PRECAUTIONS Do not inject intravenously, into buttock, or into digits, hands, or feet. (5.1) Hold the child’s leg firmly in place and limit movement prior to and during injection when administering to young children or infants to minimize the risk of injection-related injury. (5.1) Rare cases of serious skin and soft tissue infections have been reported following epinephrine injection. Advise patients to seek medical care if they develop signs or symptoms of infection. (5.2) Administer with caution in patients with heart disease; may aggravate angina pectoris or produce ventricular arrhythmias. (5.3) May aggravate certain coexisting conditions. (5.3) The presence of a sulfite in this product should not deter use. (5.4) 5.1 Injection-Related Complications Epinephrine Injection should only be injected into the anterolateral aspect of the thigh [see Dosage and Administration (2.2) ] . Do not inject intravenously Large doses or accidental intravenous injection of epinephrine may result in cerebral hemorrhage due to a sharp rise in blood pressure. Rapidly acting vasodilators can counteract the marked pressor effects of epinephrine for this inadvertent administration. Do not inject into buttock Injection into the buttock may not provide effective treatment of anaphylaxis. If Epinephrine Injection is injected into the buttock, advise the patient to administer a second dose of Epinephrine Injection into the anterolateral aspect of the thigh if symptoms worsen or persist, and then go immediately to the nearest emergency room for further treatment of anaphylaxis. Additionally, injection into the buttock has been associated with the development of Clostridial infections (gas gangrene). Cleansing with alcohol does not kill bacterial spores, and therefore, does not lower the risk. Do not inject into digits, hands or feet Since epinephrine is a strong vasoconstrictor, accidental injection into the digits, hands or feet may result in loss of blood flow to the affected area and may not provide effective treatment of anaphylaxis. Advise the patient to administer a second dose of Epinephrine Injection into the anterolateral aspect of the thigh if experiencing anaphylaxis, and then go immediately to the nearest emergency room and inform the healthcare provider in the emergency room of the location of the accidental injection. Treatment of such inadvertent administration should consist of vasodilation, in addition to further appropriate treatment of anaphylaxis [see Adverse Reactions (6)] . Hold leg firmly during injection To minimize the risk of injection related injury when administering Epinephrine Injection to young children or infants, instruct caregivers to hold the child’s leg firmly in place and limit movement prior to and during injection. 5.2 Serious Infections at the Injection Site Rare cases of serious skin and soft tissue infections, including necrotizing fasciitis and myonecrosis caused by Clostridia (gas gangrene), have been reported at the injection site following epinephrine injection for anaphylaxis. Clostridium spores can be present on the skin and introduced into the deep tissue with subcutaneous or intramuscular injection. While cleansing with alcohol may reduce presence of bacteria on the skin, alcohol cleansing does not kill Clostridium spores. To decrease the risk of Clostridium infection, do not inject Epinephrine Injection into the buttock [see Warnings and Precautions (5.1) ] . Advise patients to seek medical care if they develop signs or symptoms of infection, such as persistent redness, warmth, swelling, or tenderness, at the epinephrine injection site. 5.3 Risks Associated with Use of Epinephrine in Certain Coexisting Conditions Some patients may be at greater risk for developing adverse reactions after epinephrine administration. Despite these concerns, it should be recognized that the presence of these conditions is not a contraindication to epinephrine administration in an acute, life-threatening situation. Therefore, instruct patients with these conditions, and/or caregivers to the circumstances under which epinephrine should be used. Administer epinephrine with caution to patients who have heart disease, including patients with cardiac arrhythmias, coronary artery or organic heart disease, or hypertension. In such patients, or in patients who are on drugs that may sensitize the heart to arrhythmias, epinephrine may precipitate or aggravate angina pectoris as well as produce ventricular arrhythmias [see Adverse Reactions (6) and Drug Interactions (7) ] . Epinephrine can temporarily exacerbate the underlying condition or increase symptoms in patients with the following: hyperthyroidism, Parkinson’s disease, diabetes, renal impairment. Administer epinephrine with caution in patients with these conditions, including elderly patients and pregnant women. 5.4 Allergic Reactions Associated with Sulfite Epinephrine is the preferred treatment for serious allergic reactions or other emergency situations even though Epinephrine Injection contains sodium bisulfite, a sulfite that may, in other products, cause allergic-type reactions including anaphylactic symptoms or life-threatening or less severe asthmatic episodes in certain susceptible persons. The alternatives to using epinephrine in a life-threatening situation may not be satisfactory. The presence of a sulfite in Epinephrine Injection should not deter administration of the drug for treatment of serious allergic or other emergency situations."
+    ],
+    "drug_interactions": [
+      "7 DRUG INTERACTIONS Cardiac glycosides, diuretics, or anti-arrhythmics: observe for development of cardiac arrhythmias. (7.1) Tricyclic antidepressants, monoamine oxidase inhibitors, levothyroxine sodium, certain antihistamines, and catechol-O-methyl transferase inhibitors: may potentiate effects of epinephrine. (7.2) Beta-adrenergic blocking drugs: antagonize cardiostimulating and bronchodilating effects of epinephrine. (7.3) Alpha-adrenergic blocking drugs: antagonize vasoconstricting and hypertensive effects of epinephrine. (7.3) Ergot alkaloids: may reverse the pressor effects of epinephrine. (7.3) 7.1 Drugs Increasing Risk of Cardiac Arrhythmias Patients who receive epinephrine while concomitantly taking cardiac glycosides, diuretics, or anti-arrhythmics should be observed carefully for the development of cardiac arrhythmias [see Warnings and Precautions (5.3) and Adverse Reactions (6) ] . 7.2 Drugs Potentiating Effects of Epinephrine The effects of epinephrine may be potentiated by tricyclic antidepressants, monoamine oxidase inhibitors, levothyroxine sodium, and certain antihistamines, notably chlorpheniramine, tripelennamine, and diphenhydramine, and catechol-O-methyl transferase (COMT) inhibitors such as entacapone. 7.3 Drugs Antagonizing Effects of Epinephrine The cardiostimulating and bronchodilating effects of epinephrine are antagonized by beta- adrenergic blocking drugs, such as propranolol. The vasoconstricting and hypertensive effects of epinephrine are antagonized by alpha-adrenergic blocking drugs, such as phentolamine. Ergot alkaloids may also reverse the pressor effects of epinephrine."
+    ],
+    "description": [
+      "11 DESCRIPTION Epinephrine Injection, USP 0.3 mg and 0.15 mg, are single-dose auto-injectors and combination products containing drug and device components. Each Epinephrine Injection, USP 0.3 mg, delivers a single dose of 0.3 mg epinephrine from Epinephrine Injection, USP (0.3 mL) in a sterile solution. Each Epinephrine Injection, USP 0.15 mg, delivers a single dose of 0.15 mg epinephrine from Epinephrine Injection, USP (0.15 mL) in a sterile solution. Epinephrine Injection, USP 0.3 mg and Epinephrine Injection, USP 0.15 mg each contain 1.1 mL of epinephrine solution. 0.3 mL and 0.15 mL epinephrine solution are dispensed for Epinephrine Injection, USP 0.3 mg and Epinephrine Injection, USP 0.15 mg, respectively, when activated. The solution remaining after activation is not available for future use and should be discarded. Each 0.3 mL in Epinephrine Injection, USP 0.3 mg, contains 0.3 mg epinephrine, 2.6 mg sodium chloride, not more than 1.5 mg chlorobutanol, 0.45 mg sodium bisulfite, hydrochloric acid and sodium hydroxide to adjust pH, and water for injection. The pH range is 2.2-5.0. Each 0.15 mL in Epinephrine Injection, USP 0.15 mg, contains 0.15 mg epinephrine, 1.3 mg sodium chloride, not more than 0.75 mg chlorobutanol, 0.225 mg sodium bisulfite, hydrochloric acid and sodium hydroxide to adjust pH, and water for injection. The pH range is 2.2-5.0. Epinephrine is a sympathomimetic catecholamine. Chemically, epinephrine is (-)-3,4-Dihydroxy-α-[(methylamino)methyl]benzyl alcohol with the following structure: Epinephrine solution deteriorates rapidly on exposure to air or light, turning pink from oxidation to adrenochrome and brown from the formation of melanin. Replace Epinephrine Injection, USP if the epinephrine solution appears discolored (pinkish or brown color), cloudy, or contains particles. Chemical Structure"
+    ],
+    "indications_and_usage": [
+      "1 INDICATIONS AND USAGE Epinephrine Injection is indicated for the emergency treatment of type I allergic reactions, including anaphylaxis in adult and pediatric patients who weigh 15 kg or greater. Epinephrine Injection is a alpha and beta-adrenergic receptor agonist, indicated for the emergency treatment of type I allergic reactions, including anaphylaxis, in adult and pediatric patients who weigh 15 kg or greater. ( 1 )"
+    ]
+  },
+  "retrieval": {
+    "query_date": "2026-12-03",
+    "meta_last_updated": "2026-12-03",
+    "url": "https://api.fda.gov/drug/label.json?search=openfda.rxcui%3A%221870230%22+AND+openfda.application_number%3ANDA%2A&sort=effective_time%3Adesc&limit=10",
+    "step": 1
+  }
+}

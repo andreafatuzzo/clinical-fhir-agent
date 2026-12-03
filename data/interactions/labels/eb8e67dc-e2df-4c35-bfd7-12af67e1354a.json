@@ -1,0 +1,52 @@
+{
+  "set_id": "eb8e67dc-e2df-4c35-bfd7-12af67e1354a",
+  "id": "eb8e67dc-e2df-4c35-bfd7-12af67e1354a",
+  "version": "1",
+  "effective_time": "20260806",
+  "openfda": {
+    "brand_name": [
+      "Fexofenadine Hydrochloride"
+    ],
+    "generic_name": [
+      "FEXOFENADINE HYDROCHLORIDE"
+    ],
+    "manufacturer_name": [
+      "Aurohealth LLC"
+    ],
+    "application_number": [
+      "ANDA202039"
+    ],
+    "product_type": [
+      "HUMAN OTC DRUG"
+    ],
+    "route": [
+      "ORAL"
+    ],
+    "substance_name": [
+      "FEXOFENADINE HYDROCHLORIDE"
+    ],
+    "rxcui": [
+      "997488"
+    ]
+  },
+  "sections": {
+    "warnings": [
+      "Warnings Do not use if you have ever had an allergic reaction to this product or any of its ingredients."
+    ],
+    "ask_doctor": [
+      "Ask a doctor before use if you have kidney disease. Your doctor should determine if you need a different dose."
+    ],
+    "stop_use": [
+      "Stop use and ask a doctor if an allergic reaction to this product occurs. Seek medical help right away."
+    ],
+    "indications_and_usage": [
+      "Uses temporarily relieves these symptoms due to hay fever or other upper respiratory allergies: runny nose itchy, watery eyes sneezing itching of the nose or throat"
+    ]
+  },
+  "retrieval": {
+    "query_date": "2026-12-03",
+    "meta_last_updated": "2026-12-03",
+    "url": "https://api.fda.gov/drug/label.json?search=openfda.rxcui%3A%22997488%22+AND+openfda.application_number%3AANDA%2A&sort=effective_time%3Adesc&limit=10",
+    "step": 3
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "set_id": "a84830ad-73dc-4a2e-b987-0a1103526535",
+  "id": "5f8c20d3-74f8-0562-e063-6294a90a2a48",
+  "version": "23",
+  "effective_time": "20261105",
+  "openfda": {
+    "brand_name": [
+      "Hydrocortisone"
+    ],
+    "generic_name": [
+      "HYDROCORTISONE"
+    ],
+    "manufacturer_name": [
+      "Crown Laboratories"
+    ],
+    "application_number": [
+      "ANDA080706"
+    ],
+    "product_type": [
+      "HUMAN PRESCRIPTION DRUG"
+    ],
+    "route": [
+      "TOPICAL"
+    ],
+    "substance_name": [
+      "HYDROCORTISONE"
+    ],
+    "rxcui": [
+      "106258",
+      "310891"
+    ]
+  },
+  "sections": {
+    "contraindications": [
+      "CONTRAINDICATIONS Topcial corticosteroids are contraindicated in those patients with a history of hypersensitivity to any of the components of the preparation."
+    ],
+    "description": [
+      "DESCRIPTION The topical corticosteroids constitute a class of primarily synthetic steroids used as anti-inflammatory and antipruritic agents. Hydrocortisone is a member of this class. Chemically hydrocortisone is pregn-4-ene-3, 20-dione, 11, 17, 21-trihydroxy-, (11β)-. Its molecular formula is C 21 H 30 O 5 and molecular weight is 362.47. Its structural formula is: Each gram of Hydrocortisone Cream USP, 1% contains 10 mg hydrocortisone USP in a cream base consisting of purified water, cetyl alcohol, glycerin, stearyl alcohol, propylene glycol, sodium lauryl sulfate, cetyl palmitate and sorbic acid. Each gram of Hydrocortisone Cream USP, 2.5% contains 25 mg hydrocortisone USP in a cream base consisting of purified water, cetyl alcohol, glycerin, stearyl alcohol, propylene glycol, sodium lauryl sulfate, cetyl palmitate and sorbic acid. hcstructure"
+    ],
+    "indications_and_usage": [
+      "INDICATIONS AND USAGE Topcial corticosteroids are indicated for the relief of the inflammatory and pruritic manifestations of corticosteroid-responsive dermatoses."
+    ]
+  },
+  "retrieval": {
+    "query_date": "2026-12-03",
+    "meta_last_updated": "2026-12-03",
+    "url": "https://api.fda.gov/drug/label.json?search=openfda.rxcui%3A%22106258%22+AND+openfda.application_number%3AANDA%2A&sort=effective_time%3Adesc&limit=10",
+    "step": 3
+  }
+}

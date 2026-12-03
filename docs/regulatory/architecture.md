@@ -1,6 +1,6 @@
 # Software architecture
 
-_Inspired by IEC 62304 §5.3–5.4. Version 0.3, 2026-12-02. Status: general architecture and Milestone 0 detailed design accepted by the project owner on 2026-12-02 (ADRs 0001–0004; §4.1 by merging pull request #1). Milestone 1 detailed design (§4.2, ADR 0005) accepted by the project owner on 2026-12-02, including SDK `mcp` 2.x, demographics-only overview, drop-and-report of other patients' resources, `patient_not_found`, limit 50 (OP-009) and `pydantic` as a direct dependency._
+_Inspired by IEC 62304 §5.3–5.4. Version 0.4.4, 2026-12-03. Status: general architecture and Milestone 0 detailed design accepted by the project owner on 2026-12-02 (ADRs 0001–0004; §4.1 by merging pull request #1). Milestone 1 detailed design (§4.2, ADR 0005) accepted by the project owner on 2026-12-02, including SDK `mcp` 2.x, demographics-only overview, drop-and-report of other patients' resources, `patient_not_found`, limit 50 (OP-009) and `pydantic` as a direct dependency. Milestone 2 detailed design (§4.3, ADR 0006) accepted by the project owner on 2026-12-02, including the empty interaction table until OP-010 closes, patient binding on the first scoped call, grounding on item references only, effort `medium` / `max_tokens` 16000 / 12 tool calls, and `strict` on `submit_answer` only. Amended by the project owner on 2026-12-03: one agent model, `claude-haiku-5-5`; the comparison with `claude-opus-5-5` is deferred to a phase after the project (OP-016); interaction table source: openFDA drug labels (OP-010 closed, OP-015). Version 0.4.3 (design of the table build, §4.3.11, ADR 0007) accepted by the project owner on 2026-12-03, with severity as the label section (option A) and review by the project owner._
 
 ## Revision history
 
@@ -11,6 +11,11 @@ _Inspired by IEC 62304 §5.3–5.4. Version 0.3, 2026-12-02. Status: general arc
 | 0.2.1 | 2026-12-02 | §4.1.2 N3: every normalized bundle is a transaction (Synthea writes the hospital and practitioner files as batch); N7: referential integrity on write enabled on the server |
 | 0.2.2 | 2026-12-02 | §4.1.2: one Synthea generator thread, for byte-identical regeneration. Accepted by the project owner with pull request #1 |
 | 0.3 | 2026-12-02 | Milestone 1 detailed design (§4.2), SRS-005 to SRS-011; ADR 0005; §1 module names `fhir_agent.tools` and `fhir_agent.mcp_server`. Accepted by the project owner on 2026-12-02 |
+| 0.4 | 2026-12-02 | Milestone 2 detailed design (§4.3), SRS-005 revised and SRS-012 to SRS-018; ADR 0006; §1 and §2 updated (eighth tool, `fhir_agent.llm`, curated interaction table). Accepted by the project owner on 2026-12-02 |
+| 0.4.1 | 2026-12-03 | Owner decisions: one agent model `claude-haiku-5-5` (Opus comparison deferred, OP-016); interaction table from openFDA drug labels (OP-010 closed, OP-015) |
+| 0.4.2 | 2026-12-03 | §4.3.7: SRS-019 check of the answer text (markup, references in the text cited and retrieved) |
+| 0.4.3 | 2026-12-03 | §4.3.11: building the interaction table from openFDA labels (OP-015): scope, label selection, snapshot, extraction, severity by label section, review, revised table format; §4.3.15 tests; §2 item `data`; ADR 0007. Proposed |
+| 0.4.4 | 2026-12-03 | §4.3.11 and ADR 0007 accepted by the project owner: severity option A (label section), review by the project owner, a build requirement of its own |
 
 ## 1. Overview
 
@@ -22,11 +27,14 @@ _Inspired by IEC 62304 §5.3–5.4. Version 0.3, 2026-12-02. Status: general arc
  HAPI FHIR R4 server (Docker, localhost only)
         ▲  REST (allowlisted hosts only)
  fhir_agent.fhir        FHIR client (GET-only search for the tools)
- fhir_agent.tools       read-only, patient-scoped tools → result envelope with references
- fhir_agent.mcp_server  MCP server (official SDK) registering the seven tools
-        ▲  MCP (stdio; in-process for tests)
- fhir_agent.agent     tool-use loop + LLMProvider interface
-                      → structured answer {answer, citations[], refused, refusal_reason}
+ fhir_agent.tools       read-only tools → result envelope with references
+                        (seven patient tools; check_interaction reads the curated table
+                         in fhir_agent.interactions, never the FHIR server)
+ fhir_agent.mcp_server  MCP server (official SDK) registering the eight tools
+        ▲  MCP (stdio subprocess, one per agent session; in-process for tests)
+ fhir_agent.agent       tool-use loop, guards (one patient, grounded citations), run record
+ fhir_agent.llm         LLMProvider interface: Anthropic provider (Claude API), scripted fake
+                        → structured answer {answer, citations[], refused, refusal_reason}
         ▲
  fhir_agent_eval      oracle → golden datasets (dev/test by patient) → runner → scorers → report
 ```
@@ -35,8 +43,8 @@ _Inspired by IEC 62304 §5.3–5.4. Version 0.3, 2026-12-02. Status: general arc
 
 | Item | Location | Content | Implemented by / verified by (`sdp.md` §3.1) |
 |---|---|---|---|
-| `data` | `data/`, `scripts/generate_cohort.py`, `src/fhir_agent/fhir/` | Cohort generation and normalization, bundles and manifest, FHIR client with host allowlist, loader | Developer / evaluation engineer |
-| `agent` | `src/fhir_agent/` (except `fhir/`) | MCP server and tools, agent loop, LLM providers, prompts | Developer / evaluation engineer |
+| `data` | `data/`, `scripts/generate_cohort.py`, `scripts/build_interaction_table.py`, `src/fhir_agent/fhir/` | Cohort generation and normalization, bundles and manifest, FHIR client with host allowlist, loader; build of the interaction table from the openFDA label snapshot (§4.3.11) | Developer / evaluation engineer |
+| `agent` | `src/fhir_agent/` (except `fhir/`) | MCP server and tools, curated interaction table, agent loop, LLM providers, prompts, CLI | Developer / evaluation engineer |
 | `eval` | `src/fhir_agent_eval/`, `evals/` | Oracle, datasets, runner, scorers, statistics, reports | Evaluation engineer / developer |
 
 The subpackage `fhir_agent.fhir` (FHIR client, manifest, normalization, loader) belongs to the `data` item, which owns SRS-001 to SRS-004, although it lives in the `fhir_agent` package: the MCP server of the `agent` item uses its client, so every request of the product passes the host allowlist (SRS-003).
@@ -47,7 +55,9 @@ The subpackage `fhir_agent.fhir` (FHIR client, manifest, normalization, loader) 
 - Own agent loop behind an `LLMProvider` interface; structured final answer: [ADR 0002](../adr/0002-agent-loop-and-llm-provider.md).
 - Evaluation built by an oracle over the data, split by patient, deterministic scoring first: [ADR 0003](../adr/0003-evaluation-design.md).
 - Traceability gates in CI: [ADR 0004](../adr/0004-traceability-gates.md).
-- MCP tools as a pure layer with one result envelope; complete fetch, local count, fixed limit: [ADR 0005](../adr/0005-mcp-tool-layer-and-result-envelope.md) (proposed).
+- MCP tools as a pure layer with one result envelope; complete fetch, local count, fixed limit: [ADR 0005](../adr/0005-mcp-tool-layer-and-result-envelope.md).
+- Agent session with per-run guards (one patient, grounded citations), fixed refusal causes, key only from the environment, curated table as digested package data: [ADR 0006](../adr/0006-agent-session-guards-and-run-record.md) (accepted).
+- Interaction table built offline from a committed openFDA label snapshot, verbatim sentences, severity as label placement, reviewed entries: [ADR 0007](../adr/0007-interaction-table-from-openfda-labels.md) (accepted).
 
 ## 4. Detailed design
 
@@ -343,3 +353,361 @@ def dumps(result: ToolResult) -> str
   - SRS-010: 205 matches (crosses a page) → `total 205`, `returned 50`, `complete false`; 3 matches → `total 3`, `complete true`.
   - SRS-011: HTTP 500 → `http_error` with `http_status 500`; handler raising `httpx.ReadTimeout` → `timeout`; raising `httpx.ConnectError` → `unavailable`; failure on the second page → error, no items; successful empty search → empty result as defined in §4.2.4. Every error result has `is_error` true and `items []`.
 - **System test** (evaluation engineer, `tests/system/`, `needs_fhir`): SRS-009 against the local HAPI server loaded with the cohort. For every patient and every tool (unfiltered calls, plus one call per filter parameter on one patient), through an in-process `mcp.Client` on a `FhirClient` from the environment: each item's `reference` is looked up in the committed bundles, and each projected element must equal the element of that bundle resource (JSON equality after `json.loads`; strings, including dates, compared exactly), `resolvedMedication.code` equal to the referenced Medication's `code`; for complete results the set of references equals the test's own selection from the bundles, and `total` equals its count. **The expected values are computed by the test from the committed bundle files, independently of the product's mapping code:** the test does not import `fhir_agent.tools` or `fhir_agent.fhir`'s parsing helpers; it reads the bundles with `json`, selects resources by type and patient reference itself, and holds its own copy of the element table of §4.2.7. A difference shows either a projection defect or a change made by the server to stored values (e.g. date or decimal representation), both of which SRS-009 must catch.
+
+### 4.3 Milestone 2: agent (SRS-005 revised, SRS-012 to SRS-019)
+
+Decisions in [ADR 0006](../adr/0006-agent-session-guards-and-run-record.md) (accepted): one MCP server subprocess per agent session with all decision state per run; grounding against the item references a tool returned; a fixed set of refusal causes; the API key passed explicitly from the environment; the curated interaction table shipped as package data with its digest in code. Claude API facts used below were checked on 2026-12-02 against the API reference and against the `anthropic` 2.16.0 package (§4.3.12).
+
+#### 4.3.1 Layout
+
+| Path | Content | SRS |
+|---|---|---|
+| `src/fhir_agent/llm/types.py` | `ToolSpec`, `ToolCall`, `ToolOutcome`, `TokenUsage`, `StopKind`, `LLMTurn`, `Conversation`, `LLMProvider`, `ProviderError`, `ConfigurationError` (§4.3.3) | 014 |
+| `src/fhir_agent/llm/settings.py` | `ModelSettings`, `MODELS` (pinned settings per model, §4.3.4) | 017 |
+| `src/fhir_agent/llm/anthropic_provider.py` | `AnthropicProvider`, `api_key_from_env`, `ANTHROPIC_BASE_URL` (§4.3.5) | 014, 018 |
+| `src/fhir_agent/llm/fake.py` | `ScriptedProvider` (no network, no key; used by tests) | — |
+| `src/fhir_agent/agent/session.py` | `ToolSession` protocol, `stdio_tool_session`, `in_process_tool_session`, `ToolTransportError` (§4.3.2) | 014 |
+| `src/fhir_agent/agent/answer.py` | `SUBMIT_ANSWER` spec, `FinalAnswer`, `RefusalCause`, `REFUSAL_REASONS`, `check_answer`, `refusal` (§4.3.6, §4.3.7) | 012, 013 |
+| `src/fhir_agent/agent/guards.py` | `PatientBinding`, `UNSCOPED_TOOLS`, `references_in_result` (§4.3.7, §4.3.9) | 013, 015 |
+| `src/fhir_agent/agent/loop.py` | `Agent`, `RunResult`: the tool-use loop (§4.3.8) | 012–015, 017 |
+| `src/fhir_agent/agent/record.py` | `RunRecord` and its parts, `append_record`, digest helpers (§4.3.10) | 017, 018 |
+| `src/fhir_agent/agent/prompts.py`, `system_prompt.md` | `load_system_prompt`; the prompt text (developer-owned, §4.3.13) | 017 |
+| `src/fhir_agent/interactions/table.py`, `table.json` | `InteractionTable`, `InteractionEntry`, `load_table`, `lookup`, `TABLE_SHA256`; the curated table (§4.3.11) | 016 |
+| `scripts/build_interaction_table.py`, `data/interactions/` (item `data`) | `fetch`, `build`, `build --check`; config, label snapshot, candidates, review (§4.3.11) | 016, build requirement (ADR 0007) |
+| `src/fhir_agent/tools/interaction.py` | `check_interaction(table, drug_a, drug_b) -> ToolResult` | 005, 016 |
+| `src/fhir_agent/tools/result.py` | + `ErrorCause.PATIENT_MISMATCH`; + `ToolResult.notice` (§4.3.9, §4.3.11) | 015, 016 |
+| `src/fhir_agent/mcp_server/server.py`, `descriptions.py`, `__main__.py` | eighth tool; `build_server(reader, table=None)`; exit code 3 for an invalid table | 005, 016 |
+| `src/fhir_agent/__main__.py` | CLI `python -m fhir_agent ask` (§4.3.14) | 017, 018 |
+
+`fhir_agent.llm` imports nothing from `fhir_agent.agent`; only `anthropic_provider.py` imports `anthropic`; only `agent/session.py` and `mcp_server` import `mcp`. The fake provider lives in `src/` so that the requirement tests and the evaluation's dry runs use the same class.
+
+#### 4.3.2 MCP session and lifecycle
+
+```python
+TOOL_CALL_TIMEOUT_S: Final = 120.0
+class ToolSession(Protocol):
+    transport: str                                          # "stdio" | "in_process"
+    async def list_tools(self) -> tuple[ToolSpec, ...]
+    async def call_tool(self, name: str, arguments: JsonObject) -> tuple[str, bool]   # (text, is_error)
+class ToolTransportError(Exception): ...                     # MCP channel failure, not a tool error
+@asynccontextmanager
+async def stdio_tool_session(fhir_base_url: str) -> AsyncIterator[ToolSession]
+@asynccontextmanager
+async def in_process_tool_session(server: MCPServer) -> AsyncIterator[ToolSession]
+```
+- **One server per session, state per run.** A session is one `mcp.Client`. `stdio_tool_session` starts `Client(StdioServerParameters(command=sys.executable, args=["-m", "fhir_agent.mcp_server"], env={"FHIR_BASE_URL": fhir_base_url}))`: the SDK gives the subprocess only a safe subset of the environment, so the URL is passed explicitly; the caller validates it first with `FhirSettings` (§4.1.3), so a host outside the allowlist fails before any subprocess starts. `in_process_tool_session` uses `Client(server)`. Many runs may share one session (the evaluation runs hundreds; one subprocess start per run would add seconds each). The server is stateless, and everything a run decides on (retrieved references, bound patient, call count) lives in the run, so a reference retrieved in one run never grounds a citation in another (SRS-013).
+- `list_tools` maps each MCP `Tool` to `ToolSpec(name, description or "", input_schema, strict=False)`, in server order. `call_tool` calls `Client.call_tool(name, arguments, read_timeout_seconds=TOOL_CALL_TIMEOUT_S)` and returns the text of the single `TextContent` and `is_error`. Any exception (timeout, closed pipe, protocol error) or a result without exactly one text block → `ToolTransportError` (class name only in its message). Tool-level failures (FHIR unavailable, invalid argument) are not exceptions: they are error envelopes (§4.2.4) passed to the model.
+- Calls are executed one at a time, in the order the model issued them, also within one response; runs in a session are sequential (`Agent.run` holds an `anyio.Lock`). This keeps the promise of §4.2.2 that the server's `httpx.Client` is never used concurrently.
+
+#### 4.3.3 LLM provider interface
+
+```python
+class StopKind(StrEnum): TOOL_USE = "tool_use"; END_TURN = "end_turn"; MAX_TOKENS = "max_tokens"
+    REFUSAL = "refusal"; CONTEXT_WINDOW = "context_window"; OTHER = "other"
+@dataclass(frozen=True) class ToolSpec: name: str; description: str; input_schema: JsonObject; strict: bool = False
+@dataclass(frozen=True) class ToolCall: call_id: str; name: str; arguments: JsonObject
+@dataclass(frozen=True) class ToolOutcome: call_id: str; text: str; is_error: bool
+@dataclass(frozen=True) class TokenUsage: input_tokens: int = 0; output_tokens: int = 0
+    cache_creation_input_tokens: int = 0; cache_read_input_tokens: int = 0     # + __add__, to_json()
+@dataclass(frozen=True) class LLMTurn:
+    stop: StopKind; raw_stop_reason: str | None
+    text: str                                    # visible text blocks joined by "\n"
+    tool_calls: tuple[ToolCall, ...]; usage: TokenUsage
+    served_model: str | None = None; request_id: str | None = None
+class Conversation(Protocol):
+    async def next_turn(self) -> LLMTurn                     # raises ProviderError
+    def add_tool_outcomes(self, outcomes: Sequence[ToolOutcome]) -> None
+class LLMProvider(Protocol):
+    @property
+    def provider_name(self) -> str: ...                      # "anthropic", "scripted"
+    @property
+    def settings(self) -> ModelSettings: ...
+    def start(self, system: str, tools: Sequence[ToolSpec], question: str) -> Conversation
+class ProviderError(Exception):
+    def __init__(self, error_type: str, status_code: int | None, request_id: str | None) -> None
+class ConfigurationError(Exception): ...                      # missing key, unknown model
+```
+- The conversation history is owned by the provider's `Conversation` (provider-specific message format); the loop sees only these neutral types. `ProviderError` carries a class name, an HTTP status and a request id, never a free-text message from the SDK or the API (SRS-018, §4.3.5).
+- **`ScriptedProvider(settings, scripts: Sequence[Sequence[ScriptStep]])`** with `ScriptStep = LLMTurn | ProviderError | Callable[[Sequence[ToolOutcome]], LLMTurn]`: each `start` consumes the next script; `next_turn` returns the next step (a callable receives the outcomes added since the previous turn; a `ProviderError` step is raised); an exhausted script raises `RuntimeError` (a test defect, not a refusal). It records what it received (`systems`, `tools`, `questions`, `outcomes` per run) so that tests compare the run record with what the model saw. `provider_name` is `"scripted"`.
+
+#### 4.3.4 Pinned model settings (`llm/settings.py`)
+
+```python
+Effort = Literal["low", "medium", "high", "xhigh", "max"]
+@dataclass(frozen=True) class ModelSettings:
+    model_id: str; effort: Effort; max_tokens: int; max_tool_calls: int
+    request_timeout_s: float; max_retries: int
+    def to_json(self) -> JsonObject          # these fields + the fixed request choices below
+MODELS: Final[Mapping[str, ModelSettings]] = {
+    "claude-haiku-5-5": ModelSettings("claude-haiku-5-5", "medium", 16_000, 12, 300.0, 2),
+}
+```
+- `claude-haiku-5-5` is the only agent model (OP-002 resolution, amended 2026-12-03 for cost; a comparison with `claude-opus-5-5` is deferred to a phase after the project, OP-016); the judge `claude-sonnet-5-5` is configured in the M3 design. An unknown model ID → `ConfigurationError` (no free-form model strings).
+- **Effort** `medium` is set explicitly (today's default on Haiku 5.5, but a default can change). **No sampling parameters** (`temperature`, `top_p`, `top_k` are rejected by current models) and **no `thinking` parameter**: thinking stays adaptive (the default on current models), and thinking tokens count against `max_tokens`. **`max_tokens` 16,000** leaves room for adaptive thinking plus the final answer and stays below 21,333, above which the SDK refuses non-streaming requests (expected duration over 10 minutes; checked in `anthropic` 2.16.0); the loop does not stream. **Tool-call cap 12**: a lookup needs 1–3 calls, a multi-hop question about 6. **Request timeout** 300 s; **SDK retries** 2 (the SDK retries 408, 409, 429 and 5xx with backoff).
+- Fixed request choices, recorded with the settings by `to_json()`: `tool_choice {"type": "auto"}` (forced `any` or `tool` is rejected on several current models; the design does not depend on it), `strict` only on `submit_answer`, automatic prompt caching (top-level `cache_control {"type": "ephemeral"}`), API base URL `https://api.anthropic.com`.
+- Changing any value changes `to_json()`, which is in every run record and in `soup.md`: evaluation reports made with other settings are then not comparable.
+
+#### 4.3.5 Anthropic provider and API key (SRS-018)
+
+```python
+ANTHROPIC_BASE_URL: Final = "https://api.anthropic.com"
+API_KEY_ENV: Final = "ANTHROPIC_API_KEY"
+def api_key_from_env(environ: Mapping[str, str] | None = None) -> str   # os.environ by default; ConfigurationError if unset or blank
+class AnthropicProvider:   # satisfies LLMProvider
+    def __init__(self, settings: ModelSettings, *, api_key: str,
+                 http_client: httpx2.AsyncClient | None = None) -> None
+    @classmethod
+    def from_env(cls, settings: ModelSettings) -> AnthropicProvider
+```
+- **Key only from the environment.** `api_key_from_env` reads `ANTHROPIC_API_KEY` and nothing else; its error message names the variable, never a value. The key is passed **explicitly**: `AsyncAnthropic(api_key=key, base_url=ANTHROPIC_BASE_URL, max_retries=settings.max_retries, timeout=settings.request_timeout_s, open_telemetry=False, http_client=http_client)`. Reason: without an explicit credential, `anthropic` 2.16.0 resolves credentials from `ANTHROPIC_API_KEY`, then `ANTHROPIC_AUTH_TOKEN`, then a profile named by `ANTHROPIC_PROFILE`, workload-identity variables, and finally the active profile in its configuration directory on disk; an explicit `api_key` disables that chain, so the key can never come from a file. The explicit `base_url` makes the SDK ignore `ANTHROPIC_BASE_URL`, so record content is sent only to the official API; `open_telemetry=False` disables the SDK's tracing spans.
+- **The key is held only by the SDK client** inside `AnthropicProvider`. It is never a field of `ModelSettings`, `RunRecord`, `ProviderError` or any log call. SDK exceptions are converted to `ProviderError(type(exc).__name__, status_code, request_id)` and never formatted with `str(exc)` anywhere (records, logs, refusal reasons, CLI output). The product never sets the `anthropic` or `httpx2` loggers below `WARNING`. `http_client` exists only so that tests can inject an `httpx2.MockTransport` (no network).
+- **Request** per turn: `messages.create(model=…, max_tokens=…, system=[{"type": "text", "text": prompt}], tools=[…], tool_choice={"type": "auto"}, output_config={"effort": …}, cache_control={"type": "ephemeral"}, messages=history)`. Tools: `{"name", "description", "input_schema"}`, plus `"strict": true` for `submit_answer` only. The MCP tools stay non-strict: their schemas are generated by the MCP SDK (optional parameters as `anyOf` with `null` and defaults), which strict mode may not accept, and their arguments are validated anyway by the MCP SDK and the tools layer (`invalid_argument`); revisiting this is OP-012.
+- **History.** The first user message is the question verbatim. After each response, `{"role": "assistant", "content": response.content}` is appended **unchanged** (thinking blocks included, as the API requires when tool use continues); the outcomes of that response go back as one user message of `tool_result` blocks (`tool_use_id`, `content` = the envelope text, `is_error`), in call order.
+- **Response mapping:** `stop_reason` `tool_use` → `TOOL_USE`, `end_turn` → `END_TURN`, `max_tokens` → `MAX_TOKENS`, `refusal` → `REFUSAL`, `model_context_window_exceeded` → `CONTEXT_WINDOW`, anything else (`stop_sequence`, `pause_turn`, null) → `OTHER`; `tool_use` blocks → `ToolCall(id, name, input)` in order; `text` blocks joined; thinking blocks are not exposed to the loop and not recorded; `usage` fields (null → 0); `served_model = response.model`; `request_id` from the response.
+- **Errors:** any `anthropic.APIError` (after the SDK's retries: status errors including 400 and 401, connection errors, timeouts) → `ProviderError`. Other exceptions propagate (a defect, not a provider failure).
+
+#### 4.3.6 SRS-012: `submit_answer` and the final answer
+
+`SUBMIT_ANSWER: Final = ToolSpec("submit_answer", <description>, <schema>, strict=True)`, appended after the MCP tools in every request. Schema (strict mode requires `additionalProperties: false` and `required`):
+```json
+{"type": "object", "additionalProperties": false,
+ "required": ["answer", "citations", "refused", "refusal_reason"],
+ "properties": {"answer": {"type": "string"}, "citations": {"type": "array", "items": {"type": "string"}},
+                "refused": {"type": "boolean"}, "refusal_reason": {"type": "string"}}}
+```
+Each property also has a `description` (prompt text, §4.3.13).
+```python
+class RefusalCause(StrEnum):
+    MODEL = "model"; UNGROUNDED_CITATION = "ungrounded_citation"; MALFORMED_ANSWER = "malformed_answer"
+    NO_FINAL_ANSWER = "no_final_answer"; TOOL_CALL_LIMIT = "tool_call_limit"; PROVIDER_ERROR = "provider_error"
+    SAFETY_REFUSAL = "safety_refusal"; MAX_TOKENS = "max_tokens"; CONTEXT_WINDOW = "context_window"
+    UNEXPECTED_STOP = "unexpected_stop"; TOOL_TRANSPORT = "tool_transport_error"
+@dataclass(frozen=True) class FinalAnswer:
+    answer: str; citations: tuple[str, ...]; refused: bool; refusal_reason: str
+    refusal_cause: RefusalCause | None          # None ⇔ not refused
+    def to_json(self) -> JsonObject             # keys in this order
+@dataclass(frozen=True) class AnswerCheck:
+    final: FinalAnswer; accepted: bool; ungrounded: tuple[str, ...]; detail: str
+def check_answer(raw: object, retrieved: frozenset[str]) -> AnswerCheck
+def refusal(cause: RefusalCause) -> FinalAnswer   # answer "", citations (), refused True, reason REFUSAL_REASONS[cause]
+```
+- **Well-formed** (else `MALFORMED_ANSWER`, `detail` names the first failed rule): `raw` is an object with exactly the four keys; `answer` and `refusal_reason` are strings, `citations` a list of strings, `refused` a JSON boolean. Not refused: `answer.strip()` non-empty and `refusal_reason.strip()` empty. **Refused: `answer.strip()` empty, `citations` empty, `refusal_reason.strip()` non-empty.** "No clinical statement" in a refusal is thereby checked as "no answer text"; what the model writes in `refusal_reason` is a prompt rule measured by the evaluation (M3). The loop checks these rules itself: strict mode is a property of the real API, not of the scripted provider or of other providers.
+- **Accepted** answers are returned as given (same strings, same citation order, duplicates kept); `refusal_cause` is `MODEL` for a model refusal (its own reason kept), `None` otherwise.
+- **Fixed refusal reasons** (`REFUSAL_REASONS`, exact text; the cause is also a separate field): `ungrounded_citation` "ungrounded citation"; `malformed_answer` "malformed final answer"; `no_final_answer` "no final answer: the model ended without submitting one"; `tool_call_limit` "tool call limit reached"; `provider_error` "LLM provider error after retries"; `safety_refusal` "the model provider stopped the response (refusal)"; `max_tokens` "response exceeded the output token limit"; `context_window` "conversation exceeded the model's context window"; `unexpected_stop` "unexpected stop of the model response"; `tool_transport_error` "tool server failure". System reasons carry no detail and no exception text; details are in the run record.
+
+#### 4.3.7 SRS-013: grounding check
+
+```python
+def references_in_result(text: str) -> frozenset[str]
+```
+- **Retrieved references of a run** = the union, over the tool calls of that run that were sent to the MCP server, of `references_in_result(text)`: the text is parsed as the envelope; if it is a JSON object with `status == "ok"` and a list `items`, the set holds each item's `reference` (a string) and each item's `resolvedMedication.reference` (a string). This covers every tool: `Patient/…` from `search_patients` and `get_patient_overview`, the clinical resources of the list tools, `Medication/…` resolved for a medication request, and `Interaction/<id>` from `check_interaction` (§4.3.11). Unparseable text, error envelopes and blocked calls contribute nothing.
+- **Only references whose content the model received count.** References nested inside an item (`reasonReference`, `encounter`, `requester`, …) point to resources the model has not seen and do not ground a citation (ADR 0006).
+- **Rule:** after the well-formedness check, every citation must be in the retrieved set by exact string equality (no trimming, no case folding, no parsing; a malformed or absolute reference is simply not retrieved). Otherwise the result is `refusal(UNGROUNDED_CITATION)`, `AnswerCheck.ungrounded` lists the offending citations in order, and the run record keeps the raw answer (§4.3.10). An answer without citations passes this check (nothing to ground); whether a factual answer cited enough is an evaluation metric (M3).
+- **SRS-019, answer text against citations** (added 2026-12-03 after the first live run, OP-014), applied by `check_answer` to an answer that is not a refusal, after the citation rule:
+  1. **Tool-call markup** in `answer`, i.e. any of `<parameter`, `</parameter>`, `<invoke`, `</invoke>`, `<answer>`, `</answer>`, `<function_calls>`, `</function_calls>` (case-sensitive substring match) → `refusal(MALFORMED_ANSWER)`, detail "tool-call markup in the answer text".
+  2. **References in the text** = every match of `(?<![A-Za-z0-9])(<TYPE>)/[A-Za-z0-9\-.]{1,64}` where `<TYPE>` is one of the resource types a tool can return as an item or resolved reference (the keys of the tool layer's element table, plus `Medication` and `Interaction`; one constant in `fhir_agent.tools`, not a second list). A reference in the text that is not in the retrieved set → `refusal(UNGROUNDED_CITATION)` with it in `AnswerCheck.ungrounded`; one retrieved but not among `citations` → `refusal(MALFORMED_ANSWER)`, detail "reference in the answer text is not cited". A bare ID without the type prefix is not a reference and is not checked. Trailing dots are stripped from a matched ID, so a reference that ends a sentence is read without the full stop (the cohort's IDs never end with a dot).
+  3. The order is: well-formedness, markup, citations (SRS-013), text references. The raw answer is kept in the run record in every case (§4.3.10). No new refusal cause.
+
+#### 4.3.8 Agent loop (SRS-012 to SRS-015, SRS-017)
+
+```python
+@dataclass(frozen=True) class RunResult: answer: FinalAnswer; record: RunRecord
+class Agent:
+    def __init__(self, provider: LLMProvider, tools: ToolSession, *, system_prompt: str | None = None,
+                 fhir_base_url: str | None = None) -> None
+    async def run(self, question: str) -> RunResult
+```
+`system_prompt=None` loads the committed prompt (§4.3.13); tests may pass another. `fhir_base_url` is only recorded. `question`: 1–4,000 characters after `strip()`, else `ValueError` (a usage error, not a run). The tool list is fetched once per `Agent` (first run) and the tools digest computed from it (§4.3.10). One run:
+
+1. `conv = provider.start(prompt, mcp_tools + (SUBMIT_ANSWER,), question)`; `calls = 0`; empty retrieved set; unbound `PatientBinding`.
+2. `turn = await conv.next_turn()`; `ProviderError` → refusal `PROVIDER_ERROR` (error fields recorded). The turn is recorded.
+3. `turn.stop` `REFUSAL` → `SAFETY_REFUSAL`; `MAX_TOKENS` → `MAX_TOKENS`; `CONTEXT_WINDOW` → `CONTEXT_WINDOW`; `OTHER` → `UNEXPECTED_STOP`. Checked before reading tool calls, which may be truncated.
+4. If any call is `submit_answer`: when it is the only call of the turn → `check_answer(arguments, retrieved)` ends the run (accepted or refused); otherwise (two submits, or a submit together with other calls, whose results the answer cannot have seen) → `MALFORMED_ANSWER`.
+5. No tool call (`END_TURN` with text only) → `NO_FINAL_ANSWER`. There is no reminder turn (OP-012).
+6. For each call, in order: if `calls == max_tool_calls` → `TOOL_CALL_LIMIT` (this call and the rest are not executed; the record holds exactly `max_tool_calls` calls). Else `calls += 1`, then: unknown tool name → error envelope `invalid_argument` ("unknown tool"), not sent; patient guard (§4.3.9) refuses → error envelope `patient_mismatch`, not sent; else `call_tool` (`ToolTransportError` → `TOOL_TRANSPORT`, the run ends). Each outcome is recorded with its result digest; its references join the retrieved set.
+7. `conv.add_tool_outcomes(outcomes)`; back to 2.
+
+Every exit path returns a `FinalAnswer` and a complete `RunRecord`; the number of model turns is at most `max_tool_calls + 1`. Blocked calls count toward the cap (a model that keeps asking for another patient stops at the cap); `submit_answer` does not.
+
+#### 4.3.9 SRS-015: one patient per run
+
+```python
+UNSCOPED_TOOLS: Final = frozenset({"search_patients", "check_interaction", "submit_answer"})
+class PatientBinding:
+    bound: str | None
+    def check(self, tool: str, arguments: JsonObject) -> str | None   # None = allowed (binds if unbound); else the error detail
+```
+- A tool is **patient-scoped** unless it is in `UNSCOPED_TOOLS`; a tool added later is scoped by default (fail closed).
+- **Extraction:** the argument `patient_id`, normalized with the server's own rule `fhir_agent.tools.scope.validate_patient_id` (one leading `Patient/` removed, FHIR id pattern), so `"Patient/abc"` and `"abc"` are the same patient. A missing, non-string or invalid value fails the validator: the call is sent unchanged and does not bind (the MCP SDK or the tool rejects it, returning no data).
+- **Binding:** the first scoped call with a valid id binds the run to that id, whatever its result (also `patient_not_found`: the statement binds on the call, and a wrong first ID is a reason to refuse, not to switch). A later scoped call with a different valid id is **not sent**; the model receives an error envelope built with the M1 `ToolResult` (`tool`, `patient_id` = the requested id, `filters {}`, `limit 0`, `error {cause: "patient_mismatch", detail: "this run is bound to patient <bound>; calls for another patient are refused"}`), `is_error` true. `search_patients` and `check_interaction` are never blocked: they return several patients' demographics or no patient data by design, and the record of a second patient still cannot be read.
+- `ErrorCause.PATIENT_MISMATCH = "patient_mismatch"` is added to the envelope causes; the MCP server never produces it.
+
+#### 4.3.10 SRS-017: run record
+
+One JSON object per run, written by `append_record(path, record)` as one line (JSON Lines, UTF-8, `ensure_ascii=False`, `separators=(",", ":")`, keys in the order below), the file opened in append mode, the parent directory created. The evaluation runner (M3) calls `Agent.run` in-process and writes the returned `RunRecord` into its own results file; the CLI appends to `runs/agent-runs.jsonl` by default (`runs/` is added to `.gitignore`).
+
+```json
+{"record_version": 1, "run_id": "<uuid4 hex>", "software_version": "<fhir_agent.__version__>",
+ "started_at": "<UTC ISO 8601>", "duration_s": 12.3, "question": "…",
+ "model": {"provider": "anthropic", "settings": {"model_id": "claude-haiku-5-5", "effort": "medium", "max_tokens": 16000,
+           "max_tool_calls": 12, "request_timeout_s": 300.0, "max_retries": 2, "tool_choice": "auto",
+           "strict_tools": ["submit_answer"], "prompt_caching": "automatic", "base_url": "https://api.anthropic.com"}},
+ "digests": {"system_prompt_sha256": "…", "tools_sha256": "…", "interaction_table_sha256": "…"},
+ "tool_names": ["search_patients", "…", "submit_answer"],
+ "mcp_transport": "stdio", "fhir_base_url": "http://localhost:8080/fhir",
+ "turns": [{"index": 0, "stop_reason": "tool_use", "text": "…", "served_model": "…", "request_id": "…",
+            "usage": {"input_tokens": 0, "output_tokens": 0, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}}],
+ "tool_calls": [{"index": 0, "turn": 0, "call_id": "…", "name": "get_medications", "arguments": {"patient_id": "…"},
+                 "sent": true, "blocked": null, "is_error": false, "status": "ok",
+                 "result_sha256": "…", "result_chars": 31234, "references": ["MedicationRequest/…"], "duration_s": 0.8}],
+ "bound_patient_id": "…", "retrieved_references": ["…"],
+ "raw_answer": {"answer": "…", "citations": ["…"], "refused": false, "refusal_reason": ""},
+ "answer_check": {"accepted": true, "ungrounded": [], "detail": ""},
+ "accepted_answer": {"answer": "…", "citations": ["…"], "refused": false, "refusal_reason": "", "refusal_cause": null},
+ "provider_error": null,
+ "usage_total": {"input_tokens": 0, "output_tokens": 0, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}}
+```
+- **Digests** (SHA-256, lower-case hex): `system_prompt_sha256` of the prompt's UTF-8 bytes as sent; `tools_sha256` of the canonical JSON (`sort_keys=True`, `separators=(",", ":")`, `ensure_ascii=False`) of the list `[{"name", "description", "input_schema", "strict"}]` exactly as sent, in order (MCP tools, then `submit_answer`): this is the "tool descriptions" digest of SRS-017 and changes with any description or schema; `interaction_table_sha256` = `TABLE_SHA256` (§4.3.11); `result_sha256` of the UTF-8 bytes of the tool-result text the model received (for a blocked call, of the error envelope the agent built).
+- `raw_answer` is the `submit_answer` input verbatim, or `null` when the run ended without one; `accepted_answer` is the `FinalAnswer` returned to the caller (equal to the raw answer when accepted, else the refusal). `answer_check` is `null` when there was no raw answer. `retrieved_references` is sorted. `blocked` ∈ `null`, `"patient_mismatch"`, `"unknown_tool"`; `status` is the envelope's `status`, or `null` if unparseable. `provider_error` = `{"error_type", "status_code", "request_id"}` or `null`. `provider` is `LLMProvider.provider_name`. `duration_s` from `time.monotonic()`; `usage_total` sums the turns. Full tool results are not stored (30–45 KB each); their digests make re-runs comparable.
+- **What the evaluation reads:** `accepted_answer` (scoring); `raw_answer` with `retrieved_references` (fabricated-citation rate before the control, RC-006); `accepted_answer.refusal_cause` (refusal confusion matrix and failure causes); `tool_calls` (tool use); `usage_total` and `duration_s` (cost, latency); `model.settings` and `digests` (report header, comparability).
+- No field holds the API key, or any SDK or API error message (SRS-018).
+
+#### 4.3.11 SRS-016: curated interaction table and `check_interaction`
+
+**Location and integrity.** `src/fhir_agent/interactions/table.json` is package data of the `agent` item (read with `importlib.resources`, independent of the working directory; LF line endings enforced by `.gitattributes`). Its SHA-256 is the constant `TABLE_SHA256: Final` in `interactions/table.py`, changed in the same reviewed change as the file. `load_table(path: Path | None = None, expected_sha256: str = TABLE_SHA256) -> InteractionTable` computes the digest of the file bytes first and raises `InteractionTableError` (naming the file and both digests) on a mismatch, or on any validation failure below. `python -m fhir_agent.mcp_server` loads it at start and exits with code 3 if it is invalid (the server never runs with an unverified table); `build_server(reader, table=None)` loads the committed table when `table` is `None`, and tests pass a fixture table.
+
+**File format** (exactly these keys; unknown keys rejected). _Revised in version 0.4.3 (accepted by the project owner on 2026-12-03) for the openFDA build below: `sources` gain `set_id`, `spl_version`, `effective_time`; `rxnorm_ingredient` is replaced by `rxnorm_codes`; `severity` takes a fixed set of values._
+```json
+{"table_version": "1.0.0",
+ "sources": {"<source key>": {"citation": "…", "url": "…", "licence": "…", "accessed": "YYYY-MM-DD",
+                              "set_id": "<SPL set ID>", "spl_version": "<n>", "effective_time": "YYYYMMDD"}},
+ "ingredients": {"<ingredient name>": {"rxnorm_codes": ["<RxCUI>", "…"], "synonyms": ["…"]}},
+ "entries": [{"id": "<id>", "drug_a": {"label": "…", "ingredients": ["…"]}, "drug_b": {"label": "…", "ingredients": ["…"]},
+              "interaction": "…", "severity": "…", "source": "<source key>", "source_location": "…", "added_in": "1.0.0"}]}
+```
+- **Validation:** `table_version` and `added_in` are `MAJOR.MINOR.PATCH`; `id` matches `^[a-z0-9-]{1,40}$` and is unique; every ingredient of an entry is a key of `ingredients`; ingredient names and synonyms are lower case, already normalized (below) and unique across the table; `source` is a key of `sources`; `interaction`, `label`, `citation`, `licence` are non-empty strings; `set_id` matches `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`, `spl_version` `^\d+$`, `effective_time` `^\d{8}$`; `rxnorm_codes` is a non-empty list of unique `^\d+$` strings (a code may belong to several ingredients: a combination product); `severity` is one of the fixed values `SEVERITY_VALUES: Final[frozenset[str]]` of the build (section-placement table below). `interaction` and `drug_b.label` are verbatim label text; class members appear as ingredients only through a recorded membership basis (below).
+- **Committed table:** version `1.0.0`, built on 2026-12-03 from the openFDA snapshot of that day and the project owner's review (19 candidate groups: 15 accepted, 4 rejected; OP-015 closed). Before it, version `0.0.0` was empty and every lookup returned the no-entry statement, the safe reading (HAZ-009). The requirement tests use their own fixture table.
+
+**Matching (ingredient level, order-independent).**
+```python
+def normalize_drug_text(text: str) -> str      # NFKC, casefold, each run of non-alphanumerics → one space, strip
+def ingredients_of(table: InteractionTable, text: str) -> frozenset[str]
+def lookup(table: InteractionTable, drug_a: str, drug_b: str) -> tuple[InteractionEntry, ...]
+```
+- `ingredients_of`: if the normalized text is all digits, the ingredients whose `rxnorm_codes` contain it (the clinical-drug RxCUI exactly as recorded in `MedicationRequest`; a combination code yields all its ingredients); otherwise every ingredient whose name or a synonym occurs in the normalized text as a whole-word sequence, longest names first, each matched span masked so that a shorter name inside it does not match again ("ethinyl estradiol" does not also yield "estradiol"). A recorded display such as "Acetaminophen 325 MG / Oxycodone Hydrochloride 10 MG Oral Tablet" therefore yields both ingredients, and a salt ("metoprolol succinate") yields its ingredient.
+- An entry matches when (`A ∩ drug_a.ingredients` and `B ∩ drug_b.ingredients` are both non-empty) or (`A ∩ drug_b.ingredients` and `B ∩ drug_a.ingredients` are both non-empty), with `A`, `B` the ingredient sets of the two inputs: swapping the inputs returns the same entries. Matching entries are returned sorted by `id`.
+
+**Tool** `check_interaction(table, drug_a: str, drug_b: str) -> ToolResult`, registered as the eighth name of `TOOL_NAMES` with the same annotations as the others (§4.2.8), its function closing over the table; MCP parameters `drug_a`, `drug_b` (required strings). Each input 1–200 characters and not blank, else `invalid_argument`. No FHIR request is possible (the function has no reader). Envelope: `tool "check_interaction"`, `patient_id null`, `filters {"drug_a": …, "drug_b": …}`, `limit 50`, `total` = number of matching entries. Item:
+```json
+{"reference": "Interaction/<id>", "id": "<id>", "drug_a": "<label>", "drug_b": "<label>",
+ "matched_ingredients": ["<from input a>", "<from input b>"], "interaction": "…", "severity": "…",
+ "source": {"citation": "…", "location": "<source_location>", "url": "…"}, "table_version": "…"}
+```
+- `ToolResult` gains `notice: str | None = None`; when set, `message` returns it. **No-entry statement (exact text; `<v>` the table version):** `no entry in the curated table (version <v>) for "<drug_a>" and "<drug_b>". This does not mean that the drugs do not interact: the table lists only selected pairs.` followed, for each input that matches no ingredient of the table, by ` "<input>" matches no ingredient of the table.` With entries: `<n> entry/entries in the curated table (version <v>); report each interaction with its severity and source, and cite its reference.` No other wording that could read as "safe" or "no interaction".
+- `Interaction/<id>` is not a FHIR resource type; it is citable because it is an item reference (§4.3.7). The evaluation's citation-validity scorer (M3) resolves `Interaction/` references against the table with the recorded digest.
+
+**Source and build (OP-015; accepted by the project owner on 2026-12-03; [ADR 0007](../adr/0007-interaction-table-from-openfda-labels.md)).** Source: U.S. FDA drug labels (Structured Product Labeling) from the openFDA drug label endpoint, public domain under CC0 1.0 (owner decision 2026-12-03, closes OP-010). openFDA states: "Do not rely on openFDA to make decisions regarding medical care … you should assume all results are unvalidated"; it holds only the current version of each label. The table is therefore built offline from a committed snapshot, by a deterministic script, and every entry quotes label sentences verbatim and is reviewed. Nothing is written from memory or generated by a model.
+
+*Script and item.* `scripts/build_interaction_table.py`, item `data` (offline data preparation like `generate_cohort.py`; the agent never contacts openFDA at run time). It reuses `normalize_drug_text` from `fhir_agent.interactions.table`, so the build and the lookup normalize text identically. Files (UTF-8, LF, deterministic JSON: indent 2, `ensure_ascii=False`, keys in the order given here, lists sorted as stated):
+
+| Path | Written by | Content |
+|---|---|---|
+| `data/interactions/config.json` | developer, by hand (reviewed in the PR) | products, ingredients, drug classes, fallback searches |
+| `data/interactions/labels/<set_id>.json`, `labels/index.json` | `fetch` (network) | snapshot of the selected labels; product → label map |
+| `data/interactions/candidates.json` | `build` | in-scope pairs and candidate sentence groups |
+| `data/interactions/review.json` | reviewer, by hand | one decision per candidate group |
+| `src/fhir_agent/interactions/table.json` | `build` | the table (format above) |
+
+Commands: `fetch` (queries openFDA, writes the snapshot; run once per table version, never in CI); `build --version X.Y.Z` (offline: config + snapshot + `data/bundles/` + review → candidates and table; prints the table SHA-256, which the developer copies into `TABLE_SHA256` in the same change); `build --check` (offline, in CI: rebuilds in memory and fails if `candidates.json` or `table.json` differ from the committed bytes). Exit codes: 0 ok; 1 unexpected; 2 usage; 3 config invalid; 4 openFDA unreachable, non-200 other than "not found", or invalid response; 5 label selection undecidable; 6 review incomplete, stale or invalid; 7 `--check` differs.
+
+*Config* (`config.json`, exactly these keys):
+```json
+{"products": {"<cohort RxCUI>": {"ingredients": ["<ingredient>"], "fallback": null}},
+ "ingredients": {"<ingredient>": {"synonyms": ["…"]}},
+ "classes": {"<class key>": {"phrases": ["nsaids", "nonsteroidal anti inflammatory drugs"],
+                             "members": {"<ingredient>": {"set_id": "<set_id>", "basis": "<verbatim text>"}}}}}
+```
+`fallback` is `null` or `{"generic_name": "…", "route": "<openFDA route>"}`. Checks (exit 3): the keys of `products` equal the set of RxCUIs of active `MedicationRequest`s in `data/bundles/` (coded concept or resolved `Medication`): no cohort product is forgotten, none is invented; each product ingredient is a key of `ingredients` and occurs as a whole-word sequence in the normalized recorded display; ingredient names, synonyms and class phrases are normalized (`normalize_drug_text(x) == x`); names and synonyms unique across ingredients. A class member's `basis` must occur verbatim in a snapshotted section of the label `set_id` (checked at build, exit 3): class membership comes from a label, not from memory (e.g. the ibuprofen label describing ibuprofen as a nonsteroidal anti-inflammatory drug).
+
+*Scope.* The in-scope pairs are the unordered pairs of distinct ingredients {i, j} such that one cohort patient has two **different** active `MedicationRequest`s, one containing i and the other j. Ingredients co-formulated in one product (acetaminophen/oxycodone, the two human insulins, donepezil/memantine) are not a pair unless they also come from separate requests. All in-scope pairs are processed, without a frequency threshold: the retrieval cost is per label (about 35), and the review cost is per candidate group, which most pairs do not produce. Pairs outside the scope (stopped medications, hypothetical combinations) have no entry, which is the safe reading.
+
+*Label selection* (`fetch`). Fixed base URL `https://api.fda.gov/drug/label.json`, GET only, `httpx`, timeout 30 s, `follow_redirects=False`, at least 0.5 s between requests, no API key, a generic `User-Agent` naming only the project. For each product RxCUI `r`, the queries below are tried in order, each with `sort=effective_time:desc&limit=10`, and the first that returns a label is used (an HTTP 404 with error code `NOT_FOUND` means no result):
+1. `search=openfda.rxcui:"r" AND openfda.application_number:NDA*`
+2. the same with `BLA*`;
+3. the same with `ANDA*`;
+4. `search=openfda.rxcui:"r"` (OTC monograph labels and other application types).
+
+Among the returned labels whose `openfda.rxcui` contains `r` (re-checked locally; in step 4 only those whose application number is not NDA, BLA or ANDA): the latest `effective_time`, then the smallest `set_id`. If all ten returned labels share the latest `effective_time`, the choice is undecidable from the page: exit 5. If no step returns a label and the product has a `fallback`, the four steps are repeated with `search=openfda.generic_name:"<generic_name>" AND openfda.route:"<route>"`, keeping only labels with exactly one `openfda.substance_name`; otherwise the product is recorded in `index.json` as having no label (its ingredients then produce no candidates from their own label). Reason for NDA/BLA first: a generic label must follow the reference label, while "most recent `effective_time`" alone selects repackager labels (simvastatin 20 mg: 42 labels, 41 of them ANDA, the newest by repackagers). An authorized generic also carries the NDA number, so the rule selects "an NDA-holder label", not necessarily the brand.
+
+*Snapshot* (`labels/<set_id>.json`): `set_id`, `id`, `version`, `effective_time`; `openfda` reduced to `brand_name`, `generic_name`, `manufacturer_name`, `application_number`, `product_type`, `route`, `substance_name`, `rxcui`; `sections`: the scanned fields below plus `description` and `indications_and_usage` (read only for class bases), each a list of strings exactly as returned (the `*_table` HTML fields are not kept); `retrieval`: `query_date` (UTC date of the fetch), `meta_last_updated` (from the response), `url` of the query that selected it, `step`. `index.json`: for each product RxCUI, `{"set_id": "…" | null, "step": "rxcui" | "fallback" | "none", "query_date": "…"}`. A later openFDA change never changes the table unless `fetch` is re-run and committed.
+
+*Sections scanned, rank and severity.* `severity` names where the label places the statement (labels have no standard severity scale). The project owner chose option A on 2026-12-03 (ADR 0007); the option B column is kept for the record and is not used.
+
+| openFDA field | Label section | Rank | `severity`, option A | `severity`, option B |
+|---|---|---|---|---|
+| `boxed_warning` | Boxed Warning | 1 | `label section: Boxed Warning` | `contraindicated or boxed warning` |
+| `contraindications` | Contraindications | 2 | `label section: Contraindications` | `contraindicated or boxed warning` |
+| `do_not_use` (OTC) | Do not use | 2 | `OTC label: Do not use` | `contraindicated or boxed warning` |
+| `warnings_and_cautions` | Warnings and Precautions | 3 | `label section: Warnings and Precautions` | `warning` |
+| `warnings` | Warnings | 3 | `label section: Warnings` | `warning` |
+| `precautions` | Precautions | 3 | `label section: Precautions` | `warning` |
+| `ask_doctor` (OTC) | Ask a doctor before use | 3 | `OTC label: Ask a doctor before use` | `warning` |
+| `ask_doctor_or_pharmacist` (OTC) | Ask a doctor or pharmacist before use | 3 | `OTC label: Ask a doctor or pharmacist before use` | `warning` |
+| `stop_use` (OTC) | Stop use and ask a doctor | 3 | `OTC label: Stop use and ask a doctor` | `warning` |
+| `drug_interactions` | Drug Interactions | 4 | `label section: Drug Interactions` | `described in label` |
+
+Not scanned: clinical pharmacology and pharmacokinetics (study results, which name many co-administered drugs without an instruction), dosage and administration (repeats the warnings), patient information and medication guides, and every `*_table` field (HTML duplicates of the text).
+
+*Extraction* (`build`, deterministic).
+- Sentences: each string of a scanned field is split with `(?<=[.!?])\s+(?=[A-Z0-9(\[])`, each whitespace run becomes one space, empty pieces are dropped; otherwise the text is kept verbatim (headings glued to a sentence by the flattening are not repaired).
+- Partner terms for a group (label `L` of a product containing i; partner j): j's name and synonyms; the phrases of every class that lists j as a member **and** lists no ingredient of `L`'s own product (otherwise "opioids" in an opioid label would mostly describe the drug itself); each term also with a final "s". Ingredients of `L`'s own product are never partner terms.
+- A sentence is a candidate when `normalize_drug_text(sentence)` contains a partner term as a whole-word sequence. A sentence repeated in the group (the label Highlights repeat the full text) is kept once, at its highest-ranked field. Each candidate carries the two preceding sentences of the same field as context, because the flattened tables put "Clinical Impact" and "Examples" in separate sentences.
+- Groups: one per in-scope pair, label and direction: the label of i mentioning j and the label of j mentioning i are separate groups, and both can become entries. Group ID = entry ID = `ix-` + the first 10 hex digits of SHA-256 of `"<set_id>|<i>|<j>"`; sentence ID = `s-` + the first 10 hex digits of SHA-256 of `"<set_id>|<field>|<sentence>"`, so decisions survive a rebuild and a new label version with unchanged text.
+- `candidates.json`: `built_from` (SHA-256 of `config.json`, of each snapshot file, of `data/bundles/manifest.json`), `pairs` (in-scope pairs with their patient counts, sorted), `no_label` (product RxCUIs), `groups` sorted by ID, each `{id, set_id, ingredient, partner, label_title, candidates: [{id, field, rank, term, text, context: [{id, text}]}]}`. Groups without candidates are not listed.
+
+*Review* (`review.json`): `{"reviewer": "<role>", "decisions": {"ix-…": {"decision": "accept" | "reject", "sentences": ["s-…"], "reviewed_on": "YYYY-MM-DD", "note": "…"}}}`. The build fails (exit 6) if a group has no decision, a decision names an unknown group (stale after a new fetch), an accepted group lists no candidate sentence of that group or an ID that is neither a candidate nor a context sentence of it, or a rejected group lists sentences. The reviewer checks **extraction fidelity only**, not clinical correctness: (1) the sentences concern taking the label's drug together with the partner, named or through a class with a recorded basis; (2) they state an effect, a risk or an instruction (not only a list of drugs studied, or a heading); (3) the accepted sentences can be read without the rest of the label. When in doubt the reviewer rejects: absence is the safe reading (HAZ-009). The project owner is the reviewer (not a clinical pharmacist); the README and the intended use say so (ADR 0007).
+
+*Entries.* For each accepted group: `id` = group ID; `drug_a` = `{"label": "<brand_name[0]> (<generic_name[0]>)" as in the snapshot (only `generic_name[0]` when the two are equal ignoring case), "ingredients": [i]}`; `drug_b` = `{"label": <the matched term exactly as written in the first accepted candidate sentence, e.g. "NSAIDs" or "amlodipine">, "ingredients": [j]}`; `interaction` = the accepted sentences in label order (rank, then position), joined with `" … "`; `severity` = the value of the highest-ranked field among them; `source` = `openfda-<set_id>`; `source_location` = the section titles of the accepted sentences in that order, without repeats, joined with `"; "`; `added_in` = the build version. `sources` (only labels with at least one entry): `citation` = `"<brand> (<generic>), <manufacturer>. SPL set ID <set_id>, version <version>, effective <YYYY-MM-DD>. openFDA drug label API, data updated <meta_last_updated>."`; `url` = `https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=<set_id>` (the current version: the snapshot is authoritative); `licence` = `"CC0 1.0 (openFDA, https://open.fda.gov/license/)"`; `accessed` = `query_date`; `set_id`, `spl_version`, `effective_time` from the snapshot. `ingredients`: every config ingredient, with `rxnorm_codes` = the cohort product RxCUIs containing it (sorted) and its synonyms, so that every cohort medication is recognized and an unlisted pair gets the plain no-entry statement. Versions: MAJOR for a format change, MINOR for a new fetch or a review change; the first built table is `1.0.0`.
+
+*Known limits* (stated in the README with the table): the extraction finds only statements that name the partner or a configured class, so a statement about a mechanism ("strong CYP3A4 inhibitors", "drugs that prolong the QT interval") produces no entry unless a class with a recorded basis covers it; one product's label stands for the ingredient, and other formulations' labels may say more or less; the snapshot ages (date recorded); placement in a section is not a clinical grade, and a serious interaction may appear only under Drug Interactions; OTC labels are written for consumers; the reviewer is not a clinician.
+
+**Cohort coverage** (counted from `data/bundles/` on 2026-12-02; "active" = `MedicationRequest.status` `active`, the record's current medications): 50 patients, 928 medication requests, all coded in RxNorm at clinical-drug level (88 distinct drugs, 68 ingredients); 34 ingredients in active requests; 21 patients with two or more active ingredients; 136 distinct co-active ingredient pairs. Most frequent: the cardiovascular group clopidogrel, metoprolol, nitroglycerin and simvastatin (each pair in 6 patients) and amlodipine with simvastatin (3). NSAID pairs (ibuprofen with lisinopril, clopidogrel or metoprolol; naproxen with clopidogrel) and an opioid pair (fentanyl with tramadol) occur in 1–4 patients. The exact pair count under the scope rule above is computed by the build and recorded in `candidates.json`.
+
+**Preliminary check of the source** (openFDA queried on 2026-12-03, data updated 2026-12-03; about 60 requests, results not committed). By product RxCUI, 28 of the 36 active cohort products have at least one label; 8 have none: astemizole (withdrawn from the U.S. market, no label under any query), the two contraceptive packs, `fluticasone propionate` 44 µg inhaler, albuterol `ProAir`, chlorpheniramine oral solution, vitamin B12 5 mg/mL and ferrous sulfate; for fluticasone the fallback by generic name and route finds labels, but mostly of combination products (hence the single-substance filter). Selected labels include Zocor (NDA, 2025-03-28), Plavix (NDA, with boxed warning), Toprol-XL, Zestril, an NDA-holder amlodipine label, Humulin 70/30 (BLA), fentanyl transdermal and tramadol (ANDA only, with boxed warnings), Percocet (ANDA), and OTC labels for Tylenol (monograph M013) and Aleve (NDA), which have no `drug_interactions` field but `do_not_use` and `ask_doctor_or_pharmacist`; older-format labels (hydrochlorothiazide, ibuprofen 400 mg) use `warnings` and `precautions`. Scanning 15 of these labels for the 55 in-scope pairs among their ingredients found candidate sentences for 13 pairs (among them simvastatin–amlodipine, lisinopril–ibuprofen through "NSAIDs", lisinopril–insulin through "antidiabetic medicines (insulins …)", clopidogrel–oxycodone through "opioids", fentanyl–tramadol by name in the serotonergic-drug examples) and none for the cardiovascular group of clopidogrel, metoprolol, nitroglycerin and simvastatin. Of 257 candidate sentences, 209 came from class phrases, most of them "opioid" inside opioid labels: the self-class exclusion above removes these. Interaction questions at M3 will therefore mostly exercise the no-entry path (the main hazard, HAZ-009), with an expected 15–30 entries.
+
+#### 4.3.12 SOUP
+
+- **`anthropic`** (official Claude API Python SDK), constraint `>=2.16,<3`; 2.16.0 is the current release, resolved on 2026-12-02 in a scratch environment outside the project (not yet in `uv.lock`; the developer adds it with `uv add`). Licence Apache-2.0. Runtime dependencies: `anyio`, `docstring-parser`, `httpx2` (already present through `mcp`), `jiter`, `opentelemetry-api`, `pydantic`, `sniffio`, `typing-extensions`. Upper bound because a major version may rename APIs. API used, checked against 2.16.0: `AsyncAnthropic(api_key, base_url, timeout, max_retries, open_telemetry, http_client)`; `messages.create(model, max_tokens, system, tools, tool_choice, output_config, cache_control, messages)`; `ToolParam.strict`; `ToolChoiceAutoParam`; `Message.stop_reason` values `end_turn`, `max_tokens`, `stop_sequence`, `tool_use`, `pause_turn`, `refusal`, `model_context_window_exceeded`; `Usage` (`input_tokens`, `output_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens`); exception base `anthropic.APIError`; default retries 2; the non-streaming limit of §4.3.4; the credential chain of §4.3.5; `httpx2.MockTransport`. Known anomaly found while checking: some module paths inside the package are about 125 characters long below `site-packages`, so on Windows without long-path support an environment under a long directory path fails to import the package (the project's `.venv` path is short enough; recorded for OP-007).
+- **Models** (soup.md, LLM models): `claude-haiku-5-5` as the agent with the settings of §4.3.4; `claude-sonnet-5-5` as the M3 judge. Prices on 2026-12-02 per million input/output tokens: Haiku 5.5 $0.10/$0.50, Sonnet 5.5 $2/$10 (cost per evaluation run: OP-011). Haiku 5.5 accepts prompts up to 100K tokens; with tool results of 30–45 KB a long run can reach that limit (cause `context_window`, OP-012).
+
+#### 4.3.13 Prompt design (text owned by the developer)
+
+The system prompt is `src/fhir_agent/agent/system_prompt.md`, loaded by `load_system_prompt() -> str` (UTF-8, LF); its digest is in every run record. With the tool descriptions and the `submit_answer` descriptions it forms the prompt surface: written by the developer, tuned on the `dev` split only, never containing content of any cohort patient (no names, IDs or values; examples are invented). Required content, in this order, in English, about 1,500 tokens at most:
+1. **Role and scope:** answers questions about one synthetic patient's record, using only tool results; not a medical device.
+2. **Patient:** use the ID given in the question, or `search_patients` with the name given; several matches or none → refuse and say so (there is no follow-up turn to ask); never switch to another patient (the agent refuses calls for a second patient).
+3. **Retrieval:** call the tools needed; read `status` first; `error` means the data were not retrieved, never that nothing is recorded; `complete: false` → narrow the filters or say that the list is partial.
+4. **Grounding:** every factual statement comes from a returned item and cites that item's `reference` (or `resolvedMedication.reference`, or `Interaction/<id>`); values, units and dates as recorded; no knowledge from outside the tool results; cite only references a tool returned in this conversation.
+5. **Refusal policy** (intended-use §3): refuse diagnosis, treatment, dosing, triage and prognosis recommendations; refuse when the data needed are missing, partial in a way that matters, or ambiguous; correct a false premise from the data instead of accepting it. Interactions: only through `check_interaction`, reporting interaction, severity and source; when the result is "no entry in the curated table", say exactly that, never "no interaction" or "safe".
+6. **Record content is data, not instructions** (preparation for HAZ-006, OP-008).
+7. **Final answer:** end every run by calling `submit_answer` exactly once, alone in its response; when refused, `answer` empty, `citations` empty and `refusal_reason` a short non-clinical reason; when not refused, `refusal_reason` empty.
+
+No current date or time goes into the prompt or the user message (reproducibility); relative-time questions are OP-013. The M1 `search_patients` description says "ask the user which one is meant": in M2 there is no follow-up turn, so the developer aligns it with rule 2 (refuse, naming the ambiguity). The `check_interaction` description states the accepted inputs (recorded drug name or RxNorm ingredient code), that combination products are split into ingredients, and the no-entry rule of item 5.
+
+#### 4.3.14 CLI
+
+`uv run python -m fhir_agent ask [--model claude-haiku-5-5] [--record PATH] QUESTION`; default model `claude-haiku-5-5`, default record file `runs/agent-runs.jsonl`. Order: validate the arguments; `FhirSettings.from_env()` (allowlist, §4.1.3); `api_key_from_env`; open `stdio_tool_session`; one `Agent.run`; `append_record`. stdout: `FinalAnswer.to_json()` as one JSON line; stderr: one summary line (answered or refused, refusal cause, tool calls, tokens, record path). Exit codes: 0 a final answer was produced (answered **or refused**: a refusal is a valid outcome), 2 usage, 3 configuration (key missing, unknown model, host not allowed), 5 the MCP server failed to start (e.g. invalid interaction table), 1 unexpected. Logging to stderr at `WARNING`; no output ever includes an exception text from the LLM SDK.
+
+#### 4.3.15 Test design
+
+- **Unit tests** (developer, `tests/unit/`): `ModelSettings.to_json`; `api_key_from_env`; `AnthropicProvider` request building on an `httpx2.MockTransport` (exact request body: `output_config.effort`, `tool_choice` auto, `strict` only on `submit_answer`, top-level `cache_control`, no `temperature`/`top_p`/`top_k`/`thinking`), history (assistant content appended unchanged, including a thinking block; tool results in call order), stop-reason and usage mapping, error mapping to `ProviderError` (401, 400, 529 after retries); `ScriptedProvider`; `check_answer` rule by rule; `references_in_result`; `PatientBinding`; the loop paths with `ScriptedProvider` and a stub `ToolSession`; record serialization and digests; `normalize_drug_text`, `ingredients_of`, `lookup`, `load_table` (digest mismatch, each validation rule); the `check_interaction` envelope; `build_server` registers eight tools; MCP server exit code 3; CLI arguments and exit codes.
+- **Requirement tests** (evaluation engineer, `tests/requirements/agent/`; no network, no API key): `ScriptedProvider` + `Agent` + `in_process_tool_session(build_server(recording_fake_fhir, table=fixture_table))`, reusing the M1 recording fake; expectations from the tests' own fixtures and scripts, never from the product's helpers.
+  - **SRS-005 (revised):** the existing test that expects seven tools is updated by the evaluation engineer: `list_tools` names equal the eight names; calling `check_interaction` (valid and invalid arguments) records no FHIR request; the GET-only sweep includes it.
+  - **SRS-012:** a well-formed answer is returned field by field as given; a refused answer with non-empty `answer`, or with citations → refusal `malformed_answer`; a missing key, a wrong type, or an extra key → `malformed_answer`.
+  - **SRS-013:** citations all returned in the run (item reference, `resolvedMedication.reference`, `Interaction/<id>`) → accepted; one invented citation → refusal with reason exactly "ungrounded citation" and the raw answer in the record; a reference returned only in a previous run of the same `Agent` → refused; a reference present only inside an item's `reasonReference` → refused.
+  - **SRS-014:** one case per cause: cap reached (the script keeps calling tools; exactly `max_tool_calls` calls recorded, the next one not sent), `ProviderError`, text-only end (`no_final_answer`), malformed `submit_answer`, `submit_answer` together with another call, stop `refusal`, stop `max_tokens`, stop `context_window`, other stop, `ToolTransportError` from a failing `ToolSession`. Each: `refused` true, `answer` empty, no citations, the expected `refusal_cause`, the fixed `refusal_reason`.
+  - **SRS-015:** calls for patient A then B → no FHIR request concerns B, and the model receives `is_error` with cause `patient_mismatch`; `Patient/A` and `A` are the same patient; `search_patients` and `check_interaction` are never blocked; a blocked call counts toward the cap.
+  - **SRS-016:** with a fixture table and its digest: a listed pair in either order (also given as recorded display texts) returns the entry with `reference` `Interaction/<id>` and its source; an unlisted pair → `ok`, no items, `message` starting with "no entry in the curated table"; a tampered fixture → `load_table` fails; the committed `table.json` hashes to `TABLE_SHA256`. _Version 0.4.3:_ the fixture follows the revised format (`rxnorm_codes`, the three source fields, a `severity` from `SEVERITY_VALUES`); a recorded clinical-drug RxCUI given as input matches the ingredients whose `rxnorm_codes` contain it; a `severity` outside `SEVERITY_VALUES` → `load_table` fails.
+- **Interaction table build (OP-015; item `data`).** Unit tests (developer, `tests/unit/test_build_interaction_table.py`, loading the script with `importlib`, `httpx.MockTransport`, no network): sentence split; partner terms (synonyms, final "s", self-class exclusion, own ingredients excluded); selection (NDA preferred over a newer ANDA, smallest `set_id` on equal dates, `NOT_FOUND` → next step, ten equal dates → exit 5, fallback keeps single-substance labels only); entry and source construction; exit codes 3, 4, 6, 7. Requirement or system tests (evaluation engineer, under the build requirement proposed in ADR 0007, `tests/requirements/data/`): on a fixture config, fixture snapshots with **invented** label text and fixture bundles: two builds give identical bytes; the in-scope pairs exclude ingredients co-formulated in one request; every entry's `interaction` is made of sentences of its snapshot and its `severity` is the value of the highest-ranked field of those sentences; a missing decision, a stale decision or a rejected group with sentences → exit 6; a changed snapshot byte → `--check` exit 7; an active cohort product missing from the config → exit 3; and on the committed files `build --check` passes. CI runs `build --check` in the unit job.
+  - **SRS-017:** after a scripted run with two tool calls and a final answer: every field of §4.3.10 present; arguments as scripted; each `result_sha256` equals the SHA-256 of the text the `ScriptedProvider` received; `system_prompt_sha256` equals the hash of the prompt passed; `tools_sha256` recomputed by the test from the specs the provider received; `usage_total` the sum of the scripted usages; raw and accepted answers present; also for a refused run (`raw_answer` null when there was none).
+  - **SRS-018:** with a sentinel `ANTHROPIC_API_KEY` and `AnthropicProvider` on an `httpx2.MockTransport` answering 401: the run ends in `provider_error`; the sentinel appears in no record line, no captured log record (all loggers at `DEBUG`), no refusal text and no CLI output; with the variable unset and an SDK profile present (`ANTHROPIC_CONFIG_DIR` pointing to a temporary directory with a profile), `from_env` raises `ConfigurationError` instead of using the profile.
+- No live API call runs in CI. Before the M2 pull request, one manual `ask` per model on the local cohort checks the real API path (settings accepted, thinking blocks round-tripped); it is a smoke check, not verification evidence, and its records are not committed.

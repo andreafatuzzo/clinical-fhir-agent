@@ -1,4 +1,4 @@
-"""MCP registration of the seven tools (SRS-005; architecture.md sections 4.2.2, 4.2.8).
+"""MCP registration of the eight tools (SRS-005; architecture.md sections 4.2.2, 4.2.8).
 
 Typed against ``FhirReader`` (GET-only), so no write is reachable from a tool (SRS-005).
 """
@@ -14,8 +14,9 @@ from mcp_types import CallToolResult, TextContent, ToolAnnotations
 from pydantic import Field
 
 from fhir_agent.fhir.client import FhirReader
+from fhir_agent.interactions.table import InteractionTable, load_table
 from fhir_agent.mcp_server import descriptions as d
-from fhir_agent.tools import clinical
+from fhir_agent.tools import clinical, interaction
 from fhir_agent.tools.result import ErrorCause, ToolError, ToolResult, dumps
 
 _log = logging.getLogger("fhir_agent.mcp_server")
@@ -28,6 +29,7 @@ TOOL_NAMES: Final = (
     "get_conditions",
     "get_allergies",
     "get_encounters",
+    "check_interaction",
 )
 
 _ANNOTATIONS: Final = ToolAnnotations(
@@ -55,8 +57,13 @@ def _guarded(tool: str, call: Callable[[], ToolResult]) -> CallToolResult:
         return _to_call_result(ToolResult(tool, None, {}, (), None, 1, error=error))
 
 
-def build_server(reader: FhirReader) -> MCPServer:
-    """Single place where the tool set is defined (SRS-005)."""
+def build_server(reader: FhirReader, table: InteractionTable | None = None) -> MCPServer:
+    """Single place where the tool set is defined (SRS-005, SRS-016).
+
+    ``table`` is the curated interaction table; ``None`` loads the committed one (raises
+    ``InteractionTableError`` when it does not match its digest).
+    """
+    curated = load_table() if table is None else table
     server = MCPServer("clinical-fhir-agent")
 
     def search_patients(
@@ -143,6 +150,14 @@ def build_server(reader: FhirReader) -> MCPServer:
             lambda: clinical.get_encounters(reader, patient_id, date_from, date_to),
         )
 
+    def check_interaction(
+        drug_a: Annotated[str, Field(description=d.DRUG_TEXT)],
+        drug_b: Annotated[str, Field(description=d.DRUG_TEXT)],
+    ) -> CallToolResult:
+        return _guarded(
+            "check_interaction", lambda: interaction.check_interaction(curated, drug_a, drug_b)
+        )
+
     registry: tuple[tuple[Callable[..., CallToolResult], str], ...] = (
         (search_patients, d.SEARCH_PATIENTS),
         (get_patient_overview, d.GET_PATIENT_OVERVIEW),
@@ -151,6 +166,7 @@ def build_server(reader: FhirReader) -> MCPServer:
         (get_conditions, d.GET_CONDITIONS),
         (get_allergies, d.GET_ALLERGIES),
         (get_encounters, d.GET_ENCOUNTERS),
+        (check_interaction, d.CHECK_INTERACTION),
     )
     for fn, description in registry:
         server.add_tool(

@@ -1,0 +1,469 @@
+{
+  "products": {
+    "106258": {
+      "ingredients": [
+        "hydrocortisone"
+      ],
+      "fallback": null
+    },
+    "106892": {
+      "ingredients": [
+        "insulin"
+      ],
+      "fallback": null
+    },
+    "197378": {
+      "ingredients": [
+        "astemizole"
+      ],
+      "fallback": null
+    },
+    "206905": {
+      "ingredients": [
+        "ibuprofen"
+      ],
+      "fallback": null
+    },
+    "209387": {
+      "ingredients": [
+        "acetaminophen"
+      ],
+      "fallback": null
+    },
+    "245134": {
+      "ingredients": [
+        "fentanyl"
+      ],
+      "fallback": null
+    },
+    "308136": {
+      "ingredients": [
+        "amlodipine"
+      ],
+      "fallback": null
+    },
+    "308971": {
+      "ingredients": [
+        "carbamazepine"
+      ],
+      "fallback": null
+    },
+    "309362": {
+      "ingredients": [
+        "clopidogrel"
+      ],
+      "fallback": null
+    },
+    "310325": {
+      "ingredients": [
+        "ferrous sulfate"
+      ],
+      "fallback": null
+    },
+    "310798": {
+      "ingredients": [
+        "hydrochlorothiazide"
+      ],
+      "fallback": null
+    },
+    "312961": {
+      "ingredients": [
+        "simvastatin"
+      ],
+      "fallback": null
+    },
+    "314076": {
+      "ingredients": [
+        "lisinopril"
+      ],
+      "fallback": null
+    },
+    "314231": {
+      "ingredients": [
+        "simvastatin"
+      ],
+      "fallback": null
+    },
+    "477045": {
+      "ingredients": [
+        "chlorpheniramine"
+      ],
+      "fallback": null
+    },
+    "608139": {
+      "ingredients": [
+        "atomoxetine"
+      ],
+      "fallback": null
+    },
+    "630208": {
+      "ingredients": [
+        "albuterol"
+      ],
+      "fallback": null
+    },
+    "665078": {
+      "ingredients": [
+        "loratadine"
+      ],
+      "fallback": null
+    },
+    "705129": {
+      "ingredients": [
+        "nitroglycerin"
+      ],
+      "fallback": null
+    },
+    "745752": {
+      "ingredients": [
+        "albuterol"
+      ],
+      "fallback": null
+    },
+    "749762": {
+      "ingredients": [
+        "ethinyl estradiol",
+        "levonorgestrel"
+      ],
+      "fallback": null
+    },
+    "751905": {
+      "ingredients": [
+        "ethinyl estradiol",
+        "norgestimate"
+      ],
+      "fallback": null
+    },
+    "835603": {
+      "ingredients": [
+        "tramadol"
+      ],
+      "fallback": null
+    },
+    "849574": {
+      "ingredients": [
+        "naproxen"
+      ],
+      "fallback": null
+    },
+    "856987": {
+      "ingredients": [
+        "acetaminophen",
+        "hydrocodone"
+      ],
+      "fallback": null
+    },
+    "860975": {
+      "ingredients": [
+        "metformin"
+      ],
+      "fallback": null
+    },
+    "866412": {
+      "ingredients": [
+        "metoprolol"
+      ],
+      "fallback": null
+    },
+    "895996": {
+      "ingredients": [
+        "fluticasone propionate"
+      ],
+      "fallback": {
+        "generic_name": "fluticasone propionate",
+        "route": "RESPIRATORY (INHALATION)"
+      }
+    },
+    "896023": {
+      "ingredients": [
+        "fluticasone propionate"
+      ],
+      "fallback": {
+        "generic_name": "fluticasone propionate",
+        "route": "RESPIRATORY (INHALATION)"
+      }
+    },
+    "997488": {
+      "ingredients": [
+        "fexofenadine"
+      ],
+      "fallback": null
+    },
+    "997501": {
+      "ingredients": [
+        "fexofenadine"
+      ],
+      "fallback": null
+    },
+    "1014676": {
+      "ingredients": [
+        "cetirizine"
+      ],
+      "fallback": null
+    },
+    "1049625": {
+      "ingredients": [
+        "acetaminophen",
+        "oxycodone"
+      ],
+      "fallback": null
+    },
+    "1599803": {
+      "ingredients": [
+        "donepezil",
+        "memantine"
+      ],
+      "fallback": null
+    },
+    "1870230": {
+      "ingredients": [
+        "epinephrine"
+      ],
+      "fallback": null
+    },
+    "2001499": {
+      "ingredients": [
+        "vitamin b12"
+      ],
+      "fallback": null
+    }
+  },
+  "ingredients": {
+    "acetaminophen": {
+      "synonyms": [
+        "paracetamol"
+      ]
+    },
+    "albuterol": {
+      "synonyms": [
+        "salbutamol"
+      ]
+    },
+    "amlodipine": {
+      "synonyms": []
+    },
+    "astemizole": {
+      "synonyms": []
+    },
+    "atomoxetine": {
+      "synonyms": []
+    },
+    "carbamazepine": {
+      "synonyms": []
+    },
+    "cetirizine": {
+      "synonyms": []
+    },
+    "chlorpheniramine": {
+      "synonyms": []
+    },
+    "clopidogrel": {
+      "synonyms": []
+    },
+    "donepezil": {
+      "synonyms": []
+    },
+    "epinephrine": {
+      "synonyms": [
+        "adrenaline"
+      ]
+    },
+    "ethinyl estradiol": {
+      "synonyms": [
+        "ethinylestradiol"
+      ]
+    },
+    "fentanyl": {
+      "synonyms": []
+    },
+    "ferrous sulfate": {
+      "synonyms": []
+    },
+    "fexofenadine": {
+      "synonyms": []
+    },
+    "fluticasone propionate": {
+      "synonyms": []
+    },
+    "hydrochlorothiazide": {
+      "synonyms": [
+        "hctz"
+      ]
+    },
+    "hydrocodone": {
+      "synonyms": []
+    },
+    "hydrocortisone": {
+      "synonyms": []
+    },
+    "ibuprofen": {
+      "synonyms": []
+    },
+    "insulin": {
+      "synonyms": [
+        "insulins",
+        "human insulin",
+        "insulin human"
+      ]
+    },
+    "levonorgestrel": {
+      "synonyms": []
+    },
+    "lisinopril": {
+      "synonyms": []
+    },
+    "loratadine": {
+      "synonyms": []
+    },
+    "memantine": {
+      "synonyms": []
+    },
+    "metformin": {
+      "synonyms": []
+    },
+    "metoprolol": {
+      "synonyms": []
+    },
+    "naproxen": {
+      "synonyms": []
+    },
+    "nitroglycerin": {
+      "synonyms": [
+        "glyceryl trinitrate"
+      ]
+    },
+    "norgestimate": {
+      "synonyms": []
+    },
+    "oxycodone": {
+      "synonyms": []
+    },
+    "simvastatin": {
+      "synonyms": []
+    },
+    "tramadol": {
+      "synonyms": []
+    },
+    "vitamin b12": {
+      "synonyms": [
+        "cyanocobalamin"
+      ]
+    }
+  },
+  "classes": {
+    "nsaids": {
+      "phrases": [
+        "nsaid",
+        "nonsteroidal anti inflammatory drug",
+        "non steroidal anti inflammatory drug"
+      ],
+      "members": {
+        "ibuprofen": {
+          "set_id": "24731405-219c-79b4-ecf0-7d5fbfda94ba",
+          "basis": "Ibuprofen, a nonsteroidal anti-inflammatory drug (NSAID)"
+        },
+        "naproxen": {
+          "set_id": "3ca84972-f8c9-1881-e063-6294a90a9070",
+          "basis": "This product contains an NSAID"
+        }
+      }
+    },
+    "opioids": {
+      "phrases": [
+        "opioid",
+        "opioid analgesic",
+        "opioid agonist"
+      ],
+      "members": {
+        "fentanyl": {
+          "set_id": "e15a7e9b-8025-49dd-9a6d-bafcccf1959f",
+          "basis": "fentanyl, an opioid agonist"
+        },
+        "tramadol": {
+          "set_id": "9f0e33bd-65f8-446a-886f-e7e16a142ce5",
+          "basis": "are an opioid agonist"
+        },
+        "oxycodone": {
+          "set_id": "4dd36cf5-8f73-404a-8b1d-3bd53bd90c25",
+          "basis": "a semisynthetic opioid analgesic"
+        },
+        "hydrocodone": {
+          "set_id": "d621b526-4d9a-48a9-9a3e-d29d6aea2f31",
+          "basis": "Hydrocodone bitartrate is an opioid analgesic"
+        }
+      }
+    },
+    "ace inhibitors": {
+      "phrases": [
+        "ace inhibitor",
+        "angiotensin converting enzyme inhibitor"
+      ],
+      "members": {
+        "lisinopril": {
+          "set_id": "838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8",
+          "basis": "angiotensin converting enzyme (ACE) inhibitor"
+        }
+      }
+    },
+    "calcium channel blockers": {
+      "phrases": [
+        "calcium channel blocker"
+      ],
+      "members": {
+        "amlodipine": {
+          "set_id": "180ee374-24f2-4b9c-9d54-8815f2b1dc9b",
+          "basis": "calcium channel blocker"
+        }
+      }
+    },
+    "beta blockers": {
+      "phrases": [
+        "beta blocker",
+        "beta adrenergic blocker",
+        "beta adrenergic blocking agent",
+        "beta blocking agent"
+      ],
+      "members": {
+        "metoprolol": {
+          "set_id": "496ddfaa-7c9c-4888-b747-a210249b367a",
+          "basis": "adrenoceptor blocking agent"
+        }
+      }
+    },
+    "diuretics": {
+      "phrases": [
+        "diuretic"
+      ],
+      "members": {
+        "hydrochlorothiazide": {
+          "set_id": "31a3d1cb-0f52-4818-965d-7584374bb23e",
+          "basis": "Hydrochlorothiazide is a diuretic and antihypertensive"
+        }
+      }
+    },
+    "nitrates": {
+      "phrases": [
+        "nitrate",
+        "organic nitrate"
+      ],
+      "members": {
+        "nitroglycerin": {
+          "set_id": "698a46a6-29b5-4763-9442-ec9ad5eea86b",
+          "basis": "Nitroglycerin, an organic nitrate, is a vasodilator"
+        }
+      }
+    },
+    "statins": {
+      "phrases": [
+        "statin",
+        "hmg coa reductase inhibitor"
+      ],
+      "members": {
+        "simvastatin": {
+          "set_id": "8f55d5de-5a4f-4a39-8c84-c53976dd6af9",
+          "basis": "(HMG-CoA) reductase inhibitor"
+        }
+      }
+    }
+  }
+}

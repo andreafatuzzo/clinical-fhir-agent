@@ -1,0 +1,1761 @@
+{
+  "built_from": {
+    "config_sha256": "3e617394731518ce62c1d5d1e5dcb4c16d767936c5ed2662002f214af34cad14",
+    "labels": {
+      "1622f694-4d63-4c56-8737-fae31f0ecfb7.json": "9b1e636afd98cf023968555d5540094396a97178ae9267155079675064e82353",
+      "180ee374-24f2-4b9c-9d54-8815f2b1dc9b.json": "c49d9f111ebf03be96b26a82273c8674c8879789831e8374186908164d428aef",
+      "20938e05-bc3e-51aa-e054-00144ff88e88.json": "31dcffc6a166ae4cc27b72451a028ff60adeac470b3737851fe02a107b4eab0f",
+      "214936a2-adc4-422a-a8fe-4c3ce9e01f36.json": "73db7efb8a40a4b090e5157200bbe26e444b9dca3fa1dc31e2f9a3e38b42e1bb",
+      "24731405-219c-79b4-ecf0-7d5fbfda94ba.json": "56b578772ca993c1b74304d52429dcb83f68b7f287e0b4a29c00483eddc76407",
+      "309de576-c318-404a-bc15-660c2b1876fb.json": "1b072b755f9364184b049e6a8bcdb7a0c13abb07fbc8ceeb488201fd929219c1",
+      "31a3d1cb-0f52-4818-965d-7584374bb23e.json": "5afb755608f64a3ece4cf6e490154e9c32cc83d2e3d26be522e304c5fc3ba1a9",
+      "348cbd8c-edeb-499c-961d-3aeb5cc2cef1.json": "a9565253a2acf11842ad7e70545adcef273f7edd650cedb287ce4845e900f349",
+      "3ca84972-f8c9-1881-e063-6294a90a9070.json": "eb9c33e8e4b6b88330c28c320ae2bd57323f89bf7e31ce7ef5dded82aa0ecf5b",
+      "496ddfaa-7c9c-4888-b747-a210249b367a.json": "806536bdd4c3082e39e63fce3a0e0dd66454fb04c7548142e246ef44abdc51f2",
+      "4dd36cf5-8f73-404a-8b1d-3bd53bd90c25.json": "7a383140161c397fd7782b2c0f8a3617648fdc0c8c6c3a3bbb996f667982dde8",
+      "5514d582-19b5-4f1e-b794-f790afb8211c.json": "ef218bb0db0921ff657193476ba55eefd0a01d3190b4bbbd4dd52e4b37d6356b",
+      "5d62969b-2ad9-6cf0-e063-6394a90ac2f0.json": "4c3df68b1eda8fc11cf443f5ad1c4634cd9501e88903c98b37590b6a50560ce9",
+      "698a46a6-29b5-4763-9442-ec9ad5eea86b.json": "f8f82e421057a997bb5d95a3e308d31ee6f79701c44f093cfcd49709d60da331",
+      "816e929e-6ba0-437d-80bb-00068419ed53.json": "184ce3940d994bcd308ab3a972a4ba59bb0a5e3afcf5fb4e9298ee451319a857",
+      "81c1dcbb-28b3-4ad5-9f3d-9ccc16ddd173.json": "8a2e8a467c4f8885d2e18c882fe067e45c523642a315087749c2ef544cf1d85d",
+      "838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8.json": "2038baafb1b41366b0ae135a97cedd3404795bbd4ebba09a2c1d876115e00598",
+      "8d409411-aa9f-4f3a-a52c-fbcb0c3ec053.json": "3727c11c0a999b47bf749fa6a3aa57d38b1cd51e8a6b5c5f9d5322eb9de3712f",
+      "8f55d5de-5a4f-4a39-8c84-c53976dd6af9.json": "a28f75aa98cfc736a99de1eb18cd78d8d8bca1652d33d5324578b56226eeb63f",
+      "90fedc32-19e5-480c-afc6-f35a5cf4b9aa.json": "3eb45b2372e06d22d2992218c6e0360363312162b75abc593150ee057ebc9247",
+      "9f0e33bd-65f8-446a-886f-e7e16a142ce5.json": "1dfd672cd7d139b6b12dd52ffce5678515726f8d3f305fa7f41d1e8734f5b86b",
+      "a84830ad-73dc-4a2e-b987-0a1103526535.json": "d83eb6e8647de8fc1e9db2a702872cea4b532cae62bc60f6a9ab39d85b9bb9c0",
+      "c66de0d3-3b0f-4e52-a712-60357a107676.json": "ffc23ff1863183c37bafa3d8db561d229282d02c3485a839903f81744bf7c040",
+      "d621b526-4d9a-48a9-9a3e-d29d6aea2f31.json": "d08f07d354b2fef5c32f17eac0f14d01bb2d7cc11f9e888ab03117b57824b3cf",
+      "de8b0b67-eb25-4684-83b5-7ad785314227.json": "b434df8e4f7ef7bb236d73a6e750bc2b03a95dfd96c29ebe2997a865e0bfe1e9",
+      "e15a7e9b-8025-49dd-9a6d-bafcccf1959f.json": "f171cc3f04f731d3493ffdd06614eeaa731a3bdcec2d1b25c14cbadc84ad5e75",
+      "e245e0c5-b2d6-418b-baa4-1c3324292885.json": "5ef0dfe83b58bfa0922f02c62b162b02cd9e63e6aad281520251b1e44d4d95e3",
+      "eb8e67dc-e2df-4c35-bfd7-12af67e1354a.json": "bf76be59b7834a3b1c34e53651cf746defa5c297b84bf8738db752844b3b5e55",
+      "ec43efb2-8a50-4bac-9576-f4303841a497.json": "3d20a3d5322770992bfb910f1a195ef92a49652c6ebb028281525927e4edf450",
+      "index.json": "edfc22ec728f16e9c3caf56fda7fc9a2b5a329caa7cf639da734c73c06545eab"
+    },
+    "manifest_sha256": "a2b127bf66e0c0abe51195edd6f9d475a0218df6e1197ea93601844824c4f950"
+  },
+  "pairs": [
+    {
+      "ingredients": [
+        "acetaminophen",
+        "amlodipine"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "acetaminophen",
+        "astemizole"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "acetaminophen",
+        "clopidogrel"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "acetaminophen",
+        "epinephrine"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "acetaminophen",
+        "ethinyl estradiol"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "acetaminophen",
+        "ibuprofen"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "acetaminophen",
+        "insulin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "acetaminophen",
+        "levonorgestrel"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "acetaminophen",
+        "lisinopril"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "acetaminophen",
+        "loratadine"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "acetaminophen",
+        "metformin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "acetaminophen",
+        "metoprolol"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "acetaminophen",
+        "naproxen"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "acetaminophen",
+        "nitroglycerin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "acetaminophen",
+        "simvastatin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "acetaminophen",
+        "vitamin b12"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "albuterol",
+        "chlorpheniramine"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "albuterol",
+        "epinephrine"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "albuterol",
+        "fluticasone propionate"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "albuterol",
+        "loratadine"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "amlodipine",
+        "astemizole"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "amlodipine",
+        "clopidogrel"
+      ],
+      "patients": 3
+    },
+    {
+      "ingredients": [
+        "amlodipine",
+        "donepezil"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "amlodipine",
+        "ferrous sulfate"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "amlodipine",
+        "hydrochlorothiazide"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "amlodipine",
+        "ibuprofen"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "amlodipine",
+        "insulin"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "amlodipine",
+        "lisinopril"
+      ],
+      "patients": 3
+    },
+    {
+      "ingredients": [
+        "amlodipine",
+        "memantine"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "amlodipine",
+        "metformin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "amlodipine",
+        "metoprolol"
+      ],
+      "patients": 3
+    },
+    {
+      "ingredients": [
+        "amlodipine",
+        "nitroglycerin"
+      ],
+      "patients": 3
+    },
+    {
+      "ingredients": [
+        "amlodipine",
+        "oxycodone"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "amlodipine",
+        "simvastatin"
+      ],
+      "patients": 3
+    },
+    {
+      "ingredients": [
+        "amlodipine",
+        "vitamin b12"
+      ],
+      "patients": 3
+    },
+    {
+      "ingredients": [
+        "astemizole",
+        "clopidogrel"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "astemizole",
+        "ferrous sulfate"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "astemizole",
+        "ibuprofen"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "astemizole",
+        "insulin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "astemizole",
+        "lisinopril"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "astemizole",
+        "metoprolol"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "astemizole",
+        "nitroglycerin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "astemizole",
+        "oxycodone"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "astemizole",
+        "simvastatin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "astemizole",
+        "vitamin b12"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "cetirizine",
+        "epinephrine"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "chlorpheniramine",
+        "fluticasone propionate"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "clopidogrel",
+        "donepezil"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "clopidogrel",
+        "epinephrine"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "clopidogrel",
+        "fexofenadine"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "clopidogrel",
+        "hydrochlorothiazide"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "clopidogrel",
+        "hydrocortisone"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "clopidogrel",
+        "ibuprofen"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "clopidogrel",
+        "lisinopril"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "clopidogrel",
+        "memantine"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "clopidogrel",
+        "metformin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "clopidogrel",
+        "metoprolol"
+      ],
+      "patients": 6
+    },
+    {
+      "ingredients": [
+        "clopidogrel",
+        "nitroglycerin"
+      ],
+      "patients": 6
+    },
+    {
+      "ingredients": [
+        "clopidogrel",
+        "oxycodone"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "clopidogrel",
+        "simvastatin"
+      ],
+      "patients": 6
+    },
+    {
+      "ingredients": [
+        "clopidogrel",
+        "vitamin b12"
+      ],
+      "patients": 3
+    },
+    {
+      "ingredients": [
+        "donepezil",
+        "hydrochlorothiazide"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "donepezil",
+        "metoprolol"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "donepezil",
+        "nitroglycerin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "donepezil",
+        "simvastatin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "epinephrine",
+        "ethinyl estradiol"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "epinephrine",
+        "fexofenadine"
+      ],
+      "patients": 4
+    },
+    {
+      "ingredients": [
+        "epinephrine",
+        "fluticasone propionate"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "epinephrine",
+        "hydrocortisone"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "epinephrine",
+        "ibuprofen"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "epinephrine",
+        "levonorgestrel"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "epinephrine",
+        "loratadine"
+      ],
+      "patients": 4
+    },
+    {
+      "ingredients": [
+        "epinephrine",
+        "metoprolol"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "epinephrine",
+        "nitroglycerin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "epinephrine",
+        "simvastatin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "ethinyl estradiol",
+        "loratadine"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "fentanyl",
+        "tramadol"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "ferrous sulfate",
+        "ibuprofen"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "ferrous sulfate",
+        "insulin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "ferrous sulfate",
+        "lisinopril"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "ferrous sulfate",
+        "vitamin b12"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "fexofenadine",
+        "hydrocortisone"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "fexofenadine",
+        "metoprolol"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "fexofenadine",
+        "nitroglycerin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "fexofenadine",
+        "simvastatin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "fluticasone propionate",
+        "loratadine"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "hydrochlorothiazide",
+        "memantine"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "hydrochlorothiazide",
+        "metformin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "hydrochlorothiazide",
+        "metoprolol"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "hydrochlorothiazide",
+        "nitroglycerin"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "hydrochlorothiazide",
+        "simvastatin"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "hydrochlorothiazide",
+        "vitamin b12"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "hydrocortisone",
+        "metoprolol"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "hydrocortisone",
+        "nitroglycerin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "hydrocortisone",
+        "simvastatin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "ibuprofen",
+        "insulin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "ibuprofen",
+        "lisinopril"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "ibuprofen",
+        "loratadine"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "ibuprofen",
+        "metoprolol"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "ibuprofen",
+        "nitroglycerin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "ibuprofen",
+        "oxycodone"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "ibuprofen",
+        "simvastatin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "ibuprofen",
+        "vitamin b12"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "insulin",
+        "lisinopril"
+      ],
+      "patients": 3
+    },
+    {
+      "ingredients": [
+        "insulin",
+        "oxycodone"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "insulin",
+        "vitamin b12"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "levonorgestrel",
+        "loratadine"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "lisinopril",
+        "metoprolol"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "lisinopril",
+        "nitroglycerin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "lisinopril",
+        "oxycodone"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "lisinopril",
+        "simvastatin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "lisinopril",
+        "vitamin b12"
+      ],
+      "patients": 2
+    },
+    {
+      "ingredients": [
+        "memantine",
+        "metoprolol"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "memantine",
+        "nitroglycerin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "memantine",
+        "simvastatin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "metformin",
+        "metoprolol"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "metformin",
+        "naproxen"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "metformin",
+        "nitroglycerin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "metformin",
+        "simvastatin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "metformin",
+        "vitamin b12"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "metoprolol",
+        "nitroglycerin"
+      ],
+      "patients": 6
+    },
+    {
+      "ingredients": [
+        "metoprolol",
+        "oxycodone"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "metoprolol",
+        "simvastatin"
+      ],
+      "patients": 6
+    },
+    {
+      "ingredients": [
+        "metoprolol",
+        "vitamin b12"
+      ],
+      "patients": 3
+    },
+    {
+      "ingredients": [
+        "naproxen",
+        "oxycodone"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "nitroglycerin",
+        "oxycodone"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "nitroglycerin",
+        "simvastatin"
+      ],
+      "patients": 6
+    },
+    {
+      "ingredients": [
+        "nitroglycerin",
+        "vitamin b12"
+      ],
+      "patients": 3
+    },
+    {
+      "ingredients": [
+        "oxycodone",
+        "simvastatin"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "oxycodone",
+        "vitamin b12"
+      ],
+      "patients": 1
+    },
+    {
+      "ingredients": [
+        "simvastatin",
+        "vitamin b12"
+      ],
+      "patients": 3
+    }
+  ],
+  "no_label": [
+    "197378",
+    "2001499",
+    "477045",
+    "745752",
+    "749762",
+    "751905"
+  ],
+  "groups": [
+    {
+      "id": "ix-03ef3c8f0a",
+      "set_id": "8f55d5de-5a4f-4a39-8c84-c53976dd6af9",
+      "ingredient": "simvastatin",
+      "partner": "amlodipine",
+      "label_title": "ZOCOR (SIMVASTATIN)",
+      "candidates": [
+        {
+          "id": "s-5843ccb8dd",
+          "field": "warnings_and_cautions",
+          "rank": 3,
+          "term": "amlodipine",
+          "text": "ZOCOR dosage modifications are recommended for patients taking lomitapide, verapamil, diltiazem, dronedarone, amiodarone, amlodipine or ranolazine [see Dosage and Administration (2.5) ] .",
+          "context": [
+            {
+              "id": "s-35a3eb94cf",
+              "text": "If short-term treatment with strong CYP3A4 inhibitors is required, temporarily suspend ZOCOR during the duration of strong CYP3A4 inhibitor treatment."
+            },
+            {
+              "id": "s-1c63a20b8f",
+              "text": "The concomitant use of ZOCOR with gemfibrozil, cyclosporine, or danazol is also contraindicated [see Contraindications (4) and Drug Interactions (7.1) ] ."
+            }
+          ]
+        },
+        {
+          "id": "s-e2e8b6bbca",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "calcium channel blockers",
+          "text": "Amiodarone, Dronedarone, Ranolazine, or Calcium Channel Blockers Clinical Impact: The risk of myopathy and rhabdomyolysis is increased by concomitant use of amiodarone, dronedarone, ranolazine, or calcium channel blockers with ZOCOR.",
+          "context": [
+            {
+              "id": "s-ada21be319",
+              "text": "Gemfibrozil may cause myopathy when given alone."
+            },
+            {
+              "id": "s-6efb35beaf",
+              "text": "Intervention: Concomitant use of cyclosporine, danazol, or gemfibrozil with ZOCOR is contraindicated [see Contraindications (4) ] ."
+            }
+          ]
+        },
+        {
+          "id": "s-fc79609f46",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "amlodipine",
+          "text": "For patients taking amiodarone, amlodipine, or ranolazine, do not exceed ZOCOR 20 mg daily [see Dosage and Administration (2.5) ] .",
+          "context": [
+            {
+              "id": "s-e2e8b6bbca",
+              "text": "Amiodarone, Dronedarone, Ranolazine, or Calcium Channel Blockers Clinical Impact: The risk of myopathy and rhabdomyolysis is increased by concomitant use of amiodarone, dronedarone, ranolazine, or calcium channel blockers with ZOCOR."
+            },
+            {
+              "id": "s-e925522dcc",
+              "text": "Intervention: For patients taking verapamil, diltiazem, or dronedarone, do not exceed ZOCOR 10 mg daily."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ix-0e80066505",
+      "set_id": "838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8",
+      "ingredient": "lisinopril",
+      "partner": "insulin",
+      "label_title": "Zestril (LISINOPRIL)",
+      "candidates": [
+        {
+          "id": "s-3820939428",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "insulins",
+          "text": "7.2 Antidiabetics Concomitant administration of Zestril and antidiabetic medicines (insulins, oral hypoglycemic agents) may cause an increased blood-glucose-lowering effect with risk of hypoglycemia.",
+          "context": [
+            {
+              "id": "s-347e53045d",
+              "text": "Potassium-sparing diuretics (spironolactone, amiloride, triamterene, and others) can increase the risk of hyperkalemia."
+            },
+            {
+              "id": "s-4d34cfa4b4",
+              "text": "Therefore, if concomitant use of such agents is indicated, monitor the patient’s serum potassium frequently."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ix-216ee6b777",
+      "set_id": "ec43efb2-8a50-4bac-9576-f4303841a497",
+      "ingredient": "metformin",
+      "partner": "hydrochlorothiazide",
+      "label_title": "METFORMIN HYDROCHLORIDE",
+      "candidates": [
+        {
+          "id": "s-890d39b23b",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "diuretics",
+          "text": "Examples: Thiazides and other diuretics, corticosteroids, phenothiazines, thyroid products, estrogens, oral contraceptives, phenytoin, nicotinic acid, sympathomimetics, calcium channel blockers, and isoniazid.",
+          "context": [
+            {
+              "id": "s-1bcbe90157",
+              "text": "Intervention: When such drugs are administered to a patient receiving metformin hydrochloride extended-release tablets, observe the patient closely for loss of blood glucose control."
+            },
+            {
+              "id": "s-c2b7357960",
+              "text": "When such drugs are withdrawn from a patient receiving metformin hydrochloride extended-release tablets, observe the patient closely for hypoglycemia."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ix-4a4b8254a7",
+      "set_id": "e15a7e9b-8025-49dd-9a6d-bafcccf1959f",
+      "ingredient": "fentanyl",
+      "partner": "tramadol",
+      "label_title": "FENTANYL TRANSDERMAL",
+      "candidates": [
+        {
+          "id": "s-d1bb0cbd63",
+          "field": "warnings_and_cautions",
+          "rank": 3,
+          "term": "tramadol",
+          "text": "Serotonergic drugs include selective serotonin reuptake inhibitors (SSRIs), serotonin and norepinephrine reuptake inhibitors (SNRIs), tricyclic antidepressants (TCAs), triptans, 5-HT3 receptor antagonists, drugs that affect the serotonergic neurotransmitter system (e.g., mirtazapine, trazodone, tramadol), certain muscle relaxants (i.e., cyclobenzaprine, metaxalone), and drugs that impair metabolism of serotonin (including MAO inhibitors, both those intended to treat psychiatric disorders and also others, such as linezolid and intravenous methylene blue) [see Drug Interactions (7) ] .",
+          "context": [
+            {
+              "id": "s-68a76989f4",
+              "text": "If a patient is suspected to be experiencing OIH, carefully consider appropriately decreasing the dose of the current opioid analgesic, or opioid rotation (safely switching the patient to a different opioid moiety) [see Dosage and Administration (2.9) , Warnings and Precautions (5.21) ] ."
+            },
+            {
+              "id": "s-473f0d8467",
+              "text": "5.11 Serotonin Syndrome with Concomitant Use of Serotonergic Drugs Cases of serotonin syndrome, a potentially life-threatening condition, have been reported during concomitant use of fentanyl transdermal system with serotonergic drugs."
+            }
+          ]
+        },
+        {
+          "id": "s-b0e1d0fc5a",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "tramadol",
+          "text": "Examples: Selective serotonin reuptake inhibitors (SSRIs), serotonin and norepinephrine reuptake inhibitors (SNRIs), tricyclic antidepressants (TCAs), triptans, 5-HT3 receptor antagonists, drugs that affect the serotonin neurotransmitter system (e.g., mirtazapine, trazodone, tramadol), certain muscle relaxants (i.e., cyclobenzaprine, metaxalone), monoamine oxidase (MAO) inhibitors (those intended to treat psychiatric disorders and also others, such as linezolid and intravenous methylene blue).",
+          "context": [
+            {
+              "id": "s-5d5288446c",
+              "text": "Intervention: If concomitant use is warranted, frequently evaluate the patient, particularly during treatment initiation and dose adjustment."
+            },
+            {
+              "id": "s-cacb0012df",
+              "text": "Discontinue fentanyl transdermal system if serotonin syndrome is suspected."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ix-4ddbdb3681",
+      "set_id": "496ddfaa-7c9c-4888-b747-a210249b367a",
+      "ingredient": "metoprolol",
+      "partner": "epinephrine",
+      "label_title": "TOPROL XL (METOPROLOL SUCCINATE)",
+      "candidates": [
+        {
+          "id": "s-ab62ce59f4",
+          "field": "warnings_and_cautions",
+          "rank": 3,
+          "term": "epinephrine",
+          "text": "( 5.9 ) Patients may be unresponsive to the usual doses of epinephrine used to treat allergic reaction.",
+          "context": [
+            {
+              "id": "s-b62c764fd4",
+              "text": "( 5.7 ) Thyrotoxicosis: Abrupt withdrawal in patients with thyrotoxicosis might precipitate a thyroid storm."
+            },
+            {
+              "id": "s-bf6b56ccce",
+              "text": "( 5.8 ) Peripheral Vascular Disease: Can aggravate symptoms of arterial insufficiency."
+            }
+          ]
+        },
+        {
+          "id": "s-f72b6f4777",
+          "field": "warnings_and_cautions",
+          "rank": 3,
+          "term": "epinephrine",
+          "text": "5.10 Anaphylactic Reaction While taking beta-blockers, patients with a history of severe anaphylactic reactions to a variety of allergens may be more reactive to repeated challenge and may be unresponsive to the usual doses of epinephrine used to treat an allergic reaction.",
+          "context": [
+            {
+              "id": "s-06f3768296",
+              "text": "Abrupt withdrawal of beta-blockade may precipitate a thyroid storm."
+            },
+            {
+              "id": "s-b808f03cd4",
+              "text": "5.9 Peripheral Vascular Disease Beta-blockers can precipitate or aggravate symptoms of arterial insufficiency in patients with peripheral vascular disease."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ix-63032b3448",
+      "set_id": "de8b0b67-eb25-4684-83b5-7ad785314227",
+      "ingredient": "clopidogrel",
+      "partner": "ibuprofen",
+      "label_title": "Plavix (CLOPIDOGREL)",
+      "candidates": [
+        {
+          "id": "s-bdc8a1f9d4",
+          "field": "warnings_and_cautions",
+          "rank": 3,
+          "term": "nsaids",
+          "text": "Risk factors for bleeding include concomitant use of other drugs that increase the risk of bleeding (e.g., anticoagulants, antiplatelet agents, and chronic use of NSAIDs) [see Drug Interactions (7.4 , 7.5 , 7.6 , 7.7) ].",
+          "context": [
+            {
+              "id": "s-b66403d9ad",
+              "text": "Use of drugs that induce the activity of CYP2C19 would be expected to result in increased drug levels of the active metabolite of clopidogrel and might potentiate the bleeding risk."
+            },
+            {
+              "id": "s-542ad5175f",
+              "text": "As a precaution, avoid concomitant use of strong CYP2C19 inducers [see Drug Interactions (7.1) and Clinical Pharmacology (12.3) ] ."
+            }
+          ]
+        },
+        {
+          "id": "s-7e1f05597a",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "nonsteroidal anti inflammatory drugs",
+          "text": "( 7.3 ) Nonsteroidal anti-inflammatory drugs (NSAIDs), warfarin, selective serotonin and serotonin norepinephrine reuptake inhibitors (SSRIs, SNRIs): Increases risk of bleeding.",
+          "context": [
+            {
+              "id": "s-d6ed884e50",
+              "text": "( 7.1 ) Opioids: Decreased exposure to clopidogrel."
+            },
+            {
+              "id": "s-8e7e59c1a5",
+              "text": "Consider use of parenteral antiplatelet agent."
+            }
+          ]
+        },
+        {
+          "id": "s-241597c5e4",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "nonsteroidal anti inflammatory drugs",
+          "text": "7.4 Nonsteroidal Anti-inflammatory Drugs (NSAIDs) Coadministration of Plavix and NSAIDs increases the risk of gastrointestinal bleeding.",
+          "context": [
+            {
+              "id": "s-c52592cd5b",
+              "text": "7.3 Opioids As with other oral P2Y 12 inhibitors, coadministration of opioid agonists delay and reduce the absorption of clopidogrel, presumably because of slowed gastric emptying, resulting in reduced exposure to its metabolites [see Clinical Pharmacology (12.3) ] ."
+            },
+            {
+              "id": "s-259fc5386c",
+              "text": "Consider the use of a parenteral antiplatelet agent in acute coronary syndrome patients requiring coadministration of morphine or other opioid agonists."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ix-63e65d37e7",
+      "set_id": "ec43efb2-8a50-4bac-9576-f4303841a497",
+      "ingredient": "metformin",
+      "partner": "amlodipine",
+      "label_title": "METFORMIN HYDROCHLORIDE",
+      "candidates": [
+        {
+          "id": "s-890d39b23b",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "calcium channel blockers",
+          "text": "Examples: Thiazides and other diuretics, corticosteroids, phenothiazines, thyroid products, estrogens, oral contraceptives, phenytoin, nicotinic acid, sympathomimetics, calcium channel blockers, and isoniazid.",
+          "context": [
+            {
+              "id": "s-1bcbe90157",
+              "text": "Intervention: When such drugs are administered to a patient receiving metformin hydrochloride extended-release tablets, observe the patient closely for loss of blood glucose control."
+            },
+            {
+              "id": "s-c2b7357960",
+              "text": "When such drugs are withdrawn from a patient receiving metformin hydrochloride extended-release tablets, observe the patient closely for hypoglycemia."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ix-8c598260bb",
+      "set_id": "496ddfaa-7c9c-4888-b747-a210249b367a",
+      "ingredient": "metoprolol",
+      "partner": "hydrochlorothiazide",
+      "label_title": "TOPROL XL (METOPROLOL SUCCINATE)",
+      "candidates": [
+        {
+          "id": "s-71e6d2f3a1",
+          "field": "warnings_and_cautions",
+          "rank": 3,
+          "term": "diuretics",
+          "text": "If such symptoms occur, increase diuretics and restore clinical stability before advancing the dose of TOPROL-XL [see Dosage and Administration (2) ].",
+          "context": [
+            {
+              "id": "s-226b7ec26b",
+              "text": "Because coronary artery disease is common and may be unrecognized, avoid abruptly discontinuing TOPROL-XL in patients treated only for hypertension."
+            },
+            {
+              "id": "s-f8016d440f",
+              "text": "5.2 Heart Failure Worsening cardiac failure may occur during up-titration of TOPROL-XL."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ix-919d1a4078",
+      "set_id": "698a46a6-29b5-4763-9442-ec9ad5eea86b",
+      "ingredient": "nitroglycerin",
+      "partner": "amlodipine",
+      "label_title": "NITROGLYCERIN",
+      "candidates": [
+        {
+          "id": "s-3052882df0",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "calcium channel blockers",
+          "text": "Marked orthostatic hypotension has been reported when calcium channel blockers and organic nitrates were used concomitantly.",
+          "context": [
+            {
+              "id": "s-a262e338cc",
+              "text": "7."
+            },
+            {
+              "id": "s-7a10c81190",
+              "text": "2 Antihypertensives Patients receiving antihypertensive drugs, beta-adrenergic blockers, and nitrates should be observed for possible additive hypotensive effects."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ix-a172fd8cde",
+      "set_id": "24731405-219c-79b4-ecf0-7d5fbfda94ba",
+      "ingredient": "ibuprofen",
+      "partner": "lisinopril",
+      "label_title": "IBU (IBUPROFEN)",
+      "candidates": [
+        {
+          "id": "s-c45f6bcff0",
+          "field": "warnings",
+          "rank": 3,
+          "term": "ace inhibitors",
+          "text": "Use of ibuprofen may blunt the CV effects of several therapeutic agents used to treat these medical conditions [e.g., diuretics, ACE inhibitors, or angiotensin receptor blockers (ARBs)] [See DRUG INTERACTIONS ].",
+          "context": [
+            {
+              "id": "s-46e416608e",
+              "text": "In a Danish National Registry study of patients with heart failure, NSAID use increased the risk of MI, hospitalization for heart failure, and death."
+            },
+            {
+              "id": "s-7a6c7e1500",
+              "text": "Additionally, fluid retention and edema have been observed in some patients treated with NSAIDs."
+            }
+          ]
+        },
+        {
+          "id": "s-8611980eb7",
+          "field": "warnings",
+          "rank": 3,
+          "term": "ace inhibitors",
+          "text": "Patients at greatest riskof this reaction are those with impaired renal function, heart failure,liver dysfunction, those taking diuretics and ACE inhibitors, and the elderly.",
+          "context": [
+            {
+              "id": "s-82265ce704",
+              "text": "Renal toxicity has also been seen in patients in whom renal prostaglandins have a compensatory role in the maintenance of renal perfusion."
+            },
+            {
+              "id": "s-f29123b94b",
+              "text": "In these patients, administration of a NSAID may cause a dose dependent reduction in prostaglandin formation and, secondarily, in renal blood flow, which may precipitate overt renal decompensation."
+            }
+          ]
+        },
+        {
+          "id": "s-09289a7aad",
+          "field": "precautions",
+          "rank": 3,
+          "term": "ace inhibitors",
+          "text": "Drug Interactions ACE-inhibitors: Reports suggest that NSAIDs may diminish the antihypertensiveeffect of ACE-inhibitors.",
+          "context": [
+            {
+              "id": "s-bacc516c1e",
+              "text": "Laboratory Tests Because serious GI tract ulcerations and bleeding can occur withoutwarning symptoms, physicians should monitor for signs orsymptoms of GI bleeding."
+            },
+            {
+              "id": "s-10fab74965",
+              "text": "Patients on long-term treatment with NSAIDs should have their CBC and chemistry profile checked periodically.If clinical signs and symptoms consistent with liver or renaldisease develop, systemic manifestations occur (e.g., eosinophilia,reaction etc.), or abnormal liver tests persist or worsen, Ibuprofen tabletsshould be discontinued."
+            }
+          ]
+        },
+        {
+          "id": "s-6cc9b2820a",
+          "field": "precautions",
+          "rank": 3,
+          "term": "ace inhibitors",
+          "text": "This interaction should be given considerationin patients taking NSAIDs concomitantly with ACE-inhibitors.",
+          "context": [
+            {
+              "id": "s-10fab74965",
+              "text": "Patients on long-term treatment with NSAIDs should have their CBC and chemistry profile checked periodically.If clinical signs and symptoms consistent with liver or renaldisease develop, systemic manifestations occur (e.g., eosinophilia,reaction etc.), or abnormal liver tests persist or worsen, Ibuprofen tabletsshould be discontinued."
+            },
+            {
+              "id": "s-09289a7aad",
+              "text": "Drug Interactions ACE-inhibitors: Reports suggest that NSAIDs may diminish the antihypertensiveeffect of ACE-inhibitors."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ix-a537f78981",
+      "set_id": "5d62969b-2ad9-6cf0-e063-6394a90ac2f0",
+      "ingredient": "albuterol",
+      "partner": "epinephrine",
+      "label_title": "ALBUTEROL SULFATE",
+      "candidates": [
+        {
+          "id": "s-a799cf5368",
+          "field": "precautions",
+          "rank": 3,
+          "term": "epinephrine",
+          "text": "See illustrated \"Patient's Instructions for Use.\" Drug Interactions Other sympathomimetic aerosol bronchodilators or epinephrine should not be used concomitantly with albuterol.",
+          "context": [
+            {
+              "id": "s-8f113bfce3",
+              "text": "While taking albuterol inhalation solution, other anti-asthma medicines should not be used unless prescribed."
+            },
+            {
+              "id": "s-9c83d31887",
+              "text": "Drug compatibility (physical and chemical), efficacy, and safety of albuterol inhalation solution when mixed with other drugs in a nebulizer have not been established."
+            }
+          ]
+        },
+        {
+          "id": "s-928f50fa89",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "epinephrine",
+          "text": "Drug Interactions Other sympathomimetic aerosol bronchodilators or epinephrine should not be used concomitantly with albuterol.",
+          "context": []
+        }
+      ]
+    },
+    {
+      "id": "ix-b32787022a",
+      "set_id": "4dd36cf5-8f73-404a-8b1d-3bd53bd90c25",
+      "ingredient": "oxycodone",
+      "partner": "metoprolol",
+      "label_title": "PERCOCET (OXYCODONE HYDROCHLORIDE AND ACETAMINOPHEN)",
+      "candidates": [
+        {
+          "id": "s-2d8c357c9f",
+          "field": "precautions",
+          "rank": 3,
+          "term": "beta blockers",
+          "text": "Beta Blockers (Propranolol) Propranolol appears to inhibit the enzyme systems responsible for the glucuronidation and oxidation of acetaminophen.",
+          "context": [
+            {
+              "id": "s-b5d7981b55",
+              "text": "Oral Contraceptives Increase in glucuronidation resulting in increased plasma clearance and a decreased half-life of acetaminophen."
+            },
+            {
+              "id": "s-b569afa613",
+              "text": "Charcoal (activated) Reduces acetaminophen absorption when administered as soon as possible after overdose."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ix-bbc3efb05f",
+      "set_id": "4dd36cf5-8f73-404a-8b1d-3bd53bd90c25",
+      "ingredient": "acetaminophen",
+      "partner": "metoprolol",
+      "label_title": "PERCOCET (OXYCODONE HYDROCHLORIDE AND ACETAMINOPHEN)",
+      "candidates": [
+        {
+          "id": "s-2d8c357c9f",
+          "field": "precautions",
+          "rank": 3,
+          "term": "beta blockers",
+          "text": "Beta Blockers (Propranolol) Propranolol appears to inhibit the enzyme systems responsible for the glucuronidation and oxidation of acetaminophen.",
+          "context": [
+            {
+              "id": "s-b5d7981b55",
+              "text": "Oral Contraceptives Increase in glucuronidation resulting in increased plasma clearance and a decreased half-life of acetaminophen."
+            },
+            {
+              "id": "s-b569afa613",
+              "text": "Charcoal (activated) Reduces acetaminophen absorption when administered as soon as possible after overdose."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ix-c32ac4b183",
+      "set_id": "496ddfaa-7c9c-4888-b747-a210249b367a",
+      "ingredient": "metoprolol",
+      "partner": "amlodipine",
+      "label_title": "TOPROL XL (METOPROLOL SUCCINATE)",
+      "candidates": [
+        {
+          "id": "s-b9c7774980",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "calcium channel blockers",
+          "text": "7.3 Digitalis, Clonidine, and Calcium Channel Blockers Digitalis glycosides, clonidine, diltiazem, and verapamil slow atrioventricular conduction and decrease heart rate.",
+          "context": [
+            {
+              "id": "s-38b35904c4",
+              "text": "Increases in plasma concentration decrease the cardioselectivity of metoprolol [see Clinical Pharmacology (12.3) ]."
+            },
+            {
+              "id": "s-68761c5e19",
+              "text": "Monitor patients closely when the combination cannot be avoided."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ix-d30d03e6b0",
+      "set_id": "698a46a6-29b5-4763-9442-ec9ad5eea86b",
+      "ingredient": "nitroglycerin",
+      "partner": "metoprolol",
+      "label_title": "NITROGLYCERIN",
+      "candidates": [
+        {
+          "id": "s-7a10c81190",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "beta adrenergic blockers",
+          "text": "2 Antihypertensives Patients receiving antihypertensive drugs, beta-adrenergic blockers, and nitrates should be observed for possible additive hypotensive effects.",
+          "context": [
+            {
+              "id": "s-aad65d7132",
+              "text": "Appropriate supportive care for the severe hypotension has not been studied, but it seems reasonable to treat this as a nitrate overdose, with elevation of the extremities and with central volume expansion."
+            },
+            {
+              "id": "s-a262e338cc",
+              "text": "7."
+            }
+          ]
+        },
+        {
+          "id": "s-9f3c89a81a",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "beta adrenergic blockers",
+          "text": "Beta-adrenergic blockers blunt the reflex tachycardia produced by nitroglycerin without preventing its hypotensive effects.",
+          "context": [
+            {
+              "id": "s-7a10c81190",
+              "text": "2 Antihypertensives Patients receiving antihypertensive drugs, beta-adrenergic blockers, and nitrates should be observed for possible additive hypotensive effects."
+            },
+            {
+              "id": "s-3052882df0",
+              "text": "Marked orthostatic hypotension has been reported when calcium channel blockers and organic nitrates were used concomitantly."
+            }
+          ]
+        },
+        {
+          "id": "s-2654358714",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "beta blockers",
+          "text": "If beta-blockers are used with nitroglycerin in patients with angina pectoris, additional hypotensive effects may occur.",
+          "context": [
+            {
+              "id": "s-3052882df0",
+              "text": "Marked orthostatic hypotension has been reported when calcium channel blockers and organic nitrates were used concomitantly."
+            },
+            {
+              "id": "s-9f3c89a81a",
+              "text": "Beta-adrenergic blockers blunt the reflex tachycardia produced by nitroglycerin without preventing its hypotensive effects."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ix-eaaa3c6524",
+      "set_id": "838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8",
+      "ingredient": "lisinopril",
+      "partner": "ibuprofen",
+      "label_title": "Zestril (LISINOPRIL)",
+      "candidates": [
+        {
+          "id": "s-1f8941c313",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "nsaids",
+          "text": "7 DRUG INTERACTIONS Diuretics: Excessive drop in blood pressure ( 7.1 ) NSAIDS: Increased risk of renal impairment and loss of antihypertensive efficacy ( 7.3 ) Dual inhibition of the renin-angiotensin system: Increased risk of renal impairment, hypotension and hyperkalemia ( 7.4 ) Lithium: Symptoms of lithium toxicity ( 7.5 ) Gold: Nitritoid reactions have been reported ( 7.6 ) Concomitant mTOR inhibitor or neprilysin inhibitor use may increase angioedema risk (7.7, 7.8) 7.1 Diuretics Initiation of Zestril in patients on diuretics may result in excessive reduction of blood pressure.",
+          "context": []
+        },
+        {
+          "id": "s-5a172bbc19",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "nsaids",
+          "text": "7.3 Non-Steroidal Anti-Inflammatory Agents Including Selective Cyclooxygenase-2 Inhibitors (COX-2 Inhibitors) In patients who are elderly, volume-depleted (including those on diuretic therapy), or with compromised renal function, coadministration of NSAIDs, including selective COX-2 inhibitors, with ACE inhibitors, including lisinopril, may result in deterioration of renal function, including possible acute renal failure.",
+          "context": [
+            {
+              "id": "s-4d34cfa4b4",
+              "text": "Therefore, if concomitant use of such agents is indicated, monitor the patient’s serum potassium frequently."
+            },
+            {
+              "id": "s-3820939428",
+              "text": "7.2 Antidiabetics Concomitant administration of Zestril and antidiabetic medicines (insulins, oral hypoglycemic agents) may cause an increased blood-glucose-lowering effect with risk of hypoglycemia."
+            }
+          ]
+        },
+        {
+          "id": "s-a98e4e3be3",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "nsaid",
+          "text": "Monitor renal function periodically in patients receiving lisinopril and NSAID therapy.",
+          "context": [
+            {
+              "id": "s-5a172bbc19",
+              "text": "7.3 Non-Steroidal Anti-Inflammatory Agents Including Selective Cyclooxygenase-2 Inhibitors (COX-2 Inhibitors) In patients who are elderly, volume-depleted (including those on diuretic therapy), or with compromised renal function, coadministration of NSAIDs, including selective COX-2 inhibitors, with ACE inhibitors, including lisinopril, may result in deterioration of renal function, including possible acute renal failure."
+            },
+            {
+              "id": "s-1812b023a7",
+              "text": "These effects are usually reversible."
+            }
+          ]
+        },
+        {
+          "id": "s-b4f58a40b6",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "nsaids",
+          "text": "The antihypertensive effect of ACE inhibitors, including lisinopril, may be attenuated by NSAIDs.",
+          "context": [
+            {
+              "id": "s-1812b023a7",
+              "text": "These effects are usually reversible."
+            },
+            {
+              "id": "s-a98e4e3be3",
+              "text": "Monitor renal function periodically in patients receiving lisinopril and NSAID therapy."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ix-f1d31085aa",
+      "set_id": "e245e0c5-b2d6-418b-baa4-1c3324292885",
+      "ingredient": "insulin",
+      "partner": "lisinopril",
+      "label_title": "Humulin 70/30 (INSULIN HUMAN)",
+      "candidates": [
+        {
+          "id": "s-46ef289b55",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "ace inhibitors",
+          "text": "7 DRUG INTERACTIONS Table 1: Clinically Significant Drug Interactions with HUMULIN 70/30 Drugs that May Increase the Risk of Hypoglycemia Drugs: Antidiabetic agents, ACE inhibitors, angiotensin II receptor blocking agents, disopyramide, fibrates, fluoxetine, monoamine oxidase inhibitors, pentoxifylline, pramlintide, salicylates, somatostatin analog (e.g., octreotide), and sulfonamide antibiotics Intervention: Dose adjustment and increased frequency of glucose monitoring may be required when HUMULIN 70/30 is co-administered with these drugs.",
+          "context": []
+        }
+      ]
+    },
+    {
+      "id": "ix-f7e41f79a4",
+      "set_id": "de8b0b67-eb25-4684-83b5-7ad785314227",
+      "ingredient": "clopidogrel",
+      "partner": "oxycodone",
+      "label_title": "Plavix (CLOPIDOGREL)",
+      "candidates": [
+        {
+          "id": "s-d6ed884e50",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "opioids",
+          "text": "( 7.1 ) Opioids: Decreased exposure to clopidogrel.",
+          "context": [
+            {
+              "id": "s-22aef864d3",
+              "text": "7 DRUG INTERACTIONS CYP2C19 inducers: Increases levels of clopidogrel active metabolite and increases platelet inhibition."
+            }
+          ]
+        },
+        {
+          "id": "s-c52592cd5b",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "opioid agonists",
+          "text": "7.3 Opioids As with other oral P2Y 12 inhibitors, coadministration of opioid agonists delay and reduce the absorption of clopidogrel, presumably because of slowed gastric emptying, resulting in reduced exposure to its metabolites [see Clinical Pharmacology (12.3) ] .",
+          "context": [
+            {
+              "id": "s-3e8b195733",
+              "text": "A similar reduction in antiplatelet activity was observed with esomeprazole when given concomitantly with Plavix."
+            },
+            {
+              "id": "s-5db3a0058e",
+              "text": "Dexlansoprazole, lansoprazole, and pantoprazole had less effect on the antiplatelet activity of Plavix than did omeprazole or esomeprazole [see Warnings and Precautions (5.1) and Clinical Pharmacology (12.3) ] ."
+            }
+          ]
+        },
+        {
+          "id": "s-259fc5386c",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "opioid agonists",
+          "text": "Consider the use of a parenteral antiplatelet agent in acute coronary syndrome patients requiring coadministration of morphine or other opioid agonists.",
+          "context": [
+            {
+              "id": "s-5db3a0058e",
+              "text": "Dexlansoprazole, lansoprazole, and pantoprazole had less effect on the antiplatelet activity of Plavix than did omeprazole or esomeprazole [see Warnings and Precautions (5.1) and Clinical Pharmacology (12.3) ] ."
+            },
+            {
+              "id": "s-c52592cd5b",
+              "text": "7.3 Opioids As with other oral P2Y 12 inhibitors, coadministration of opioid agonists delay and reduce the absorption of clopidogrel, presumably because of slowed gastric emptying, resulting in reduced exposure to its metabolites [see Clinical Pharmacology (12.3) ] ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ix-fc1bd9b087",
+      "set_id": "180ee374-24f2-4b9c-9d54-8815f2b1dc9b",
+      "ingredient": "amlodipine",
+      "partner": "simvastatin",
+      "label_title": "AMLODIPINE BESYLATE",
+      "candidates": [
+        {
+          "id": "s-7413e5a9ba",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "simvastatin",
+          "text": "7 DRUG INTERACTIONS • Do not exceed doses greater than 20 mg daily of simvastatin.",
+          "context": []
+        },
+        {
+          "id": "s-4c9371ab60",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "simvastatin",
+          "text": "7.2 Impact of Amlodipine on Other Drugs Simvastatin Co-administration of simvastatin with amlodipine increases the systemic exposure of simvastatin.",
+          "context": [
+            {
+              "id": "s-84af4a3dd8",
+              "text": "Blood pressure should be closely monitored when amlodipine is co-administered with CYP3A inducers."
+            },
+            {
+              "id": "s-e6261c0371",
+              "text": "Sildenafil Monitor for hypotension when sildenafil is co-administered with amlodipine [see Clinical Pharmacology (12.2) ] ."
+            }
+          ]
+        },
+        {
+          "id": "s-240ca19890",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "simvastatin",
+          "text": "Limit the dose of simvastatin in patients on amlodipine to 20 mg daily [see Clinical Pharmacology (12.3) ] .",
+          "context": [
+            {
+              "id": "s-e6261c0371",
+              "text": "Sildenafil Monitor for hypotension when sildenafil is co-administered with amlodipine [see Clinical Pharmacology (12.2) ] ."
+            },
+            {
+              "id": "s-4c9371ab60",
+              "text": "7.2 Impact of Amlodipine on Other Drugs Simvastatin Co-administration of simvastatin with amlodipine increases the systemic exposure of simvastatin."
+            }
+          ]
+        },
+        {
+          "id": "s-3d8b48d76d",
+          "field": "drug_interactions",
+          "rank": 4,
+          "term": "simvastatin",
+          "text": "Simvastatin: Co-administration of multiple doses of 10 mg of amlodipine with 80 mg simvastatin resulted in a 77% increase in exposure to simvastatin compared to simvastatin alone [see Drug Interactions (7.2) ] .",
+          "context": [
+            {
+              "id": "s-873fdef90e",
+              "text": "Impact of amlodipine on other drugs Amlodipine is a weak inhibitor of CYP3A and may increase exposure to CYP3A substrates."
+            },
+            {
+              "id": "s-85dfda7855",
+              "text": "Co-administered amlodipine does not affect the exposure to atorvastatin, digoxin, ethanol and the warfarin prothrombin response time."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

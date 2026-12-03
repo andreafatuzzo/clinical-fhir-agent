@@ -1,0 +1,65 @@
+{
+  "set_id": "90fedc32-19e5-480c-afc6-f35a5cf4b9aa",
+  "id": "00cae29c-d07a-484b-b279-be68f15c5e73",
+  "version": "23",
+  "effective_time": "20260306",
+  "openfda": {
+    "brand_name": [
+      "Namzaric"
+    ],
+    "generic_name": [
+      "MEMANTINE HYDROCHLORIDE AND DONEPEZIL HYDROCHLORIDE"
+    ],
+    "manufacturer_name": [
+      "Allergan, Inc."
+    ],
+    "application_number": [
+      "NDA206439"
+    ],
+    "product_type": [
+      "HUMAN PRESCRIPTION DRUG"
+    ],
+    "route": [
+      "ORAL"
+    ],
+    "substance_name": [
+      "MEMANTINE HYDROCHLORIDE",
+      "DONEPEZIL HYDROCHLORIDE"
+    ],
+    "rxcui": [
+      "1599803",
+      "1599805",
+      "1602588",
+      "1602594",
+      "1805420",
+      "1805422",
+      "1805425",
+      "1805427",
+      "1858970",
+      "1858971"
+    ]
+  },
+  "sections": {
+    "contraindications": [
+      "4 CONTRAINDICATIONS NAMZARIC is contraindicated in patients with known hypersensitivity to memantine hydrochloride, donepezil hydrochloride, piperidine derivatives, or to any excipients used in the formulation . NAMZARIC is contraindicated in patients with known hypersensitivity to memantine hydrochloride, donepezil hydrochloride, piperidine derivatives, or to any excipients used in the formulation. ( 4 )"
+    ],
+    "warnings_and_cautions": [
+      "5 WARNINGS AND PRECAUTIONS NAMZARIC is likely to exaggerate succinylcholine-type muscle relaxation during anesthesia. ( 5.1 ) NAMZARIC may have vagotonic effects on the sinoatrial and atrioventricular nodes manifesting as bradycardia or heart block. ( 5.2 ) Monitor patients for symptoms of active or occult gastrointestinal bleeding, especially those at increased risk for developing ulcers. ( 5.3 ) NAMZARIC can cause diarrhea, nausea, and vomiting. ( 5.4 ) NAMZARIC may cause bladder outflow obstructions. ( 5.5 ) Conditions that raise urine pH may decrease the urinary elimination of memantine, resulting in increased plasma levels of memantine. ( 5.5 , 7.1 ) 5.1 Anesthesia Donepezil hydrochloride, an active ingredient in NAMZARIC, as a cholinesterase inhibitor, is likely to exaggerate succinylcholine-type muscle relaxation during anesthesia. 5.2 Cardiovascular Conditions Because of their pharmacological action, cholinesterase inhibitors may have vagotonic effects on the sinoatrial and atrioventricular nodes. This effect may manifest as bradycardia or heart block in patients both with and without known underlying cardiac conduction abnormalities. Syncopal episodes have been reported in association with the use of donepezil hydrochloride, an active ingredient in NAMZARIC. 5.3 Peptic Ulcer Disease and Gastrointestinal Bleeding Through their primary action, cholinesterase inhibitors may be expected to increase gastric acid secretion due to increased cholinergic activity. Clinical studies of donepezil hydrochloride in a dose of 5 mg/day to 10 mg/day have shown no increase, relative to placebo, in the incidence of either peptic ulcer disease or gastrointestinal bleeding. Patients treated with NAMZARIC should be monitored closely for symptoms of active or occult gastrointestinal bleeding, especially those at increased risk for developing ulcers, e.g., those with a history of ulcer disease or those receiving concurrent nonsteroidal anti-inflammatory drugs (NSAIDs). 5.4 Nausea and Vomiting Donepezil hydrochloride, an active ingredient in NAMZARIC, when initiated, as a predictable consequence of its pharmacological properties, has been shown to produce diarrhea, nausea, and vomiting. Although in most cases, these effects have been mild and transient, sometimes lasting one to three weeks, and have resolved during continued use of donepezil hydrochloride, patients should be observed closely at the initiation of treatment. 5.5 Genitourinary Conditions Although not observed in clinical trials of donepezil hydrochloride, an active ingredient in NAMZARIC, cholinomimetics may cause bladder outflow obstruction. Conditions that raise urine pH may decrease the urinary elimination of memantine, an active ingredient in NAMZARIC, resulting in increased plasma levels of memantine [see Drug Interactions (7.1) ] . 5.6 Seizures Cholinomimetics, including donepezil hydrochloride, an active ingredient in NAMZARIC, are believed to have some potential to cause generalized convulsions. However, seizure activity also may be a manifestation of Alzheimer’s disease. 5.7 Pulmonary Conditions Because of their cholinomimetic actions, cholinesterase inhibitors should be prescribed with care to patients with a history of asthma or obstructive pulmonary disease."
+    ],
+    "drug_interactions": [
+      "7 DRUG INTERACTIONS Combined use with NMDA antagonists: use with caution. ( 7.2 ) NAMZARIC may interfere with anticholinergic medications. ( 7.4 ) Concomitant administration of succinylcholine, similar neuromuscular blocking agents, or cholinergic agonists may lead to synergistic effect. ( 7.5 ) 7.1 Use of Memantine with Drugs That Make the Urine Alkaline The clearance of memantine was reduced by about 80% under alkaline urine conditions at pH 8. Therefore, alterations of urine pH towards the alkaline condition may lead to an accumulation of the drug with a possible increase in adverse reactions. Urine pH is altered by diet, drugs (e.g., carbonic anhydrase inhibitors, sodium bicarbonate) and clinical state of the patient (e.g., renal tubular acidosis or severe infections of the urinary tract). Hence, memantine should be used with caution under these conditions. 7.2 Use of Memantine with Other N-methyl-D-aspartate (NMDA) Antagonists The combined use of memantine hydrochloride with other NMDA antagonists (amantadine, ketamine, and dextromethorphan) has not been systematically evaluated and such use should be approached with caution. 7.3 Effect of Other Drugs on the Metabolism of Donepezil Inhibitors of CYP3A4 (e.g., ketoconazole) and CYP2D6 (e.g., quinidine), inhibit donepezil metabolism in vitro . Whether there is a clinical effect of quinidine is not known. Inducers of CYP3A4 (e.g., phenytoin, carbamazepine, dexamethasone, rifampin, and phenobarbital) could increase the rate of elimination of donepezil. 7.4 Use of Donepezil with Anticholinergics Because of their mechanism of action, cholinesterase inhibitors, including donepezil hydrochloride, have the potential to interfere with the activity of anticholinergic medications. 7.5 Use of Donepezil with Cholinomimetics and Other Cholinesterase Inhibitors A synergistic effect may be expected when cholinesterase inhibitors, including donepezil hydrochloride, are given concurrently with succinylcholine, similar neuromuscular blocking agents, or cholinergic agonists such as bethanechol."
+    ],
+    "description": [
+      "11 DESCRIPTION NAMZARIC contains memantine, an orally active NMDA receptor antagonist, as the hydrochloride salt and donepezil, a reversible inhibitor of the enzyme acetylcholinesterase, as the hydrochloride salt. Memantine Hydrochloride The chemical name for memantine hydrochloride is 1-amino-3,5-dimethyladamantane hydrochloride with the following structural formula: The molecular formula is C 12 H 21 N•HCl and the molecular weight is 215.76. Memantine hydrochloride occurs as a fine white to off-white powder. Donepezil Hydrochloride The chemical name for donepezil hydrochloride is 2,3-dihydro-5,6-dimethoxy-2-[[1-(phenylmethyl)-4-piperidinyl]methyl]-1H-inden-1-one hydrochloride. The molecular formula is C 24 H 29 NO 3 •HCl and the molecular weight is 415.96. Donepezil hydrochloride is a white crystalline powder. NAMZARIC extended-release capsules contain 7 mg, 14 mg, 21 mg or 28 mg memantine hydrochloride, 10 mg donepezil hydrochloride, and the following inactive ingredients: colloidal silicon dioxide, corn starch, ethylcellulose, hypromellose, lactose monohydrate, magnesium stearate, medium chain triglycerides, microcrystalline cellulose, oleic acid, polyethylene glycol, povidone, sugar spheres, and talc. The capsule shells contain gelatin and titanium dioxide and are imprinted with shellac glaze and black iron oxide. Colorants are FD&C Blue No. 1 (7 mg/10 mg, 14 mg/10 mg, 28 mg/10 mg), FD&C Yellow No. 6 (7 mg/10 mg, 21 mg/10 mg), red iron oxide (7 mg/10 mg, 21 mg/10 mg), and yellow iron oxide (7 mg/10 mg, 14 mg/10 mg, 21 mg/10 mg). structural formula donepezil hydrochloride"
+    ],
+    "indications_and_usage": [
+      "1 INDICATIONS AND USAGE NAMZARIC is indicated for the treatment of moderate to severe dementia of the Alzheimer’s type in patients stabilized on 10 mg of donepezil hydrochloride once daily. NAMZARIC is a combination of memantine hydrochloride, an NMDA receptor antagonist, and donepezil hydrochloride, an acetylcholinesterase inhibitor, indicated for the treatment of moderate to severe dementia of the Alzheimer’s type in patients stabilized on 10 mg of donepezil hydrochloride once daily. ( 1 )"
+    ]
+  },
+  "retrieval": {
+    "query_date": "2026-12-03",
+    "meta_last_updated": "2026-12-03",
+    "url": "https://api.fda.gov/drug/label.json?search=openfda.rxcui%3A%221599803%22+AND+openfda.application_number%3ANDA%2A&sort=effective_time%3Adesc&limit=10",
+    "step": 1
+  }
+}

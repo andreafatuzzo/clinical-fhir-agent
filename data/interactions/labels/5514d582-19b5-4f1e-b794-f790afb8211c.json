@@ -1,0 +1,46 @@
+{
+  "set_id": "5514d582-19b5-4f1e-b794-f790afb8211c",
+  "id": "2a327df7-e75d-8130-e063-6294a90a6e83",
+  "version": "3",
+  "effective_time": "20241226",
+  "openfda": {
+    "brand_name": [
+      "Ferrous Sulfate"
+    ],
+    "generic_name": [
+      "FERROUS SULFATE"
+    ],
+    "manufacturer_name": [
+      "Richmond Pharmaceuticals Inc."
+    ],
+    "product_type": [
+      "HUMAN OTC DRUG"
+    ],
+    "route": [
+      "ORAL"
+    ],
+    "substance_name": [
+      "FERROUS SULFATE"
+    ],
+    "rxcui": [
+      "310325"
+    ]
+  },
+  "sections": {
+    "boxed_warning": [
+      "WARNING: Accidental overdose of iron-containing products is a leading cause of fatal poisoning in children under 6. Keep this product out of reach of children. In case of accidental overdose, call a doctor or Poison Control Center immediately."
+    ],
+    "warnings": [
+      "WARNINGS: Do not exceed recommended dosage. The treatment of any anemic condition should be under the advice and supervision of a doctor. Occasional gastrointestinal discomfort (such as nausea) may be minimized by taking with meals. Iron-containing medication may occasionally cause constipation or diarrhea. As with any drug, if you are pregnant or nursing a baby, seek the advice of a health professional before using this product."
+    ],
+    "indications_and_usage": [
+      "SUGGESTED USE:"
+    ]
+  },
+  "retrieval": {
+    "query_date": "2026-12-03",
+    "meta_last_updated": "2026-12-03",
+    "url": "https://api.fda.gov/drug/label.json?search=openfda.rxcui%3A%22310325%22&sort=effective_time%3Adesc&limit=10",
+    "step": 4
+  }
+}

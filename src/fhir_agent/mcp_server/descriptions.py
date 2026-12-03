@@ -22,7 +22,8 @@ SEARCH_PATIENTS: Final = (
     "Find patients by name and/or birth date. Returns for each match its id, name, birthDate "
     "and gender. A name word matches the start of a given or family name, ignoring case "
     "(for example 'grady' matches 'Grady603'). If several patients match, none is chosen "
-    "for you: ask the user which one is meant and do not pick one." + _CONTRACT
+    "for you: do not pick one; the conversation has no follow-up turn, so refuse and say "
+    "that the patient is ambiguous." + _CONTRACT
 )
 SEARCH_NAME: Final = (
     "One to four words of the patient's name (given or family), 100 characters at most."
@@ -64,4 +65,22 @@ GET_ALLERGIES: Final = (
 GET_ENCOUNTERS: Final = (
     "Encounters (visits, admissions) of one patient, most recent first, with class, type, "
     "period and reasons. Use dates to narrow." + _CONTRACT
+)
+
+CHECK_INTERACTION: Final = (
+    "Look up a drug-drug interaction in a small curated table that lists only selected pairs "
+    "(not a complete interaction database). Give two drugs, each as a drug name (for example "
+    "the display text of a recorded medication) or the RxNorm code of a recorded medication; a "
+    "combination "
+    "product is split into its ingredients and the order of the two drugs does not matter. "
+    "It does not read any patient record. Each item is one table entry: `interaction` quotes "
+    "a U.S. FDA drug label verbatim, `severity` names the label section where the statement "
+    "appears (not a clinical grade), and `source` identifies the label; cite its `reference` "
+    "(`Interaction/<id>`). If `items` is empty the "
+    "message says there is no entry in the curated table: report exactly that and never say "
+    "that the drugs do not interact or are safe together." + _CONTRACT
+)
+DRUG_TEXT: Final = (
+    "A drug name or the display text of a recorded medication, or the RxNorm code (digits) of "
+    "a recorded medication, 1 to 200 characters."
 )
