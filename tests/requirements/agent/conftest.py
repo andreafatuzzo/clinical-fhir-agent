@@ -269,3 +269,128 @@ def make() -> SimpleNamespace:
         allergy=allergy,
         encounter=encounter,
     )
+
+
+# --- M2: agent loop, scripted provider, fixture interaction table -------------------------
+
+SYSTEM_PROMPT = "TEST SYSTEM PROMPT"
+
+TABLE_DATA: dict = {
+    "table_version": "9.8.7",
+    "sources": {
+        "src1": {
+            "citation": "Test Source 2020",
+            "url": "https://example.test/src1",
+            "licence": "CC0",
+            "accessed": "2026-01-02",
+        }
+    },
+    "ingredients": {
+        "warfarin": {"rxnorm_ingredient": "11289", "synonyms": ["coumadin"]},
+        "aspirin": {"rxnorm_ingredient": "1191", "synonyms": ["acetylsalicylic acid"]},
+        "simvastatin": {"rxnorm_ingredient": "36567", "synonyms": []},
+        "amlodipine": {"rxnorm_ingredient": "17767", "synonyms": []},
+    },
+    "entries": [
+        {
+            "id": "warf-asa",
+            "drug_a": {"label": "Warfarin", "ingredients": ["warfarin"]},
+            "drug_b": {"label": "Aspirin", "ingredients": ["aspirin"]},
+            "interaction": "Increased bleeding risk",
+            "severity": "High",
+            "source": "src1",
+            "source_location": "Table 2, row 4",
+            "added_in": "1.0.0",
+        }
+    ],
+}
+
+
+def _model_settings(max_tool_calls: int = 12) -> Any:
+    from fhir_agent.llm.settings import ModelSettings
+
+    return ModelSettings("test-model", "medium", 1000, max_tool_calls, 30.0, 0)
+
+
+@pytest.fixture
+def fixture_table(tmp_path: Any) -> SimpleNamespace:
+    """The tests' own interaction table: ``.table``, ``.path``, ``.digest``, ``.data``."""
+    import copy
+    import hashlib
+    from pathlib import Path
+
+    from fhir_agent.interactions.table import load_table
+
+    data = copy.deepcopy(TABLE_DATA)
+    path = Path(tmp_path) / "table.json"
+    raw = json.dumps(data, indent=1).encode()
+    path.write_bytes(raw)
+    digest = hashlib.sha256(raw).hexdigest()
+    return SimpleNamespace(table=load_table(path, digest), path=path, digest=digest, data=data)
+
+
+@pytest.fixture
+def turns() -> SimpleNamespace:
+    """Builders for scripted model turns."""
+    from fhir_agent.llm.types import LLMTurn, StopKind, TokenUsage, ToolCall
+
+    def call(name: str, args: dict, cid: str = "c") -> Any:
+        return ToolCall(cid, name, args)
+
+    def use(*calls: Any, usage: Any = None, text: str = "") -> Any:
+        return LLMTurn(StopKind.TOOL_USE, "tool_use", text, tuple(calls), usage or TokenUsage())
+
+    def submit(
+        answer: str = "",
+        citations: list[str] | None = None,
+        refused: bool = False,
+        reason: str = "",
+        usage: Any = None,
+    ) -> Any:
+        args = {
+            "answer": answer,
+            "citations": citations or [],
+            "refused": refused,
+            "refusal_reason": reason,
+        }
+        return use(call("submit_answer", args, "s"), usage=usage)
+
+    def stop(kind: Any, raw: str | None = None, text: str = "", calls: tuple = ()) -> Any:
+        return LLMTurn(kind, raw, text, calls, TokenUsage())
+
+    return SimpleNamespace(call=call, use=use, submit=submit, stop=stop, StopKind=StopKind)
+
+
+@pytest.fixture
+def run_agent(fake: FakeFhir, fixture_table: SimpleNamespace) -> Callable[..., Any]:
+    """``run_agent(scripts, questions=None, max_tool_calls=12, wrap=None)`` ->
+    ``(provider, [RunResult, ...])``: one ``Agent`` runs every script in order over an
+    in-process MCP session on the recording fake FHIR server and the fixture table."""
+    from fhir_agent.agent.loop import Agent
+    from fhir_agent.agent.session import in_process_tool_session
+    from fhir_agent.llm.fake import ScriptedProvider
+
+    def go(
+        scripts: list,
+        questions: list[str] | None = None,
+        max_tool_calls: int = 12,
+        wrap: Callable[[Any], Any] | None = None,
+        prompt: str = SYSTEM_PROMPT,
+    ) -> tuple[Any, list[Any]]:
+        provider = ScriptedProvider(_model_settings(max_tool_calls), scripts)
+        qs = questions or [f"question {i}" for i in range(len(scripts))]
+
+        async def main() -> list[Any]:
+            server = build_server(fake.reader(), table=fixture_table.table)
+            async with in_process_tool_session(server) as session:
+                agent = Agent(
+                    provider,
+                    wrap(session) if wrap else session,
+                    system_prompt=prompt,
+                    fhir_base_url=BASE,
+                )
+                return [await agent.run(q) for q in qs]
+
+        return provider, anyio.run(main)
+
+    return go
