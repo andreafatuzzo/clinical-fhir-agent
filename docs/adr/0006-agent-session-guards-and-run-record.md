@@ -2,6 +2,7 @@
 
 - **Status:** Accepted (project owner, 2026-12-02)
 - **Date:** 2026-12-02
+- **Amended:** 2026-12-03 (project owner): one agent model, `claude-haiku-5-5`; the comparison with `claude-opus-5-5` is deferred to a phase after the project (OP-016). The decision is unchanged; the context below records the situation on 2026-12-02.
 - **Deciders:** project owner (decision); tech lead (proposal)
 - **Related:** SRS-005, SRS-012 to SRS-018, HAZ-002, HAZ-003, HAZ-005, HAZ-007, HAZ-009, RC-004, RC-006 to RC-009, OP-010, OP-012, [`architecture.md`](../regulatory/architecture.md) §4.3
 
