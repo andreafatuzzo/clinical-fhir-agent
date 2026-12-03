@@ -52,7 +52,7 @@ The subpackage `fhir_agent.fhir` (FHIR client, manifest, normalization, loader) 
 - Evaluation built by an oracle over the data, split by patient, deterministic scoring first: [ADR 0003](../adr/0003-evaluation-design.md).
 - Traceability gates in CI: [ADR 0004](../adr/0004-traceability-gates.md).
 - MCP tools as a pure layer with one result envelope; complete fetch, local count, fixed limit: [ADR 0005](../adr/0005-mcp-tool-layer-and-result-envelope.md).
-- Agent session with per-run guards (one patient, grounded citations), fixed refusal causes, key only from the environment, curated table as digested package data: [ADR 0006](../adr/0006-agent-session-guards-and-run-record.md) (proposed).
+- Agent session with per-run guards (one patient, grounded citations), fixed refusal causes, key only from the environment, curated table as digested package data: [ADR 0006](../adr/0006-agent-session-guards-and-run-record.md) (accepted).
 
 ## 4. Detailed design
 
@@ -351,7 +351,7 @@ def dumps(result: ToolResult) -> str
 
 ### 4.3 Milestone 2: agent (SRS-005 revised, SRS-012 to SRS-018)
 
-Decisions in [ADR 0006](../adr/0006-agent-session-guards-and-run-record.md) (proposed): one MCP server subprocess per agent session with all decision state per run; grounding against the item references a tool returned; a fixed set of refusal causes; the API key passed explicitly from the environment; the curated interaction table shipped as package data with its digest in code. Claude API facts used below were checked on 2026-12-02 against the API reference and against the `anthropic` 2.16.0 package (§4.3.12).
+Decisions in [ADR 0006](../adr/0006-agent-session-guards-and-run-record.md) (accepted): one MCP server subprocess per agent session with all decision state per run; grounding against the item references a tool returned; a fixed set of refusal causes; the API key passed explicitly from the environment; the curated interaction table shipped as package data with its digest in code. Claude API facts used below were checked on 2026-12-02 against the API reference and against the `anthropic` 2.16.0 package (§4.3.12).
 
 #### 4.3.1 Layout
 
