@@ -1,6 +1,6 @@
 # ADR 0007: Interaction table built offline from a committed openFDA label snapshot, verbatim sentences, severity as label placement, reviewed entries
 
-- **Status:** Proposed
+- **Status:** Accepted (project owner, 2026-12-03)
 - **Date:** 2026-12-03
 - **Deciders:** project owner (decision); tech lead (proposal)
 - **Related:** SRS-016, HAZ-004, HAZ-009, RC-008, OP-010 (closed), OP-015, [`architecture.md`](../regulatory/architecture.md) §4.3.11, §4.3.15
@@ -27,11 +27,11 @@ Facts, checked against the openFDA API on 2026-12-03 (about 60 requests; `archit
 
 ## Decision
 
-Proposed: options 1a, 2c, 3c, 4A and 5c, stated in full in `architecture.md` §4.3.11:
+Accepted by the project owner on 2026-12-03: options 1a, 2c, 3c, 4A and 5c, stated in full in `architecture.md` §4.3.11:
 - Scope: every pair of distinct ingredients from two different active `MedicationRequest`s of one cohort patient; no threshold.
 - `scripts/build_interaction_table.py` (item `data`): `fetch` (network, run once per table version) selects one label per cohort product by the stated rule and writes `data/interactions/labels/`; `build` (offline, deterministic) produces `data/interactions/candidates.json` and `src/fhir_agent/interactions/table.json` from config, snapshot, bundles and `data/interactions/review.json`; `build --check` runs in CI. The agent never contacts openFDA.
 - Extraction: sentences of the scanned sections that name the partner ingredient, a synonym, or a configured class phrase with a recorded label basis (classes of the label's own product excluded); both directions are separate entries; entry text is verbatim.
-- Severity: option A (recommended) or B, set as `SEVERITY_VALUES` in the table code and in the build.
+- Severity: option A (the label section), set as `SEVERITY_VALUES` in the table code and in the build.
 - Review: by the project owner, extraction fidelity only, recorded per group; "when in doubt, reject".
 - Table format: `sources` gain `set_id`, `spl_version`, `effective_time`; `ingredients` use `rxnorm_codes` (the cohort's clinical-drug RxCUIs) instead of one ingredient RxCUI; `severity` from the fixed set.
 - Proposed new requirement (item `data`, M2, wording for the owner; ID assigned when confirmed): "The curated interaction table shall be produced by a committed script, offline and deterministically, from a committed snapshot of openFDA drug labels and a committed review record; every entry shall quote verbatim sentences of the cited label, identified by set ID, version, effective date and section, shall concern two ingredients taken in different active medication requests by one cohort patient, and shall be included only when the review record accepts it." Verification: test (§4.3.15).
@@ -46,4 +46,4 @@ Proposed: options 1a, 2c, 3c, 4A and 5c, stated in full in `architecture.md` §4
   - The reviewer is not a clinician: the README and the intended use say so.
   - The extraction misses mechanism-only statements (e.g. "strong CYP3A4 inhibitors") unless a class with a basis covers them.
   - Suggested to the risk analysis: a cause "table entry not supported by, or misplaced from, the cited label" under HAZ-004 or a new hazard, controlled by the build checks and the review.
-- **Follow-up:** owner decisions on severity (A or B), on the build requirement, and on the reviewer. Update `soup.md` (openFDA as a data source; table row) and the README and intended use (text in the handoff). The developer implements the format change and the script; the evaluation engineer writes the build and SRS-016 tests. OP-015 stays open until the first reviewed table (version 1.0.0) is committed.
+- **Follow-up:** owner decisions taken on 2026-12-03: severity option A, a build requirement of its own, review by the project owner, and a new cause of HAZ-004 for a misattributed entry. Update `soup.md` (openFDA as a data source; table row) and the README and intended use (text in the handoff). The developer implements the format change and the script; the evaluation engineer writes the build and SRS-016 tests. OP-015 stays open until the first reviewed table (version 1.0.0) is committed.
