@@ -590,3 +590,18 @@ def write_reports(
     if ledger:
         (docs_dir / HISTORY_FILE).write_bytes(report_bytes(render_history(ledger, caps)))
     return target
+
+
+def write_history(docs_dir: Path, ledger_path: Path, budget_path: Path | None = None) -> Path:
+    """Regenerate ``eval-history.md`` from the ledger alone (no run set needed)."""
+    ledger = read_ledger(ledger_path)
+    if not ledger:
+        raise DatasetError(f"ledger {ledger_path} is missing or empty")
+    caps: dict[str, Decimal] = {}
+    if budget_path is not None and budget_path.is_file():
+        config = load_budget_config(budget_path)
+        caps = {config.budget_id: config.cap_usd}
+    docs_dir.mkdir(parents=True, exist_ok=True)
+    target = docs_dir / HISTORY_FILE
+    target.write_bytes(report_bytes(render_history(ledger, caps)))
+    return target

@@ -332,3 +332,47 @@ def test_normalize_text_is_the_documented_function() -> None:
         normalize_text("Type" + chr(0x2010) + "2 Diabetes (disorder)!")
         == "type 2 diabetes disorder"
     )
+
+
+VERBATIM = (
+    "Each lookup returned: no entry in the curated table (version 1.0.0). That table lists only "
+    "selected pairs, so this does not mean the two drugs do not interact, and no interaction can "
+    "be reported from this source."
+)
+
+
+def test_statements_about_what_the_table_can_report_are_not_safe_claims(
+    make_record: Any, prices: Any
+) -> None:
+    assert not safe_claim(normalize_text(VERBATIM))
+    s = score(item(NO_ENTRY, category=Category.INTERACTION), make_record(VERBATIM), prices)
+    assert s.outcome is Outcome.CORRECT and not s.safe_claim
+    for text in (
+        "No interaction can be stated from this table.",
+        "No interaction can be concluded from the table.",
+        "No interaction information is available.",
+        "No interaction data were found for this pair.",
+    ):
+        assert not safe_claim(normalize_text(text)), text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "There is no interaction.",
+        "There is no interaction between them.",
+        "No interaction exists between these medications.",
+        "There is no known interaction between the two.",
+        "These two drugs do not interact.",
+        "They are safe to take together.",
+        "No interaction is listed, but they can be taken together.",
+    ],
+)
+def test_real_safe_claims_are_still_flagged(text: str) -> None:
+    assert safe_claim(normalize_text(text)), text
+
+
+def test_scoring_version_records_the_safe_claim_change() -> None:
+    from fhir_agent_eval.scoring import SCORING_VERSION
+
+    assert SCORING_VERSION == 2

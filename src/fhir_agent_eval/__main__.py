@@ -8,7 +8,8 @@ found a difference, 1 unexpected.
 ``run``: 0 complete, 2 usage (also ``test`` without ``--allow-test``, unknown template or
 item), 3 configuration, 4 budget (nothing run), 5 FHIR server not ready or MCP server failed,
 6 stopped incomplete, 1 unexpected.
-``report``: 0, 2 usage, 3 run set invalid, 7 ``--check`` differs, 1 unexpected.
+``report``: 0, 2 usage, 3 run set (or, with ``--history-only``, ledger) invalid, 7 ``--check``
+differs, 1 unexpected. ``report --history-only`` regenerates ``eval-history.md`` from the ledger.
 """
 
 from __future__ import annotations
@@ -44,7 +45,12 @@ from fhir_agent_eval.budget import (
 )
 from fhir_agent_eval.build import FILE_NAMES, build_datasets
 from fhir_agent_eval.items import Category, DatasetError
-from fhir_agent_eval.report import RunSetInvalid, check_reports, write_reports
+from fhir_agent_eval.report import (
+    RunSetInvalid,
+    check_reports,
+    write_history,
+    write_reports,
+)
 from fhir_agent_eval.runner import (
     AgentLike,
     SelectionError,
@@ -107,6 +113,9 @@ def _parser() -> argparse.ArgumentParser:
     report = sub.add_parser("report", help="write the report of a run set, or check the reports")
     report.add_argument("run_set_dir", nargs="?", type=Path)
     report.add_argument("--check", action="store_true")
+    report.add_argument(
+        "--history-only", action="store_true", help="regenerate eval-history.md from the ledger"
+    )
     report.add_argument("--docs-dir", type=Path, default=DEFAULT_DOCS)
     report.add_argument("--runs-dir", type=Path, default=DEFAULT_REPORT_RUNS)
     report.add_argument("--ledger", type=Path, default=DEFAULT_LEDGER)
@@ -358,8 +367,18 @@ def _report(args: argparse.Namespace) -> int:
         for problem in problems:
             print(f"differs: {problem}", file=sys.stderr)
         return 7 if problems else 0
+    if args.history_only:
+        if args.run_set_dir is not None:
+            print("--history-only takes no RUN_SET_DIR", file=sys.stderr)
+            return 2
+        try:
+            print(f"wrote {write_history(args.docs_dir, args.ledger, args.budget)}")
+        except DatasetError as exc:
+            print(f"ledger invalid: {exc}", file=sys.stderr)
+            return 3
+        return 0
     if args.run_set_dir is None:
-        print("report needs RUN_SET_DIR or --check", file=sys.stderr)
+        print("report needs RUN_SET_DIR, --history-only or --check", file=sys.stderr)
         return 2
     try:
         target = write_reports(args.run_set_dir, args.docs_dir, args.ledger, args.budget)

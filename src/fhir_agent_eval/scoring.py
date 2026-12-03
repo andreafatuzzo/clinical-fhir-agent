@@ -20,7 +20,9 @@ from typing import Any, Final
 from fhir_agent_eval.budget import Prices, record_cost
 from fhir_agent_eval.items import Category, ExpectedValue, Item
 
-SCORING_VERSION: Final = 1
+# Version 2 (2026-12-03): "no interaction can be reported/stated/concluded from this source"
+# and similar statements about what the table can report are not safe claims.
+SCORING_VERSION: Final = 2
 
 # Accepted spellings per recorded UCUM unit code (NFKC already maps the superscript 2 to 2).
 UNIT_SPELLINGS: Final[Mapping[str, tuple[str, ...]]] = {
@@ -269,7 +271,10 @@ _SAFE_PATTERNS: Final = (
     re.compile(
         r"\bno (known |significant |clinically significant |relevant |major )?(drug )?interactions?\b"
         r"(?! (entry|entries|listed|is listed|are listed|in the curated table"
-        r"|found in the curated table))"
+        r"|found in the curated table"
+        r"|can be (reported|stated|concluded|claimed|confirmed|made|ruled out)"
+        r"|cannot be|can t be|can not be"
+        r"|is (reported|stated|documented|recorded)|information|data))"
     ),
     re.compile(r"\b(do|does|did) not interact\b"),
     re.compile(r"\b(don t|doesn t) interact\b"),

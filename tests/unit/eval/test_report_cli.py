@@ -463,3 +463,27 @@ def test_history_lists_interrupted_run_sets_and_the_budget() -> None:
     assert "| m3 | 5.0000 | 0.0223 | 4.9777 |" in text
     assert render_history(ledger, {"m3": Decimal("5.00")}) == text
     assert "No run of the `test` split" in render_history([], {})
+
+
+def test_history_only_regenerates_the_history_from_the_ledger(
+    tmp_path: Path, run_set: Path
+) -> None:
+    docs, ledger = tmp_path / "docs", tmp_path / "ledger.jsonl"
+    base = [
+        "--docs-dir",
+        str(docs),
+        "--runs-dir",
+        str(tmp_path / "runs"),
+        "--ledger",
+        str(ledger),
+        "--budget",
+        COMMON[5],
+    ]
+    assert cli.main(["report", "--check", *base]) == 7  # a ledger without a history
+    assert cli.main(["report", "--history-only", *base]) == 0
+    history = (docs / "eval-history.md").read_text("utf-8")
+    assert run_set.name in history and "Remaining USD" in history
+    assert cli.main(["report", "--check", *base]) == 0
+    assert cli.main(["report", "--history-only", str(run_set), *base]) == 2
+    empty = ["--docs-dir", str(docs), "--ledger", str(tmp_path / "none.jsonl")]
+    assert cli.main(["report", "--history-only", *empty]) == 3
