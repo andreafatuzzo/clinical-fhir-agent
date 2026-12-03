@@ -2,8 +2,10 @@
 
 Architecture.md section 4.3.11. The committed table is shipped as package data and its
 SHA-256 is the constant ``TABLE_SHA256``, changed in the same reviewed change as the file.
-Until the source is verified (OP-010) the committed table is version 0.0.0 and empty, so
-every lookup returns the no-entry statement (the safe reading, HAZ-009).
+The format was revised for the openFDA build (OP-015, scripts/build_interaction_table.py,
+SRS-020): sources carry the label identity, ingredients carry RxNorm codes, and severity
+is one of ``SEVERITY_VALUES``. Until the table is built and reviewed the committed table is
+version 0.0.0 and empty, so every lookup returns the no-entry statement (HAZ-009).
 """
 
 from __future__ import annotations
@@ -24,8 +26,28 @@ _SEMVER: Final = re.compile(r"^\d+\.\d+\.\d+$")
 _ID: Final = re.compile(r"^[a-z0-9-]{1,40}$")
 _DATE: Final = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _TOP_KEYS: Final = frozenset({"table_version", "sources", "ingredients", "entries"})
-_SOURCE_KEYS: Final = frozenset({"citation", "url", "licence", "accessed"})
-_INGREDIENT_KEYS: Final = frozenset({"rxnorm_ingredient", "synonyms"})
+_SET_ID: Final = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+_DIGITS: Final = re.compile(r"^\d+$")
+_EFFECTIVE: Final = re.compile(r"^\d{8}$")
+_SOURCE_KEYS: Final = frozenset(
+    {"citation", "url", "licence", "accessed", "set_id", "spl_version", "effective_time"}
+)
+_INGREDIENT_KEYS: Final = frozenset({"rxnorm_codes", "synonyms"})
+# Where the label places the statement (labels have no severity scale; option A, ADR 0007).
+SEVERITY_VALUES: Final[frozenset[str]] = frozenset(
+    {
+        "label section: Boxed Warning",
+        "label section: Contraindications",
+        "OTC label: Do not use",
+        "label section: Warnings and Precautions",
+        "label section: Warnings",
+        "label section: Precautions",
+        "OTC label: Ask a doctor before use",
+        "OTC label: Ask a doctor or pharmacist before use",
+        "OTC label: Stop use and ask a doctor",
+        "label section: Drug Interactions",
+    }
+)
 _ENTRY_KEYS: Final = frozenset(
     {"id", "drug_a", "drug_b", "interaction", "severity", "source", "source_location", "added_in"}
 )
@@ -42,12 +64,15 @@ class TableSource:
     url: str
     licence: str
     accessed: str
+    set_id: str
+    spl_version: str
+    effective_time: str
 
 
 @dataclass(frozen=True)
 class IngredientInfo:
     name: str
-    rxnorm_ingredient: str
+    rxnorm_codes: tuple[str, ...]
     synonyms: tuple[str, ...]
 
 
@@ -117,11 +142,23 @@ def parse_table(data: object) -> InteractionTable:
         accessed = _nonempty(obj["accessed"], f"source {key!r} accessed")
         if not _DATE.fullmatch(accessed):
             raise _fail(f"source {key!r} accessed must be YYYY-MM-DD")
+        pattern_fields = (
+            ("set_id", _SET_ID),
+            ("spl_version", _DIGITS),
+            ("effective_time", _EFFECTIVE),
+        )
+        for field, pattern in pattern_fields:
+            value = obj[field]
+            if not isinstance(value, str) or not pattern.fullmatch(value):
+                raise _fail(f"source {key!r} {field} is not valid")
         sources[key] = TableSource(
             _nonempty(obj["citation"], f"source {key!r} citation"),
             _nonempty(obj["url"], f"source {key!r} url"),
             _nonempty(obj["licence"], f"source {key!r} licence"),
             accessed,
+            obj["set_id"],
+            obj["spl_version"],
+            obj["effective_time"],
         )
     if not isinstance(root["ingredients"], dict):
         raise _fail("ingredients must be an object")
@@ -132,14 +169,23 @@ def parse_table(data: object) -> InteractionTable:
         synonyms = obj["synonyms"]
         if not isinstance(synonyms, list) or not all(isinstance(x, str) for x in synonyms):
             raise _fail(f"ingredient {name!r} synonyms must be a list of strings")
-        rx = _nonempty(obj["rxnorm_ingredient"], f"ingredient {name!r} rxnorm_ingredient")
+        codes = obj["rxnorm_codes"]
+        if (
+            not isinstance(codes, list)
+            or not codes
+            or not all(isinstance(c, str) and _DIGITS.fullmatch(c) for c in codes)
+            or len(set(codes)) != len(codes)
+        ):
+            raise _fail(
+                f"ingredient {name!r} rxnorm_codes must be a non-empty list of unique codes"
+            )
         for text in (name, *synonyms):
             if not text or normalize_drug_text(text) != text:
                 raise _fail(f"ingredient name {text!r} must be lower case and normalized")
             if text in seen_names:
                 raise _fail(f"ingredient name or synonym {text!r} is not unique")
             seen_names.add(text)
-        ingredients[name] = IngredientInfo(name, rx, tuple(synonyms))
+        ingredients[name] = IngredientInfo(name, tuple(codes), tuple(synonyms))
     if not isinstance(root["entries"], list):
         raise _fail("entries must be a list")
     entries: list[InteractionEntry] = []
@@ -171,13 +217,16 @@ def parse_table(data: object) -> InteractionTable:
         source = obj["source"]
         if not isinstance(source, str) or source not in sources:
             raise _fail(f"entry {entry_id!r} names unknown source {source!r}")
+        severity = _nonempty(obj["severity"], f"entry {entry_id!r} severity")
+        if severity not in SEVERITY_VALUES:
+            raise _fail(f"entry {entry_id!r} severity {severity!r} is not an allowed value")
         entries.append(
             InteractionEntry(
                 entry_id,
                 sides[0],
                 sides[1],
                 _nonempty(obj["interaction"], f"entry {entry_id!r} interaction"),
-                _nonempty(obj["severity"], f"entry {entry_id!r} severity"),
+                severity,
                 source,
                 _nonempty(obj["source_location"], f"entry {entry_id!r} source_location"),
                 _semver(obj["added_in"], f"entry {entry_id!r} added_in"),
@@ -216,7 +265,7 @@ def ingredients_of(table: InteractionTable, text: str) -> frozenset[str]:
         return frozenset()
     if normalized.isdigit():
         return frozenset(
-            n for n, info in table.ingredients.items() if info.rxnorm_ingredient == normalized
+            n for n, info in table.ingredients.items() if normalized in info.rxnorm_codes
         )
     names = sorted(
         ((alias, n) for n, i in table.ingredients.items() for alias in (n, *i.synonyms)),
