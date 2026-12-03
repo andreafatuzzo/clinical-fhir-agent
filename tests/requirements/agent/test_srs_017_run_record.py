@@ -19,6 +19,7 @@ TOP_KEYS = [
     "started_at",
     "duration_s",
     "question",
+    "reference_date",
     "model",
     "digests",
     "tool_names",
@@ -77,7 +78,8 @@ def test_record_has_every_field_in_the_documented_order(scripted):
     _, result, _ = scripted
     rec = result.record.to_json()
     assert list(rec) == TOP_KEYS
-    assert rec["record_version"] == 1
+    assert rec["record_version"] == 2
+    assert rec["reference_date"] is None  # a verbatim prompt was given (tests only)
     assert len(rec["run_id"]) == 32
     assert datetime.fromisoformat(rec["started_at"])
     assert rec["duration_s"] >= 0
@@ -148,6 +150,10 @@ def test_each_tool_call_is_recorded_with_arguments_and_result_digest(scripted):
         except json.JSONDecodeError:  # rejected by the SDK's schema check: plain text, no status
             expected_status = None
         assert call["status"] == expected_status
+        assert list(call)[list(call).index("status") + 1 : list(call).index("status") + 3] == [
+            "total",
+            "complete",
+        ]
         assert call["duration_s"] >= 0
     assert calls[0]["is_error"] is False
     assert calls[0]["references"] == ["AllergyIntolerance/a1"]
@@ -253,3 +259,15 @@ def test_record_is_written_as_one_json_line(scripted, tmp_path):
     lines = path.read_text(encoding="utf-8").splitlines()
     assert len(lines) == 2
     assert json.loads(lines[0]) == json.loads(json.dumps(result.record.to_json()))
+
+
+@pytest.mark.requirement("SRS-017")
+def test_list_counts_of_an_ok_result_are_recorded_and_null_otherwise(scripted):
+    """Record version 2: total and complete come from an ok envelope, else null (architecture 4.4.6)."""
+    provider, result, _ = scripted
+    calls = result.record.to_json()["tool_calls"]
+    received = [o for batch in provider.outcomes[0] for o in batch]
+    ok = json.loads(received[0].text)
+    assert ok["status"] == "ok"
+    assert (calls[0]["total"], calls[0]["complete"]) == (ok["total"], ok["complete"])
+    assert (calls[1]["total"], calls[1]["complete"]) == (None, None)  # an error result

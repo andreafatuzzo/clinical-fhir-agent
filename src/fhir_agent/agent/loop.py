@@ -11,7 +11,7 @@ import json
 import time
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any, Final
 
 import anyio
@@ -76,6 +76,21 @@ def _status_of(text: str) -> str | None:
     return status if isinstance(status, str) else None
 
 
+def _list_counts(text: str) -> tuple[int | None, bool | None]:
+    """``total`` and ``complete`` of an ``ok`` envelope, else ``None`` (SRS-023, OP-009)."""
+    try:
+        body = json.loads(text)
+    except ValueError:
+        return None, None
+    if not isinstance(body, dict) or body.get("status") != "ok":
+        return None, None
+    total, complete = body.get("total"), body.get("complete")
+    return (
+        total if isinstance(total, int) and not isinstance(total, bool) else None,
+        complete if isinstance(complete, bool) else None,
+    )
+
+
 def _error_envelope(tool: str, patient_id: str | None, cause: ErrorCause, detail: str) -> str:
     """Error envelope built by the agent for a call it did not send (SRS-015)."""
     result = ToolResult(tool, patient_id, {}, (), None, 0, error=ToolError(cause, detail))
@@ -98,12 +113,21 @@ class Agent:
         provider: LLMProvider,
         tools: ToolSession,
         *,
+        reference_date: date | None = None,
         system_prompt: str | None = None,
         fhir_base_url: str | None = None,
     ) -> None:
         self._provider = provider
         self._session = tools
-        self._prompt = load_system_prompt() if system_prompt is None else system_prompt
+        # SRS-023: exactly one of the cohort reference date and a verbatim prompt (tests only).
+        if (reference_date is None) == (system_prompt is None):
+            raise ValueError("give exactly one of reference_date and system_prompt")
+        self._reference_date = reference_date
+        if reference_date is not None:
+            self._prompt = load_system_prompt(reference_date)
+        else:
+            assert system_prompt is not None
+            self._prompt = system_prompt
         self._fhir_base_url = fhir_base_url
         self._specs: tuple[ToolSpec, ...] | None = None
         self._tools_sha256 = ""
@@ -191,6 +215,9 @@ class Agent:
             started_at=started_at,
             duration_s=round(time.monotonic() - t0, 3),
             question=question,
+            reference_date=(
+                None if self._reference_date is None else self._reference_date.isoformat()
+            ),
             provider=self._provider.provider_name,
             settings=settings.to_json(),
             system_prompt_sha256=sha256_text(self._prompt),
@@ -255,6 +282,7 @@ class Agent:
                 outcome = ToolOutcome(call.call_id, text, is_error)
         else:
             outcome = ToolOutcome(call.call_id, text, True)
+        total, complete = _list_counts(text)
         record = ToolCallRecord(
             index=index,
             turn=turn,
@@ -265,6 +293,8 @@ class Agent:
             blocked=blocked,
             is_error=is_error,
             status=_status_of(text),
+            total=total,
+            complete=complete,
             result_sha256=sha256_text(text),
             result_chars=len(text),
             references=tuple(sorted(references_in_result(text))) if sent else (),

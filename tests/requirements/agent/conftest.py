@@ -379,6 +379,7 @@ def run_agent(fake: FakeFhir, fixture_table: SimpleNamespace) -> Callable[..., A
         max_tool_calls: int = 12,
         wrap: Callable[[Any], Any] | None = None,
         prompt: str = SYSTEM_PROMPT,
+        reference_date: Any = None,
     ) -> tuple[Any, list[Any]]:
         provider = ScriptedProvider(_model_settings(max_tool_calls), scripts)
         qs = questions or [f"question {i}" for i in range(len(scripts))]
@@ -389,7 +390,11 @@ def run_agent(fake: FakeFhir, fixture_table: SimpleNamespace) -> Callable[..., A
                 agent = Agent(
                     provider,
                     wrap(session) if wrap else session,
-                    system_prompt=prompt,
+                    **(
+                        {"reference_date": reference_date}
+                        if reference_date is not None
+                        else {"system_prompt": prompt}
+                    ),
                     fhir_base_url=BASE,
                 )
                 return [await agent.run(q) for q in qs]
