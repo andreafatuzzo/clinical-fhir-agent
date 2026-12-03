@@ -70,14 +70,17 @@ GET_ENCOUNTERS: Final = (
 CHECK_INTERACTION: Final = (
     "Look up a drug-drug interaction in a small curated table that lists only selected pairs "
     "(not a complete interaction database). Give two drugs, each as a drug name (for example "
-    "the display text of a recorded medication) or an RxNorm ingredient code; a combination "
+    "the display text of a recorded medication) or the RxNorm code of a recorded medication; a "
+    "combination "
     "product is split into its ingredients and the order of the two drugs does not matter. "
-    "It does not read any patient record. Each item is one table entry with its interaction, "
-    "severity and source; cite its `reference` (`Interaction/<id>`). If `items` is empty the "
+    "It does not read any patient record. Each item is one table entry: `interaction` quotes "
+    "a U.S. FDA drug label verbatim, `severity` names the label section where the statement "
+    "appears (not a clinical grade), and `source` identifies the label; cite its `reference` "
+    "(`Interaction/<id>`). If `items` is empty the "
     "message says there is no entry in the curated table: report exactly that and never say "
     "that the drugs do not interact or are safe together." + _CONTRACT
 )
 DRUG_TEXT: Final = (
-    "A drug name or the display text of a recorded medication, or an RxNorm ingredient code "
-    "(digits), 1 to 200 characters."
+    "A drug name or the display text of a recorded medication, or the RxNorm code (digits) of "
+    "a recorded medication, 1 to 200 characters."
 )

@@ -73,10 +73,11 @@ def table(tmp_path: Path) -> Any:
     return load_table(path, digest)
 
 
-def test_committed_table_matches_its_digest_and_is_empty() -> None:
-    committed = load_table()
-    assert committed.table_version == "0.0.0"
-    assert not committed.sources and not committed.ingredients and not committed.entries
+def test_committed_table_matches_its_digest() -> None:
+    committed = load_table()  # raises on a digest mismatch
+    assert committed.table_version == "1.0.0"
+    assert len(committed.entries) == 15
+    assert all(e.source in committed.sources for e in committed.entries)
     assert len(TABLE_SHA256) == 64
 
 

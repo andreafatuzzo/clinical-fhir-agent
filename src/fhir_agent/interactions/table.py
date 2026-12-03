@@ -20,7 +20,7 @@ from importlib import resources
 from pathlib import Path
 from typing import Any, Final
 
-TABLE_SHA256: Final = "a1123dec45d5db27c395a1f75de90f91e3dbb7301f309ce10f1cbfe815513d8b"
+TABLE_SHA256: Final = "63e7ac2912b387e17b5550b180fce954a2b0760090e5c549cf0b00524c55642c"
 
 _SEMVER: Final = re.compile(r"^\d+\.\d+\.\d+$")
 _ID: Final = re.compile(r"^[a-z0-9-]{1,40}$")
