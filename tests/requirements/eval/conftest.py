@@ -17,13 +17,17 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
 from fhir_agent.fhir.manifest import GeneratorInfo, build_manifest, manifest_to_bytes
+from fhir_agent_eval.budget import Prices
+from fhir_agent_eval.items import Category, Expected, ExpectedValue, Item
 
 REFERENCE = date(2027, 3, 15)
 RXNORM = "http://www.nlm.nih.gov/research/umls/rxnorm"
@@ -262,3 +266,214 @@ def make_cohort(tmp_path: Path) -> Callable[..., Cohort]:
 @pytest.fixture
 def cohort(make_cohort: Callable[..., Cohort]) -> Cohort:
     return make_cohort()
+
+
+# --- run records, items and a scripted agent for the runner, scoring and report tests ----------
+
+PROMPT_SHA = "a1" * 32
+TOOLS_SHA = "b2" * 32
+TABLE_SHA = "c3" * 32
+USAGE = {
+    "input_tokens": 10000,
+    "output_tokens": 2000,
+    "cache_creation_input_tokens": 4000,
+    "cache_read_input_tokens": 50000,
+}
+# at the fixture prices (USD per million tokens: 0.10, 0.50, 0.125, 0.01):
+# (10000 * 0.10 + 2000 * 0.50 + 4000 * 0.125 + 50000 * 0.01) / 1e6 = 0.003
+USAGE_COST = Decimal("0.003")
+
+
+@pytest.fixture
+def prices() -> Prices:
+    return Prices(Decimal("0.10"), Decimal("0.50"), Decimal("0.125"), Decimal("0.01"))
+
+
+def term(label: str, *phrases: str) -> ExpectedValue:
+    return ExpectedValue(
+        "term", label=label, codes=("c",), match=tuple((p,) for p in phrases or (label.lower(),))
+    )
+
+
+def make_item(
+    item_id: str,
+    category: Category,
+    expected: Expected,
+    *,
+    template: str | None = None,
+    split: str = "dev",
+    question: str | None = None,
+) -> Item:
+    return Item(
+        item_id=item_id,
+        template=template or item_id.rsplit("-", 1)[0],
+        template_version=1,
+        category=category,
+        split="dev" if split == "dev" else "test",
+        patient_ids=("pt-1",),
+        question=question or f"question of {item_id}",
+        expected=expected,
+        basis={},
+    )
+
+
+def make_record(
+    answer: str = "",
+    citations: tuple[str, ...] = (),
+    *,
+    refused: bool = False,
+    cause: str | None = None,
+    raw: dict[str, Any] | None = None,
+    retrieved: tuple[str, ...] = (),
+    usage: dict[str, int] | None = None,
+    duration: float = 1.0,
+    tool_calls: int = 0,
+    truncated: int = 0,
+    provider_error: bool = False,
+    run_id: str = "run",
+) -> dict[str, Any]:
+    """A run record with the fields of architecture 4.3.10 (record version 2) the evaluation reads."""
+    raw_answer = raw
+    if raw_answer is None and not provider_error:
+        raw_answer = {
+            "answer": answer,
+            "citations": list(citations),
+            "refused": refused,
+            "refusal_reason": "",
+        }
+    return {
+        "record_version": 2,
+        "run_id": run_id,
+        "question": "q",
+        "reference_date": "2027-03-15",
+        "duration_s": duration,
+        "model": {"provider": "fake", "settings": {"model_id": "fake-model", "effort": "low"}},
+        "digests": {
+            "system_prompt_sha256": PROMPT_SHA,
+            "tools_sha256": TOOLS_SHA,
+            "interaction_table_sha256": TABLE_SHA,
+        },
+        "tool_names": ["get_x", "submit_answer"],
+        "turns": [],
+        "tool_calls": [
+            {"index": n, "name": "get_x", "complete": n >= truncated} for n in range(tool_calls)
+        ],
+        "retrieved_references": sorted(retrieved),
+        "raw_answer": raw_answer,
+        "accepted_answer": {
+            "answer": answer,
+            "citations": list(citations),
+            "refused": refused,
+            "refusal_reason": "",
+            "refusal_cause": (cause or "model") if refused else None,
+        },
+        "provider_error": (
+            {"error_type": "X", "status_code": None, "request_id": None} if provider_error else None
+        ),
+        "usage_total": dict(usage if usage is not None else USAGE),
+    }
+
+
+def as_line(item_id: str, record: dict[str, Any], repeat: int = 0) -> dict[str, Any]:
+    return {"item_id": item_id, "repeat": repeat, "record": record}
+
+
+class ScriptedAgent:
+    """Stand-in for ``Agent``: ``script(call_index, question)`` returns the record to hand back."""
+
+    def __init__(self, script: Callable[[int, str], dict[str, Any]]) -> None:
+        self.script = script
+        self.questions: list[str] = []
+        self.on_call: Callable[[int], None] | None = None
+
+    async def run(self, question: str) -> Any:
+        index = len(self.questions)
+        self.questions.append(question)
+        if self.on_call is not None:
+            self.on_call(index)
+        record = self.script(index, question)
+        return SimpleNamespace(record=SimpleNamespace(to_json=lambda: record))
+
+
+class StepClock:
+    """A clock that advances 7 seconds per reading, so run sets are reproducible."""
+
+    def __init__(self) -> None:
+        self.now = datetime(2026, 12, 3, 10, 0, 0, tzinfo=UTC)
+
+    def __call__(self) -> datetime:
+        self.now += timedelta(seconds=7)
+        return self.now
+
+
+def run_meta(split: str = "dev") -> dict[str, Any]:
+    return {
+        "eval_version": "test",
+        "split": split,
+        "selection": {"templates": None, "per_template": None, "item_ids": None},
+        "model_id": "fake-model",
+        "git_commit": "0123456789abcdef0123456789abcdef01234567",
+        "git_dirty": False,
+        "dataset_sha256": "d4" * 32,
+        "build_json_sha256": "e5" * 32,
+        "dataset_version": "1.0.0",
+        "cohort_manifest_sha256": "f6" * 32,
+        "generator": {"name": "Synthea", "version": "9.9.9-test"},
+        "seed": 4242,
+        "reference_date": "2027-03-15",
+        "interaction_table_sha256": TABLE_SHA,
+        "table_version": "3.2.1",
+        "fhir_verify": True,
+        "python": "3.12.0",
+    }
+
+
+def run_set_id(split: str = "dev") -> str:
+    return f"20261203T100000Z-{split}"
+
+
+async def run_set(
+    tmp_path: Path,
+    items: list[Item],
+    agent: ScriptedAgent,
+    *,
+    n: int = 1,
+    split: str = "dev",
+    cap: str = "5.00",
+    spent: str = "0",
+    per_run: str = "0.005",
+    meta: dict[str, Any] | None = None,
+    max_cost: Decimal | None = None,
+) -> Any:
+    from fhir_agent_eval.budget import Budget
+    from fhir_agent_eval.runner import run_items
+
+    return await run_items(
+        items,
+        agent,
+        n=n,
+        budget=Budget("b1", Decimal(cap), Decimal(spent), Decimal(per_run)),
+        prices=Prices(Decimal("0.10"), Decimal("0.50"), Decimal("0.125"), Decimal("0.01")),
+        run_set_dir=tmp_path / "runs" / run_set_id(split),
+        ledger_path=tmp_path / "ledger.jsonl",
+        meta=meta if meta is not None else run_meta(split),
+        max_cost=max_cost,
+        clock=StepClock(),
+    )
+
+
+@pytest.fixture
+def kit() -> SimpleNamespace:
+    """The helpers above, for tests (conftest functions cannot be imported by name)."""
+    return SimpleNamespace(
+        term=term,
+        make_item=make_item,
+        make_record=make_record,
+        as_line=as_line,
+        ScriptedAgent=ScriptedAgent,
+        run_meta=run_meta,
+        run_set_id=run_set_id,
+        run_set=run_set,
+        USAGE=USAGE,
+        USAGE_COST=USAGE_COST,
+    )
