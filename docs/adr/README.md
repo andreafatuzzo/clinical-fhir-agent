@@ -10,4 +10,4 @@ Each significant technical decision is recorded as an ADR (template: [`0000-temp
 | [0004](0004-traceability-gates.md) | Requirement tagging and traceability gates in CI | Accepted |
 | [0005](0005-mcp-tool-layer-and-result-envelope.md) | MCP tools as a pure layer with one result envelope; complete fetch, local count, fixed limit | Accepted |
 | [0006](0006-agent-session-guards-and-run-record.md) | Agent session with per-run guards, fixed refusal causes, key from the environment, curated table as digested package data | Accepted |
-| [0007](0007-interaction-table-from-openfda-labels.md) | Interaction table built offline from a committed openFDA label snapshot, verbatim sentences, severity as label placement, reviewed entries | Proposed |
+| [0007](0007-interaction-table-from-openfda-labels.md) | Interaction table built offline from a committed openFDA label snapshot, verbatim sentences, severity as label placement, reviewed entries | Accepted |
