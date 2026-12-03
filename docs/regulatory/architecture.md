@@ -59,7 +59,7 @@ The subpackage `fhir_agent.fhir` (FHIR client, manifest, normalization, loader) 
 - MCP tools as a pure layer with one result envelope; complete fetch, local count, fixed limit: [ADR 0005](../adr/0005-mcp-tool-layer-and-result-envelope.md).
 - Agent session with per-run guards (one patient, grounded citations), fixed refusal causes, key only from the environment, curated table as digested package data: [ADR 0006](../adr/0006-agent-session-guards-and-run-record.md) (accepted).
 - Interaction table built offline from a committed openFDA label snapshot, verbatim sentences, severity as label placement, reviewed entries: [ADR 0007](../adr/0007-interaction-table-from-openfda-labels.md) (accepted).
-- Evaluation runs and scoring: lexical rules with same-patient distractors, refusal expected for unanswerable questions, self-contained committed run sets, spending ledger: [ADR 0008](../adr/0008-evaluation-runs-and-lexical-scoring.md) (proposed).
+- Evaluation runs and scoring: lexical rules with same-patient distractors, refusal expected for unanswerable questions, self-contained committed run sets, spending ledger: [ADR 0008](../adr/0008-evaluation-runs-and-lexical-scoring.md) (accepted).
 
 ## 4. Detailed design
 
