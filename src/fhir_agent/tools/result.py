@@ -38,6 +38,8 @@ class ErrorCause(StrEnum):
     HOST_NOT_ALLOWED = "host_not_allowed"
     TOO_MANY_MATCHES = "too_many_matches"
     INTERNAL_ERROR = "internal_error"
+    # Produced by the agent's patient guard (SRS-015), never by the MCP server.
+    PATIENT_MISMATCH = "patient_mismatch"
 
 
 @dataclass(frozen=True)
@@ -75,6 +77,8 @@ class ToolResult:
     limit: int
     excluded_other_patient: int = 0
     error: ToolError | None = None
+    # Replaces the generated message when set (check_interaction, SRS-016).
+    notice: str | None = None
 
     def __post_init__(self) -> None:
         if self.error is not None:
@@ -101,6 +105,8 @@ class ToolResult:
     @property
     def message(self) -> str:
         """One sentence for the model (wording not covered by requirements)."""
+        if self.notice is not None:
+            return self.notice
         if self.error is not None:
             return (
                 f"The call failed ({self.error.cause}); no data was retrieved, so the absence "
@@ -124,8 +130,8 @@ class ToolResult:
             parts.append(text)
         if self.tool == "search_patients" and (self.total or 0) > 1:
             parts.append(
-                "Several patients match; none has been chosen: ask which one is meant "
-                "and do not pick one."
+                "Several patients match; none has been chosen: do not pick one, and refuse "
+                "saying that the patient is ambiguous."
             )
         if self.excluded_other_patient:
             parts.append(
