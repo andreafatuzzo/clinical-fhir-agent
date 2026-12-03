@@ -203,3 +203,39 @@ def test_cli_without_the_variable_exits_with_configuration_error(monkeypatch, tm
     assert code == 3
     assert OTHER not in out.out and OTHER not in out.err
     assert not (tmp_path / "runs").exists()  # no run, no record
+
+
+def _status_handler(status):
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(
+            status,
+            json={"type": "error", "error": {"type": "x", "message": f"bad {SENTINEL}"}},
+        )
+
+    return handler
+
+
+def _connect_handler(request: httpx2.Request) -> httpx2.Response:
+    raise httpx2.ConnectError(f"cannot connect with {SENTINEL}")
+
+
+@pytest.mark.requirement("SRS-018")
+@pytest.mark.parametrize(
+    "handler",
+    [_status_handler(401), _status_handler(403), _status_handler(500), _connect_handler],
+    ids=["401", "403", "500", "connection-error"],
+)
+def test_provider_error_reaches_no_sdk_exception_object(monkeypatch, handler):
+    """The raised ProviderError has no __cause__ and no __context__: no SDK exception is reachable."""
+    from fhir_agent.llm.types import ProviderError
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", SENTINEL)
+    client = httpx2.AsyncClient(transport=httpx2.MockTransport(handler))
+    provider = AnthropicProvider(SETTINGS, api_key=api_key_from_env(), http_client=client)
+    conv = provider.start("S", [], "q")
+    with pytest.raises(ProviderError) as info:
+        anyio.run(conv.next_turn)
+    err = info.value
+    assert err.__context__ is None
+    assert err.__cause__ is None
+    assert SENTINEL not in "".join(traceback.format_exception(err))
