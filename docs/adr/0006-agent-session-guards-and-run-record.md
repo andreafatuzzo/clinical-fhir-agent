@@ -13,7 +13,7 @@ Milestone 2 adds the agent: a tool-use loop over the MCP server of Milestone 1, 
 - Tool results carry each item's `reference`, a resolved `Medication` reference for medication requests, and verbatim FHIR elements that themselves contain references to resources the tool did not return (`reasonReference`, `encounter`, …).
 - The Claude API: forced `tool_choice` is rejected on `claude-opus-5-5`, so a run can end without `submit_answer`; `stop_reason` can be `refusal`, `max_tokens` or `model_context_window_exceeded`; sampling parameters are rejected.
 - The `anthropic` 2.16.0 SDK, when given no explicit credential, falls back from `ANTHROPIC_API_KEY` to `ANTHROPIC_AUTH_TOKEN`, to named profiles and to the active profile in a configuration directory on disk; it also honours `ANTHROPIC_BASE_URL`.
-- The source of the interaction table (OP-010) is not verified yet.
+- The source of the interaction table (OP-010) is not verified yet (closed on 2026-12-03: openFDA drug labels, ADR 0007).
 
 ## Options considered
 
