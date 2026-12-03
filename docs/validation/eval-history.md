@@ -11,9 +11,10 @@ No run of the `test` split has been made.
 | Run set | Date | Split | Selection | Model | N | Items | Status | Runs | Cost USD |
 |---|---|---|---|---|---|---|---|---|---|
 | 20261203T171235Z-dev | 2026-12-03 | dev | per_template=1 | claude-haiku-5-5 | 1 | 19 | complete | 19 | 0.0305 |
+| 20261203T172116Z-dev | 2026-12-03 | dev | per_template=1 | claude-haiku-5-5 | 1 | 19 | complete | 19 | 0.0319 |
 
 ## Budget
 
 | Budget | Cap USD | Spent USD | Remaining USD |
 |---|---|---|---|
-| m3 | 5.0000 | 0.0305 | 4.9695 |
+| m3 | 5.0000 | 0.0624 | 4.9376 |
