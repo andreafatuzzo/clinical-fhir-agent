@@ -1,0 +1,17 @@
+{
+  "budget_id": "m3",
+  "cap_usd": "5.00",
+  "per_run_prior_usd": "0.02",
+  "prices": {
+    "claude-haiku-5-5": {
+      "input_per_mtok": "0.10",
+      "output_per_mtok": "0.50",
+      "cache_write_per_mtok": "0.125",
+      "cache_read_per_mtok": "0.01",
+      "applies_to": "requests whose prompt is up to 100,000 tokens; above that every price is five times higher and the runner charges that request at five times",
+      "cache_write_basis": "5-minute cache writes (1.25 times the input price); cache hits 0.1 times",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "checked": "2026-12-03"
+    }
+  }
+}

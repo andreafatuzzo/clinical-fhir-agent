@@ -239,3 +239,86 @@ def make_cohort(tmp_path: Path) -> Callable[..., Fixture]:
 @pytest.fixture
 def cohort(make_cohort: Callable[..., Fixture]) -> Fixture:
     return make_cohort()
+
+
+# ---- evaluation items and run records for the scoring, runner and report tests ----------
+
+
+def usage_dict(i: int = 0, o: int = 0, cw: int = 0, cr: int = 0) -> dict[str, int]:
+    return {
+        "input_tokens": i,
+        "output_tokens": o,
+        "cache_creation_input_tokens": cw,
+        "cache_read_input_tokens": cr,
+    }
+
+
+def make_record_dict(
+    answer: str = "",
+    citations: tuple[str, ...] = (),
+    *,
+    refused: bool = False,
+    cause: str | None = None,
+    raw: dict[str, Any] | None = None,
+    retrieved: tuple[str, ...] = (),
+    usage: dict[str, int] | None = None,
+    duration: float = 1.0,
+    tool_calls: int = 0,
+    truncated: int = 0,
+    provider_error: bool = False,
+    run_id: str = "r",
+    prompt_sha: str = "p" * 64,
+) -> dict[str, Any]:
+    """A run record with the fields the evaluation reads (architecture 4.3.10, record v2)."""
+    calls = [{"index": n, "name": "get_x", "complete": n >= truncated} for n in range(tool_calls)]
+    raw_answer = raw
+    if raw_answer is None and not provider_error:
+        raw_answer = {
+            "answer": answer,
+            "citations": list(citations),
+            "refused": refused,
+            "refusal_reason": "",
+        }
+    return {
+        "record_version": 2,
+        "run_id": run_id,
+        "question": "q",
+        "reference_date": "2026-12-01",
+        "duration_s": duration,
+        "model": {"provider": "fake", "settings": {"model_id": "fake-model"}},
+        "digests": {
+            "system_prompt_sha256": prompt_sha,
+            "tools_sha256": "t" * 64,
+            "interaction_table_sha256": "i" * 64,
+        },
+        "tool_names": ["get_x", "submit_answer"],
+        "turns": [],
+        "tool_calls": calls,
+        "retrieved_references": sorted(retrieved),
+        "raw_answer": raw_answer,
+        "accepted_answer": {
+            "answer": answer,
+            "citations": list(citations),
+            "refused": refused,
+            "refusal_reason": "",
+            "refusal_cause": cause if refused else None,
+        },
+        "provider_error": {"error_type": "X", "status_code": None, "request_id": None}
+        if provider_error
+        else None,
+        "usage_total": usage or usage_dict(),
+    }
+
+
+@pytest.fixture
+def make_record() -> Callable[..., dict[str, Any]]:
+    return make_record_dict
+
+
+@pytest.fixture
+def prices() -> Any:
+    from decimal import Decimal
+
+    from fhir_agent_eval.budget import Prices
+
+    return Prices(Decimal("0.10"), Decimal("0.50"), Decimal("0.125"), Decimal("0.01"))
