@@ -1,0 +1,182 @@
+{
+  "1014676": {
+    "set_id": "214936a2-adc4-422a-a8fe-4c3ce9e01f36",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "1049625": {
+    "set_id": "4dd36cf5-8f73-404a-8b1d-3bd53bd90c25",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "106258": {
+    "set_id": "a84830ad-73dc-4a2e-b987-0a1103526535",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "106892": {
+    "set_id": "e245e0c5-b2d6-418b-baa4-1c3324292885",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "1599803": {
+    "set_id": "90fedc32-19e5-480c-afc6-f35a5cf4b9aa",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "1870230": {
+    "set_id": "c66de0d3-3b0f-4e52-a712-60357a107676",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "197378": {
+    "set_id": null,
+    "step": "none",
+    "query_date": "2026-12-03"
+  },
+  "2001499": {
+    "set_id": null,
+    "step": "none",
+    "query_date": "2026-12-03"
+  },
+  "206905": {
+    "set_id": "24731405-219c-79b4-ecf0-7d5fbfda94ba",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "209387": {
+    "set_id": "1622f694-4d63-4c56-8737-fae31f0ecfb7",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "245134": {
+    "set_id": "e15a7e9b-8025-49dd-9a6d-bafcccf1959f",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "308136": {
+    "set_id": "180ee374-24f2-4b9c-9d54-8815f2b1dc9b",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "308971": {
+    "set_id": "8d409411-aa9f-4f3a-a52c-fbcb0c3ec053",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "309362": {
+    "set_id": "de8b0b67-eb25-4684-83b5-7ad785314227",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "310325": {
+    "set_id": "5514d582-19b5-4f1e-b794-f790afb8211c",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "310798": {
+    "set_id": "31a3d1cb-0f52-4818-965d-7584374bb23e",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "312961": {
+    "set_id": "8f55d5de-5a4f-4a39-8c84-c53976dd6af9",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "314076": {
+    "set_id": "838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "314231": {
+    "set_id": "8f55d5de-5a4f-4a39-8c84-c53976dd6af9",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "477045": {
+    "set_id": null,
+    "step": "none",
+    "query_date": "2026-12-03"
+  },
+  "608139": {
+    "set_id": "309de576-c318-404a-bc15-660c2b1876fb",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "630208": {
+    "set_id": "5d62969b-2ad9-6cf0-e063-6394a90ac2f0",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "665078": {
+    "set_id": "20938e05-bc3e-51aa-e054-00144ff88e88",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "705129": {
+    "set_id": "698a46a6-29b5-4763-9442-ec9ad5eea86b",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "745752": {
+    "set_id": null,
+    "step": "none",
+    "query_date": "2026-12-03"
+  },
+  "749762": {
+    "set_id": null,
+    "step": "none",
+    "query_date": "2026-12-03"
+  },
+  "751905": {
+    "set_id": null,
+    "step": "none",
+    "query_date": "2026-12-03"
+  },
+  "835603": {
+    "set_id": "9f0e33bd-65f8-446a-886f-e7e16a142ce5",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "849574": {
+    "set_id": "3ca84972-f8c9-1881-e063-6294a90a9070",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "856987": {
+    "set_id": "d621b526-4d9a-48a9-9a3e-d29d6aea2f31",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "860975": {
+    "set_id": "ec43efb2-8a50-4bac-9576-f4303841a497",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "866412": {
+    "set_id": "496ddfaa-7c9c-4888-b747-a210249b367a",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "895996": {
+    "set_id": "348cbd8c-edeb-499c-961d-3aeb5cc2cef1",
+    "step": "fallback",
+    "query_date": "2026-12-03"
+  },
+  "896023": {
+    "set_id": "816e929e-6ba0-437d-80bb-00068419ed53",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "997488": {
+    "set_id": "eb8e67dc-e2df-4c35-bfd7-12af67e1354a",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  },
+  "997501": {
+    "set_id": "81c1dcbb-28b3-4ad5-9f3d-9ccc16ddd173",
+    "step": "rxcui",
+    "query_date": "2026-12-03"
+  }
+}

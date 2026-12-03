@@ -43,6 +43,10 @@ Details: [architecture](docs/regulatory/architecture.md) and [ADRs](docs/adr/REA
 | M4 | Evaluation v2: hallucinations, calibrated judge, adversarial cases, held-out run |
 | M5 | System card, final risk review, results |
 
+### Drug–drug interaction table
+
+`check_interaction` answers only from a small curated table: version 1.0.0, 15 entries. Each entry quotes U.S. FDA drug label text verbatim, retrieved from [openFDA](https://open.fda.gov) on 2026-12-03 (public domain, CC0 1.0), and cites the label's set ID, version and section. The table is limited to drug pairs that patients of the synthetic cohort take together. A script selected the candidate sentences (`scripts/build_interaction_table.py`); the project maintainer, who is not a pharmacist, checked them only for whether the quoted sentence concerns the pair, and the entries were not clinically reviewed. "Severity" is the label section where the statement appears, not a clinical grade. A pair without an entry may still interact: the agent then says that the table has no entry, never that the drugs are safe together. openFDA's own notice applies: do not rely on openFDA to make decisions regarding medical care. Not for clinical use.
+
 ## Development
 
 Requires [uv](https://docs.astral.sh/uv/) and Docker.

@@ -33,14 +33,17 @@ DATA: dict[str, Any] = {
             "url": "https://example.test/s1",
             "licence": "CC0",
             "accessed": "2026-01-02",
+            "set_id": "0123abcd-0123-4abc-8def-0123456789ab",
+            "spl_version": "3",
+            "effective_time": "20250101",
         }
     },
     "ingredients": {
-        "warfarin": {"rxnorm_ingredient": "11289", "synonyms": ["coumadin"]},
-        "aspirin": {"rxnorm_ingredient": "1191", "synonyms": ["acetylsalicylic acid"]},
-        "estradiol": {"rxnorm_ingredient": "4083", "synonyms": []},
-        "ethinyl estradiol": {"rxnorm_ingredient": "4124", "synonyms": []},
-        "oxycodone": {"rxnorm_ingredient": "7804", "synonyms": []},
+        "warfarin": {"rxnorm_codes": ["11289"], "synonyms": ["coumadin"]},
+        "aspirin": {"rxnorm_codes": ["1191"], "synonyms": ["acetylsalicylic acid"]},
+        "estradiol": {"rxnorm_codes": ["4083"], "synonyms": []},
+        "ethinyl estradiol": {"rxnorm_codes": ["4124"], "synonyms": []},
+        "oxycodone": {"rxnorm_codes": ["7804"], "synonyms": []},
     },
     "entries": [
         {
@@ -48,7 +51,7 @@ DATA: dict[str, Any] = {
             "drug_a": {"label": "Warfarin", "ingredients": ["warfarin"]},
             "drug_b": {"label": "Aspirin", "ingredients": ["aspirin"]},
             "interaction": "Bleeding risk",
-            "severity": "High",
+            "severity": "label section: Warnings",
             "source": "s1",
             "source_location": "Table 2, row 4",
             "added_in": "1.0.0",
@@ -70,10 +73,11 @@ def table(tmp_path: Path) -> Any:
     return load_table(path, digest)
 
 
-def test_committed_table_matches_its_digest_and_is_empty() -> None:
-    committed = load_table()
-    assert committed.table_version == "0.0.0"
-    assert not committed.sources and not committed.ingredients and not committed.entries
+def test_committed_table_matches_its_digest() -> None:
+    committed = load_table()  # raises on a digest mismatch
+    assert committed.table_version == "1.0.0"
+    assert len(committed.entries) == 15
+    assert all(e.source in committed.sources for e in committed.entries)
     assert len(TABLE_SHA256) == 64
 
 
@@ -110,17 +114,24 @@ def _entry(**changes: Any) -> dict[str, Any]:
         _mutated(sources={"s1": {"citation": "x"}}),
         _mutated(sources={"s1": {**DATA["sources"]["s1"], "accessed": "yesterday"}}),
         _mutated(sources={"s1": {**DATA["sources"]["s1"], "licence": " "}}),
-        _mutated(ingredients={"Warfarin": {"rxnorm_ingredient": "1", "synonyms": []}}),
+        _mutated(ingredients={"Warfarin": {"rxnorm_codes": ["1"], "synonyms": []}}),
         _mutated(
             ingredients={
-                "a": {"rxnorm_ingredient": "1", "synonyms": ["b"]},
-                "b": {"rxnorm_ingredient": "2", "synonyms": []},
+                "a": {"rxnorm_codes": ["1"], "synonyms": ["b"]},
+                "b": {"rxnorm_codes": ["2"], "synonyms": []},
             }
         ),
         _entry(id="Bad Id"),
         _entry(source="nope"),
         _entry(added_in="x"),
         _entry(severity=""),
+        _entry(severity="High"),
+        _mutated(sources={"s1": {**DATA["sources"]["s1"], "set_id": "ABC"}}),
+        _mutated(sources={"s1": {**DATA["sources"]["s1"], "spl_version": "v3"}}),
+        _mutated(sources={"s1": {**DATA["sources"]["s1"], "effective_time": "2025-01-01"}}),
+        _mutated(ingredients={"warfarin": {"rxnorm_codes": [], "synonyms": []}}),
+        _mutated(ingredients={"warfarin": {"rxnorm_codes": ["1", "1"], "synonyms": []}}),
+        _mutated(ingredients={"warfarin": {"rxnorm_codes": ["x"], "synonyms": []}}),
         _entry(drug_a={"label": "W", "ingredients": ["unknown"]}),
         _entry(drug_a={"label": "W", "ingredients": []}),
         _entry(extra="x"),
@@ -175,7 +186,7 @@ def test_check_interaction_hit(table: Any) -> None:
         "drug_b": "Aspirin",
         "matched_ingredients": ["aspirin", "warfarin"],
         "interaction": "Bleeding risk",
-        "severity": "High",
+        "severity": "label section: Warnings",
         "source": {
             "citation": "Doe 2020",
             "location": "Table 2, row 4",

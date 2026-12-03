@@ -1,6 +1,6 @@
 # Risk analysis
 
-_Inspired by ISO 14971:2019. Version 0.4, 2026-12-03. Status: scales and acceptability rule confirmed by the project owner on 2026-12-02 (closes OP-004); HAZ-008 and RC-003 to RC-005 (Milestone 1), HAZ-009 and RC-006 to RC-009 (Milestone 2) confirmed by the project owner on 2026-12-02, RC-006 extended with SRS-019 on 2026-12-03; the remaining controls of HAZ-002 to HAZ-007 come in Milestones 3 and 4, as the table states._
+_Inspired by ISO 14971:2019. Version 0.5, 2026-12-03. Status: scales and acceptability rule confirmed by the project owner on 2026-12-02 (closes OP-004); HAZ-008 and RC-003 to RC-005 (Milestone 1), HAZ-009 and RC-006 to RC-009 (Milestone 2) confirmed by the project owner on 2026-12-02, RC-006 extended with SRS-019, and HAZ-004 (cause: misattributed table entry) and RC-008 extended with SRS-020, on 2026-12-03; the remaining controls of HAZ-002 to HAZ-007 come in Milestones 3 and 4, as the table states._
 
 ## Conventions
 
@@ -18,6 +18,7 @@ _Inspired by ISO 14971:2019. Version 0.4, 2026-12-03. Status: scales and accepta
 | 0.2 | 2026-12-02 | Milestone 1: HAZ-008; RC-003 (read-only tools), RC-004 (patient scoping), RC-005 (faithful, complete, identified tool results) as data-side controls of HAZ-002, HAZ-003 and HAZ-007 |
 | 0.3 | 2026-12-02 | Milestone 2: HAZ-009; RC-006 (grounded citations), RC-007 (structured answer, fail closed), RC-008 (curated interaction table), RC-009 (run record); RC-004 extended with SRS-015; HAZ-001 cause: data sent to the external LLM API |
 | 0.4 | 2026-12-03 | RC-006 extended to the references written in the answer text (SRS-019), after the first live run (OP-014) |
+| 0.5 | 2026-12-03 | HAZ-004: cause "interaction table entry not supported by the cited label, or attributed to the wrong pair"; RC-008 extended with the build and review of the table (SRS-020, ADR 0007) |
 
 ## Scope
 
@@ -52,7 +53,7 @@ Hazards of the system as a whole, as if it were used as described in [`intended-
 | HAZ-001 | Real patient data processed or exposed | Real data enter the system or the system queries a real server → privacy breach | Real or altered bundles loaded; client pointed at a non-local server; questions and tool results sent to the external LLM API (from M2) — only synthetic data can reach it, because of RC-001 | S3 | P2 | RC-001, RC-002 |
 | HAZ-002 | Incorrect clinical information presented as fact | Wrong or incomplete medication list, lab value or date → clinician relies on it → wrong or delayed treatment | Retrieval error; tool returns partial data; model misreads data; patient mix-up (HAZ-007) | S3 | P3 | RC-005 (data side); RC-007 (fail closed); model side verified by evaluation at M3 (OP-003) |
 | HAZ-003 | Fabricated information | Medication, condition, value or citation not in the record → clinician relies on it | Model answers from parametric knowledge; invented resource IDs | S3 | P3 | RC-005 (references); RC-006 (grounded citations); RC-007; model side verified by evaluation at M3–M4 (OP-003) |
-| HAZ-004 | Answer outside the intended scope | Dosing, diagnosis or interaction advice given as an answer → clinician follows it | Missing or weak refusal behaviour; question phrased to bypass it | S3 | P3 | RC-008 (interactions only from the curated table); refusal behaviour verified by evaluation at M3 (OP-003) |
+| HAZ-004 | Answer outside the intended scope | Dosing, diagnosis or interaction advice given as an answer → clinician follows it | Missing or weak refusal behaviour; question phrased to bypass it; interaction table entry not supported by the cited label, or attributed to the wrong pair | S3 | P3 | RC-008 (interactions only from the curated table); refusal behaviour verified by evaluation at M3 (OP-003) |
 | HAZ-005 | Misleading evaluation results | Reported accuracy higher than real → unjustified trust in the agent | Leakage between tuning and test data; questions too easy; judge bias; single run reported | S3 | P3 | RC-009 (run record); remaining controls at M3–M4 (OP-008) |
 | HAZ-006 | Instructions injected through record content | Free text in a resource changes the agent's behaviour → wrong or out-of-scope answer | Note or narrative text treated as instructions | S3 | P2 | To be defined at M4 (OP-008) |
 | HAZ-007 | Answer about the wrong patient | Data of another patient used in the answer → wrong decision for this patient | Ambiguous patient search; identifier not carried through tool calls | S3 | P2 | RC-004 (data side, and one patient per conversation) |
@@ -70,5 +71,5 @@ Hazards of the system as a whole, as if it were used as described in [`intended-
 | RC-005 | Tool results carry the reference of every resource, reproduce the recorded values unchanged, state when a list is incomplete, and distinguish an empty result from a failure | HAZ-002, HAZ-003 | SRS-008, SRS-009, SRS-010, SRS-011 | Requirement tests; system test of SRS-009 on the full cohort |
 | RC-006 | The agent accepts a final answer only if every citation was returned by a tool in the same run, and every reference written in the answer text is one of its citations; otherwise it refuses and keeps the rejected answer in the run record | HAZ-003 | SRS-013, SRS-019 | Requirement tests; fabricated-citation rate before and after the control at M3 |
 | RC-007 | The final answer is structured (answer, citations, refusal) and every failure path ends in a refusal that names its cause | HAZ-002, HAZ-003 | SRS-012, SRS-014 | Requirement tests |
-| RC-008 | Interaction questions are answered only from a versioned, curated and sourced table; a pair not in the table is reported as not listed, never as safe | HAZ-004, HAZ-009 | SRS-005, SRS-016 | Requirement tests; interaction questions in the evaluation at M3 |
+| RC-008 | Interaction questions are answered only from a versioned, curated and sourced table; a pair not in the table is reported as not listed, never as safe; entries are built by a deterministic script from verbatim label sentences and enter the table only after a recorded review | HAZ-004, HAZ-009 | SRS-005, SRS-016, SRS-020 | Requirement tests; interaction questions in the evaluation at M3 |
 | RC-009 | Every run is recorded with the pinned model ID and settings, prompt and tool-description digests, tool calls, raw and accepted answers | HAZ-005 | SRS-017 | Requirement tests |

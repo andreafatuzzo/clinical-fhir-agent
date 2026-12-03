@@ -1,0 +1,56 @@
+{
+  "set_id": "20938e05-bc3e-51aa-e054-00144ff88e88",
+  "id": "45370735-3f9c-a7f8-e063-6294a90aa0c6",
+  "version": "8",
+  "effective_time": "20251205",
+  "openfda": {
+    "brand_name": [
+      "Claritin"
+    ],
+    "generic_name": [
+      "LORATADINE"
+    ],
+    "manufacturer_name": [
+      "Bayer HealthCare LLC."
+    ],
+    "application_number": [
+      "NDA021891"
+    ],
+    "product_type": [
+      "HUMAN OTC DRUG"
+    ],
+    "route": [
+      "ORAL"
+    ],
+    "substance_name": [
+      "LORATADINE"
+    ],
+    "rxcui": [
+      "665078",
+      "668469"
+    ]
+  },
+  "sections": {
+    "do_not_use": [
+      "Do Not Use Do not use if you have ever had an allergic reaction to this product or any of its ingredients."
+    ],
+    "warnings": [
+      ""
+    ],
+    "ask_doctor": [
+      "AS a doctor before use if you have Ask a doctor before use if you have liver or kidney disease. Your doctor should determine if you need a different dose."
+    ],
+    "stop_use": [
+      "Stop use and ask a doctor if Stop use and ask a doctor if an allergic reaction to this product occurs. Seek medical help right away."
+    ],
+    "indications_and_usage": [
+      "temporarily relieves these symptoms due to hay fever or other upper respiratory allergies: runny nose sneezing itchy, watery eyes itching of the nose or throat"
+    ]
+  },
+  "retrieval": {
+    "query_date": "2026-12-03",
+    "meta_last_updated": "2026-12-03",
+    "url": "https://api.fda.gov/drug/label.json?search=openfda.rxcui%3A%22665078%22+AND+openfda.application_number%3ANDA%2A&sort=effective_time%3Adesc&limit=10",
+    "step": 1
+  }
+}

@@ -25,6 +25,9 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy
       - run: uv run pytest
+      # Interaction table rebuilt offline from the committed snapshot and review (SRS-020)
+      - name: Interaction table check
+        run: uv run python scripts/build_interaction_table.py build --check
       # Matrix up to date; IDs defined; implemented => verified; marker placement (ADR 0004)
       - name: Traceability checks
         run: uv run python scripts/traceability.py --check

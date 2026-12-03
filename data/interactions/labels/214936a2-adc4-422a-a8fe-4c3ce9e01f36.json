@@ -1,0 +1,55 @@
+{
+  "set_id": "214936a2-adc4-422a-a8fe-4c3ce9e01f36",
+  "id": "d9670d6c-b455-4b80-baae-6db885c2ff90",
+  "version": "10",
+  "effective_time": "20260929",
+  "openfda": {
+    "brand_name": [
+      "Cetirizine Hydrochloride"
+    ],
+    "generic_name": [
+      "CETIRIZINE"
+    ],
+    "manufacturer_name": [
+      "Amneal Pharmaceuticals LLC"
+    ],
+    "application_number": [
+      "ANDA078780"
+    ],
+    "product_type": [
+      "HUMAN OTC DRUG"
+    ],
+    "route": [
+      "ORAL"
+    ],
+    "substance_name": [
+      "CETIRIZINE HYDROCHLORIDE"
+    ],
+    "rxcui": [
+      "1014676"
+    ]
+  },
+  "sections": {
+    "warnings": [
+      "WARNINGS Do not use if you have ever had an allergic reaction to this product or any of its ingredients or to an antihistamine containing hydroxyzine."
+    ],
+    "ask_doctor": [
+      "ASK DOCTOR Ask a doctor before use if you have liver or kidney disease. Your doctor should determine if you need a different dose."
+    ],
+    "ask_doctor_or_pharmacist": [
+      "ASK DOCTOR/PHARMACIST Ask a doctor or pharmacist before use if you are taking tranquilizers or sedatives. When using this product ● drowsiness may occur ● avoid alcoholic drinks ● alcohol, sedatives, and tranquilizers may increase drowsiness ● be careful when driving a motor vehicle or operating machinery ● in rare cases, you may experience itching after stopping cetirizine. Consult your healthcare provider if this happens."
+    ],
+    "stop_use": [
+      "STOP USE Stop use and ask a doctor if an allergic reaction to this product occurs. Seek medical help right away."
+    ],
+    "indications_and_usage": [
+      "INDICATIONS AND USAGE temporarily relieves these symptoms due to hay fever or other upper respiratory allergies: ● runny nose ● sneezing ● itchy, watery eyes ● itching of the nose or throat"
+    ]
+  },
+  "retrieval": {
+    "query_date": "2026-12-03",
+    "meta_last_updated": "2026-12-03",
+    "url": "https://api.fda.gov/drug/label.json?search=openfda.rxcui%3A%221014676%22+AND+openfda.application_number%3AANDA%2A&sort=effective_time%3Adesc&limit=10",
+    "step": 3
+  }
+}

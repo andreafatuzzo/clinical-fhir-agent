@@ -1,0 +1,59 @@
+{
+  "set_id": "e245e0c5-b2d6-418b-baa4-1c3324292885",
+  "id": "75e52ccc-04da-4ae9-9a7b-23837ac3156a",
+  "version": "50",
+  "effective_time": "20260617",
+  "openfda": {
+    "brand_name": [
+      "Humulin 70/30",
+      "Humulin 70/30 KwikPen"
+    ],
+    "generic_name": [
+      "INSULIN HUMAN"
+    ],
+    "manufacturer_name": [
+      "Eli Lilly and Company"
+    ],
+    "application_number": [
+      "BLA019717"
+    ],
+    "product_type": [
+      "HUMAN OTC DRUG"
+    ],
+    "route": [
+      "SUBCUTANEOUS"
+    ],
+    "substance_name": [
+      "INSULIN HUMAN"
+    ],
+    "rxcui": [
+      "106892",
+      "311048",
+      "847187",
+      "847189"
+    ]
+  },
+  "sections": {
+    "contraindications": [
+      "4 CONTRAINDICATIONS HUMULIN 70/30 is contraindicated: During episodes of hypoglycemia [see Warnings and Precautions ( 5.3 )], and In patients who have had hypersensitivity reactions to HUMULIN 70/30 or any of its excipients [see Warnings and Precautions ( 5.5 )] . During episodes of hypoglycemia. ( 4 ) In patients with hypersensitivity to HUMULIN 70/30 or any of its excipients. ( 4 )"
+    ],
+    "warnings_and_cautions": [
+      "5 WARNINGS AND PRECAUTIONS Never share a HUMULIN 70/30 KwikPen or syringe between patients, even if the needle is changed. ( 5.1 ) Hyperglycemia or Hypoglycemia with Changes in Insulin Regimen : Make changes to a patient's insulin regimen (e.g., insulin strength, manufacturer, type, injection site or method of administration) under close medical supervision with increased frequency of blood glucose monitoring. ( 5.2 ) Hypoglycemia : May be life-threatening. Monitor blood glucose and increase monitoring frequency with changes to insulin dosage, use of glucose lowering medications, meal pattern, physical activity; in patients with renal or hepatic impairment; and in patients with hypoglycemia unawareness. ( 5.3 , 7 , 8.6 , 8.7 ) Hypoglycemia Due to Medication Errors: Accidental mix-ups between insulin products can occur. Instruct patients to check insulin labels before injection. ( 5.4 ) Hypersensitivity Reactions : May be life-threatening. Discontinue HUMULIN 70/30, monitor and treat if indicated. ( 5.5 ) Hypokalemia : May be life-threatening. Monitor potassium levels in patients at risk of hypokalemia and treat if indicated. ( 5.6 ) Fluid Retention and Heart Failure with Concomitant Use of Thiazolidinediones (TZDs) : Observe for signs and symptoms of heart failure; consider dosage reduction or discontinuation if heart failure occurs. ( 5.7 ) 5.1 Never Share a HUMULIN 70/30 KwikPen or Syringe Between Patients HUMULIN 70/30 KwikPens must never be shared between patients, even if the needle is changed. Patients using HUMULIN 70/30 vials must never share needles or syringes with another person. Sharing poses a risk for transmission of blood-borne pathogens. 5.2 Hyperglycemia or Hypoglycemia with Changes in Insulin Regimen Changes in an insulin regimen (e.g., insulin strength, manufacturer, type, injection site or method of administration) may affect glycemic control and predispose to hypoglycemia [see Warnings and Precautions ( 5.3 )] or hyperglycemia. Repeated insulin injections into areas of lipodystrophy or localized cutaneous amyloidosis have been reported to result in hyperglycemia; and a sudden change in the injection site (to an unaffected area) has been reported to result in hypoglycemia [see Adverse Reactions ( 6 )] . Make any changes to a patient's insulin regimen under close medical supervision with increased frequency of blood glucose monitoring. Advise patients who have repeatedly injected into areas of lipodystrophy or localized cutaneous amyloidosis to change the injection site to unaffected areas and closely monitor for hypoglycemia. For patients with type 2 diabetes, dosage adjustments of concomitant antidiabetic products may be needed. 5.3 Hypoglycemia Hypoglycemia is the most common adverse reaction associated with insulins, including HUMULIN 70/30. Severe hypoglycemia can cause seizures, may be life-threatening or cause death. Hypoglycemia can impair concentration ability and reaction time; this may place the patient and others at risk in situations where these abilities are important (e.g., driving or operating other machinery). Hypoglycemia can happen suddenly and symptoms may differ in each patient and change over time in the same patient. Symptomatic awareness of hypoglycemia may be less pronounced in patients with longstanding diabetes, in patients with diabetic neuropathy, in patients using medications that block the sympathetic nervous system (e.g., beta-blockers) [see Drug Interactions ( 7 )] , or in patients who experience recurrent hypoglycemia. Risk Factors for Hypoglycemia The risk of hypoglycemia after an injection is related to the duration of action of the insulin and, in general, is highest when the glucose lowering effect of the insulin is maximal. As with all insulins, the glucose lowering effect time course of HUMULIN 70/30 may vary in different individuals or at different times in the same individual and depends on many conditions, including the area of injection as well as the injection site blood supply and temperature [see Clinical Pharmacology ( 12.2 )] . Other factors which may increase the risk of hypoglycemia include changes in meal pattern (e.g., macronutrient content or timing of meals), changes in level of physical activity, or changes to concomitant drugs [see Drug Interactions ( 7 )] . Patients with renal or hepatic impairment may be at higher risk of hypoglycemia [see Use in Specific Populations ( 8.6 , 8.7 )] . Risk Mitigation Strategies for Hypoglycemia Patients and caregivers must be educated to recognize and manage hypoglycemia. Self-monitoring of blood glucose plays an essential role in the prevention and management of hypoglycemia. In patients at higher risk for hypoglycemia and patients who have reduced symptomatic awareness of hypoglycemia, increased frequency of blood glucose monitoring is recommended. 5.4 Hypoglycemia Due to Medication Errors Accidental mix-ups between insulin products have been reported. To avoid medication errors between HUMULIN 70/30 and other insulins, instruct patients to always check the insulin label before each injection. 5.5 Hypersensitivity Reactions Severe, life-threatening, generalized allergy, including anaphylaxis, can occur with insulins, including HUMULIN 70/30. If hypersensitivity reactions occur, discontinue HUMULIN 70/30; treat per standard of care and monitor until symptoms and signs resolve [see Adverse Reactions ( 6 )] . HUMULIN 70/30 is contraindicated in patients who have had hypersensitivity reactions to HUMULIN 70/30 or any of its excipients. 5.6 Hypokalemia All insulins, including HUMULIN 70/30, cause a shift in potassium from the extracellular to intracellular space, possibly leading to hypokalemia. Untreated hypokalemia may cause respiratory paralysis, ventricular arrhythmia, and death. Monitor potassium levels in patients at risk for hypokalemia if indicated (e.g., patients using potassium-lowering medications, patients taking medications sensitive to serum potassium concentrations). 5.7 Fluid Retention and Heart Failure with Concomitant Use of PPAR-gamma Agonists Thiazolidinediones (TZDs), which are peroxisome proliferator-activated receptor (PPAR)-gamma agonists, can cause dose-related fluid retention, when used in combination with insulin. Fluid retention may lead to or exacerbate heart failure. Patients treated with insulin, including HUMULIN 70/30, and a PPAR-gamma agonist should be observed for signs and symptoms of heart failure. If heart failure develops, it should be managed according to current standards of care, and discontinuation or dose reduction of the PPAR-gamma agonist must be considered."
+    ],
+    "drug_interactions": [
+      "7 DRUG INTERACTIONS Table 1: Clinically Significant Drug Interactions with HUMULIN 70/30 Drugs that May Increase the Risk of Hypoglycemia Drugs: Antidiabetic agents, ACE inhibitors, angiotensin II receptor blocking agents, disopyramide, fibrates, fluoxetine, monoamine oxidase inhibitors, pentoxifylline, pramlintide, salicylates, somatostatin analog (e.g., octreotide), and sulfonamide antibiotics Intervention: Dose adjustment and increased frequency of glucose monitoring may be required when HUMULIN 70/30 is co-administered with these drugs. Drugs that May Decrease the Blood Glucose Lowering Effect of HUMULIN 70/30 Drugs: Atypical antipsychotics (e.g., olanzapine and clozapine), corticosteroids, danazol, diuretics, estrogens, glucagon, isoniazid, niacin, oral contraceptives, phenothiazines, progestogens (e.g., in oral contraceptives), protease inhibitors, somatropin, sympathomimetic agents (e.g., albuterol, epinephrine, terbutaline), and thyroid hormones. Intervention: Dose adjustment and increased frequency of glucose monitoring may be required when HUMULIN 70/30 is co-administered with these drugs. Drugs that May Increase or Decrease the Blood Glucose Lowering Effect of HUMULIN 70/30 Drugs: Alcohol, beta-blockers, clonidine, and lithium salts. Pentamidine may cause hypoglycemia, which may sometimes be followed by hyperglycemia. Intervention: Dose adjustment and increased frequency of glucose monitoring may be required when HUMULIN 70/30 is co-administered with these drugs. Drugs that May Blunt Signs and Symptoms of Hypoglycemia Drugs: Beta-blockers, clonidine, guanethidine, and reserpine Intervention: Increased frequency of glucose monitoring may be required when HUMULIN 70/30 is co-administered with these drugs. Drugs that Affect Glucose Metabolism: Adjustment of insulin dosage may be needed. ( 7 ) Antiadrenergic Drugs (e.g., beta-blockers, clonidine, guanethidine, and reserpine): Signs and symptoms of hypoglycemia may be reduced or absent. ( 5.3 , 7 )"
+    ],
+    "description": [
+      "11 DESCRIPTION Insulin human is produced by recombinant DNA technology utilizing a non-pathogenic laboratory strain of Escherichia coli. The amino acid sequence of insulin human is identical to human insulin and has the empirical formula C 257 H 383 N 65 O 77 S 6 with a molecular weight of 5.808 kDa. HUMULIN 70/30 (insulin isophane human and insulin human) injectable suspension is a mixture of 70% insulin isophane human suspension, an intermediate-acting insulin, and 30% insulin human injection, a short-acting insulin. HUMULIN 70/30 is a suspension of crystals produced from combining insulin human and protamine sulfate under appropriate conditions for crystal formation and mixing with insulin human injection. HUMULIN 70/30 is a sterile, white and cloudy suspension that contains insulin isophane human suspension (NPH) and insulin human injection (regular) for subcutaneous use. Each milliliter of HUMULIN 70/30 contains 100 units of insulin human, dibasic sodium phosphate (3.78 mg), glycerin (16 mg), metacresol (1.6 mg), phenol (0.65 mg), protamine sulfate (0.24 mg), zinc oxide content adjusted to provide 0.025 mg zinc ion, and Water for Injection. The pH is 7.0 to 7.8. Sodium hydroxide and/or hydrochloric acid may be added during manufacture to adjust the pH."
+    ],
+    "indications_and_usage": [
+      "1 INDICATIONS AND USAGE HUMULIN 70/30 is a fixed ratio insulin formulation indicated to improve glycemic control in adults with diabetes mellitus. HUMULIN ® 70/30 is a mixture of insulin isophane human, an intermediate-acting human insulin, and insulin human, a short-acting insulin human, indicated to improve glycemic control in adults with diabetes mellitus. ( 1 )"
+    ]
+  },
+  "retrieval": {
+    "query_date": "2026-12-03",
+    "meta_last_updated": "2026-12-03",
+    "url": "https://api.fda.gov/drug/label.json?search=openfda.rxcui%3A%22106892%22+AND+openfda.application_number%3ABLA%2A&sort=effective_time%3Adesc&limit=10",
+    "step": 2
+  }
+}
