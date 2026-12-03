@@ -283,13 +283,16 @@ TABLE_DATA: dict = {
             "url": "https://example.test/src1",
             "licence": "CC0",
             "accessed": "2026-01-02",
+            "set_id": "0a1b2c3d-0000-4000-8000-0123456789ab",
+            "spl_version": "7",
+            "effective_time": "20200102",
         }
     },
     "ingredients": {
-        "warfarin": {"rxnorm_ingredient": "11289", "synonyms": ["coumadin"]},
-        "aspirin": {"rxnorm_ingredient": "1191", "synonyms": ["acetylsalicylic acid"]},
-        "simvastatin": {"rxnorm_ingredient": "36567", "synonyms": []},
-        "amlodipine": {"rxnorm_ingredient": "17767", "synonyms": []},
+        "warfarin": {"rxnorm_codes": ["11289", "911289"], "synonyms": ["coumadin"]},
+        "aspirin": {"rxnorm_codes": ["1191", "91191"], "synonyms": ["acetylsalicylic acid"]},
+        "simvastatin": {"rxnorm_codes": ["36567", "936567"], "synonyms": []},
+        "amlodipine": {"rxnorm_codes": ["17767", "917767"], "synonyms": []},
     },
     "entries": [
         {
@@ -297,7 +300,7 @@ TABLE_DATA: dict = {
             "drug_a": {"label": "Warfarin", "ingredients": ["warfarin"]},
             "drug_b": {"label": "Aspirin", "ingredients": ["aspirin"]},
             "interaction": "Increased bleeding risk",
-            "severity": "High",
+            "severity": "label section: Warnings",
             "source": "src1",
             "source_location": "Table 2, row 4",
             "added_in": "1.0.0",
