@@ -34,7 +34,7 @@ Accepted by the project owner on 2026-12-03: options 1a, 2c, 3c, 4A and 5c, stat
 - Severity: option A (the label section), set as `SEVERITY_VALUES` in the table code and in the build.
 - Review: by the project owner, extraction fidelity only, recorded per group; "when in doubt, reject".
 - Table format: `sources` gain `set_id`, `spl_version`, `effective_time`; `ingredients` use `rxnorm_codes` (the cohort's clinical-drug RxCUIs) instead of one ingredient RxCUI; `severity` from the fixed set.
-- Proposed new requirement (item `data`, M2, wording for the owner; ID assigned when confirmed): "The curated interaction table shall be produced by a committed script, offline and deterministically, from a committed snapshot of openFDA drug labels and a committed review record; every entry shall quote verbatim sentences of the cited label, identified by set ID, version, effective date and section, shall concern two ingredients taken in different active medication requests by one cohort patient, and shall be included only when the review record accepts it." Verification: test (§4.3.15).
+- New requirement **SRS-020** (item `data`, M2; confirmed by the project owner on 2026-12-03): "The curated interaction table shall be produced by a committed script, offline and deterministically, from a committed snapshot of openFDA drug labels and a committed review record; every entry shall quote verbatim sentences of the cited label, identified by set ID, version, effective date and section, shall concern two ingredients taken in different active medication requests by one cohort patient, and shall be included only when the review record accepts it." Verification: test (§4.3.15).
 
 ## Consequences
 

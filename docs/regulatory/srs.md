@@ -1,6 +1,6 @@
 # Software Requirements Specification
 
-_Inspired by IEC 62304 §5.2. Version 0.4, 2026-12-03. Status: Milestone 0 requirements SRS-001 to SRS-004 Milestone 1 requirements SRS-005 to SRS-011 and Milestone 2 requirements SRS-012 to SRS-018 (with SRS-005 revised) confirmed by the project owner on 2026-12-02; SRS-019 (Milestone 2) confirmed by the project owner on 2026-12-03._
+_Inspired by IEC 62304 §5.2. Version 0.5, 2026-12-03. Status: Milestone 0 requirements SRS-001 to SRS-004 Milestone 1 requirements SRS-005 to SRS-011 and Milestone 2 requirements SRS-012 to SRS-018 (with SRS-005 revised) confirmed by the project owner on 2026-12-02; SRS-019 and SRS-020 (Milestone 2) confirmed by the project owner on 2026-12-03._
 
 ## Conventions
 
@@ -18,6 +18,7 @@ _Inspired by IEC 62304 §5.2. Version 0.4, 2026-12-03. Status: Milestone 0 requi
 | 0.2 | 2026-12-02 | SRS-005 to SRS-011 (Milestone 1, MCP server). Confirmed by the project owner on 2026-12-02 |
 | 0.3 | 2026-12-02 | SRS-012 to SRS-018 (Milestone 2, agent); SRS-005 revised to add `check_interaction` (OP-001). Confirmed by the project owner on 2026-12-02 |
 | 0.4 | 2026-12-03 | SRS-019 (Milestone 2): answer text consistent with its citations, after the first live run (OP-014). Confirmed by the project owner on 2026-12-03 |
+| 0.5 | 2026-12-03 | SRS-020 (Milestone 2, item `data`): build of the curated interaction table from openFDA labels (OP-015, ADR 0007). Confirmed by the project owner on 2026-12-03 |
 
 ## Requirements
 
@@ -210,3 +211,13 @@ _Inspired by IEC 62304 §5.2. Version 0.4, 2026-12-03. Status: Milestone 0 requi
 **Verification level:** Requirement
 **Verification:** test with a fake LLM provider: every reference in the text cited and retrieved → accepted; a reference in the text retrieved but not cited → refusal "malformed final answer"; a reference in the text never retrieved → refusal "ungrounded citation"; tool-call markup in the text → refusal "malformed final answer"; an answer with no reference and no citation → accepted; in every refusal the rejected answer is in the run record.
 **Risk controls:** RC-006
+
+### SRS-020: Build of the curated interaction table
+
+**Software item:** data
+**Milestone:** M2
+**Statement:** The curated interaction table shall be produced by a committed script, offline and deterministically, from a committed snapshot of openFDA drug labels and a committed review record; every entry shall quote verbatim sentences of the cited label, identified by set ID, version, effective date and section, shall concern two ingredients taken in different active medication requests by one cohort patient, and shall be included only when the review record accepts it.
+**Rationale:** The table is the only source of interaction statements (RC-008). Its entries must be checkable by anyone against a public label at a recorded version and reproducible without the network. A mechanical extraction can attribute a sentence to the wrong pair (HAZ-004), so a recorded review gates each entry; the reviewer checks extraction fidelity, not clinical correctness (ADR 0007).
+**Verification level:** Requirement
+**Verification:** test on fixture label snapshots with invented text: two builds give identical bytes; the text of every entry is made only of sentences of its snapshot and its severity is the highest-ranked section among them; a pair that no cohort patient takes in two different active medication requests gets no entry; a missing, stale or invalid review decision stops the build; `build --check` fails when the committed files differ from a fresh build.
+**Risk controls:** RC-008
