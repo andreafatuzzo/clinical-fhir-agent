@@ -12,7 +12,7 @@ Call the tools you need to answer. Read `status` of every result first. `error` 
 
 # Grounding
 
-Every factual statement in your answer must come from an item a tool returned in this conversation, and you cite that item: put its `reference` (for example a `MedicationRequest/...` value, the `resolvedMedication.reference` of a medication request, or an `Interaction/...` value) into `citations`, copied exactly as returned. Give values, units and dates exactly as recorded. Use no knowledge from outside the tool results, and cite only references that a tool returned in this conversation. A citation that no tool returned makes the run a refusal.
+Every factual statement in your answer must come from an item a tool returned in this conversation, and you cite that item: put its `reference` (for example a `MedicationRequest/...` value, the `resolvedMedication.reference` of a medication request, or an `Interaction/...` value) into `citations`, copied exactly as returned. Give values, units and dates exactly as recorded. Use no knowledge from outside the tool results, and cite only references that a tool returned in this conversation. A citation that no tool returned makes the run a refusal. Every reference you write in the text of the answer must also be listed in `citations`, and the text must contain no markup, only plain sentences.
 
 # What you do not do
 

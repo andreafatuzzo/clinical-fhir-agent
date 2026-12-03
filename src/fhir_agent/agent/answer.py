@@ -5,11 +5,13 @@ Architecture.md sections 4.3.6 and 4.3.7. A refusal is a valid outcome, never an
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Final
 
 from fhir_agent.llm.types import JsonObject, ToolSpec
+from fhir_agent.tools import REFERENCE_TYPES
 
 _SUBMIT_DESCRIPTION: Final = (
     "Submit the final answer. Call this exactly once, alone in its response, as the last "
@@ -123,11 +125,38 @@ def _malformed(detail: str) -> AnswerCheck:
     return AnswerCheck(refusal(RefusalCause.MALFORMED_ANSWER), False, (), detail)
 
 
+_MARKUP: Final = (
+    "<parameter",
+    "</parameter>",
+    "<invoke",
+    "</invoke>",
+    "<answer>",
+    "</answer>",
+    "<function_calls>",
+    "</function_calls>",
+)
+_TEXT_REF_RE: Final = re.compile(
+    r"(?<![A-Za-z0-9])(" + "|".join(sorted(REFERENCE_TYPES)) + r")/([A-Za-z0-9\-.]{1,64})"
+)
+
+
+def text_references(text: str) -> tuple[str, ...]:
+    """References written in an answer text, in order of appearance, no duplicates (SRS-019).
+
+    A full stop ending a sentence is not part of the reference.
+    """
+    found: dict[str, None] = {}
+    for match in _TEXT_REF_RE.finditer(text):
+        found[f"{match.group(1)}/{match.group(2).rstrip('.')}"] = None
+    return tuple(found)
+
+
 _KEYS: Final = ("answer", "citations", "refused", "refusal_reason")
 
 
 def check_answer(raw: object, retrieved: frozenset[str]) -> AnswerCheck:
-    """Well-formedness (SRS-012) then grounding of every citation (SRS-013)."""
+    """Well-formedness (SRS-012), markup, grounding of every citation (SRS-013), then the
+    references written in the answer text (SRS-019)."""
     if not isinstance(raw, dict):
         return _malformed("final answer is not an object")
     data: dict[str, Any] = raw
@@ -156,9 +185,22 @@ def check_answer(raw: object, retrieved: frozenset[str]) -> AnswerCheck:
         return _malformed("an answer must not be empty")
     if reason.strip():
         return _malformed("refusal_reason must be empty when not refused")
+    if any(m in answer for m in _MARKUP):
+        return _malformed("tool-call markup in the answer text")
     ungrounded = tuple(c for c in citations if c not in retrieved)
     if ungrounded:
         return AnswerCheck(
             refusal(RefusalCause.UNGROUNDED_CITATION), False, ungrounded, "ungrounded citation"
         )
+    in_text = text_references(answer)
+    not_retrieved = tuple(r for r in in_text if r not in retrieved)
+    if not_retrieved:
+        return AnswerCheck(
+            refusal(RefusalCause.UNGROUNDED_CITATION),
+            False,
+            not_retrieved,
+            "ungrounded citation",
+        )
+    if any(r not in citations for r in in_text):
+        return _malformed("reference in the answer text is not cited")
     return AnswerCheck(FinalAnswer(answer, tuple(citations), False, reason, None), True, (), "")
