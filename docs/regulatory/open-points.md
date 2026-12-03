@@ -17,8 +17,9 @@ _Single register of pending decisions, deferred work and known gaps. Status: liv
 | OP-001 | Drug–drug interaction questions: answer from a small curated table with a cited public source, or declare them out of scope and require a refusal. Synthea data contain no interaction information, so an unsourced answer is a fabrication. | HAZ-004, HAZ-003, intended-use.md §3 | 2026-12-02 | M2 | Open |
 | OP-002 | Exact model IDs and settings (temperature, max tokens) of the agent and of the LLM judge; the judge should not be the same model as the agent. | soup.md, HAZ-005 | 2026-12-02 | M2 | Open |
 | OP-003 | Acceptance thresholds of the evaluation metrics that verify the risk controls of HAZ-002 and HAZ-003 (accuracy per category, fabricated-citation rate, unsupported-entity rate, refusal recall and over-refusal rate), and the dataset split and number of runs they apply to. | HAZ-002, HAZ-003 | 2026-12-02 | M3 | Open |
-| OP-007 | Review the known anomalies of every SOUP item (Python, httpx, Synthea, HAPI FHIR, later the MCP SDK, the LLM SDK and the models) against the versions in use, and record the result in soup.md. | soup.md | 2026-12-02 | M5 | Open |
+| OP-007 | Review the known anomalies of every SOUP item (Python, httpx, Synthea, HAPI FHIR, the MCP SDK `mcp` and `pydantic` with their transitive runtime packages, later the LLM SDK and the models) against the versions in use, and record the result in soup.md. | soup.md | 2026-12-02 | M5 | Open |
 | OP-008 | Define the risk controls of HAZ-005 (misleading evaluation results) and HAZ-006 (instructions injected through record content), with the evaluation metrics that verify them. | HAZ-005, HAZ-006 | 2026-12-02 | M4 | Open |
+| OP-009 | Tool list limits: list tools return at most 50 items (most recent first) with the total and a filter hint, and have no offset parameter. Decide from the M3 evaluation whether questions fail because of incomplete lists, and if so add an `offset` parameter or change the limits (a change of the tool surface, so of the prompt hash). | SRS-010, HAZ-002, ADR 0005 | 2026-12-02 | M3 | Open |
 
 ## Closed
 
