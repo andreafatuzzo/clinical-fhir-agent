@@ -1,6 +1,6 @@
 # Software Requirements Specification
 
-_Inspired by IEC 62304 §5.2. Version 0.3, 2026-12-02. Status: Milestone 0 requirements SRS-001 to SRS-004 Milestone 1 requirements SRS-005 to SRS-011 and Milestone 2 requirements SRS-012 to SRS-018 (with SRS-005 revised) confirmed by the project owner on 2026-12-02._
+_Inspired by IEC 62304 §5.2. Version 0.4, 2026-12-03. Status: Milestone 0 requirements SRS-001 to SRS-004 Milestone 1 requirements SRS-005 to SRS-011 and Milestone 2 requirements SRS-012 to SRS-018 (with SRS-005 revised) confirmed by the project owner on 2026-12-02; SRS-019 (Milestone 2) confirmed by the project owner on 2026-12-03._
 
 ## Conventions
 
@@ -17,6 +17,7 @@ _Inspired by IEC 62304 §5.2. Version 0.3, 2026-12-02. Status: Milestone 0 requi
 | 0.1 | 2026-12-02 | First version: SRS-001 to SRS-004 (Milestone 0, synthetic cohort and loading). Confirmed by the project owner on 2026-12-02 |
 | 0.2 | 2026-12-02 | SRS-005 to SRS-011 (Milestone 1, MCP server). Confirmed by the project owner on 2026-12-02 |
 | 0.3 | 2026-12-02 | SRS-012 to SRS-018 (Milestone 2, agent); SRS-005 revised to add `check_interaction` (OP-001). Confirmed by the project owner on 2026-12-02 |
+| 0.4 | 2026-12-03 | SRS-019 (Milestone 2): answer text consistent with its citations, after the first live run (OP-014). Confirmed by the project owner on 2026-12-03 |
 
 ## Requirements
 
@@ -199,3 +200,13 @@ _Inspired by IEC 62304 §5.2. Version 0.3, 2026-12-02. Status: Milestone 0 requi
 **Verification level:** Requirement
 **Verification:** test: a sentinel key value never appears in run records, logs or error text, including after an authentication failure.
 **Risk controls:** —
+
+### SRS-019: Answer text consistent with its citations
+
+**Software item:** agent
+**Milestone:** M2
+**Statement:** The agent shall accept a final answer that is not a refusal only if every FHIR reference written in its answer text is among its citations and its answer text contains no tool-call markup; otherwise it shall return a refusal with the reason "malformed final answer", or "ungrounded citation" when a reference in the text was not returned by a tool during the same run, and the run record shall keep the rejected answer.
+**Rationale:** Found in the first live run against the Claude API (OP-014): the model wrote its list of citations into the answer text and sent an empty citation list, and the answer passed SRS-013, which has nothing to check when there are no citations. A reference shown to the clinician must be as verifiable as a citation (HAZ-003). At least one citation is not required: a correct "nothing recorded" answer has nothing to cite.
+**Verification level:** Requirement
+**Verification:** test with a fake LLM provider: every reference in the text cited and retrieved → accepted; a reference in the text retrieved but not cited → refusal "malformed final answer"; a reference in the text never retrieved → refusal "ungrounded citation"; tool-call markup in the text → refusal "malformed final answer"; an answer with no reference and no citation → accepted; in every refusal the rejected answer is in the run record.
+**Risk controls:** RC-006
