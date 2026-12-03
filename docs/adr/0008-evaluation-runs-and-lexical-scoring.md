@@ -1,6 +1,6 @@
 # ADR 0008: Evaluation runs and scoring: lexical rules with distractors, refusal for unanswerable questions, self-contained run sets
 
-- **Status:** Proposed
+- **Status:** Accepted (project owner, 2026-12-03)
 - **Date:** 2026-12-03
 - **Deciders:** project owner (decision); tech lead (proposal)
 - **Related:** SRS-021 to SRS-026, RC-010, HAZ-005, HAZ-009, OP-003, OP-011, OP-017, OP-018; [ADR 0003](0003-evaluation-design.md); `architecture.md` §4.4
