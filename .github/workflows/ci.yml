@@ -28,6 +28,9 @@ jobs:
       # Interaction table rebuilt offline from the committed snapshot and review (SRS-020)
       - name: Interaction table check
         run: uv run python scripts/build_interaction_table.py build --check
+      # Evaluation datasets rebuilt in memory equal the committed files (SRS-021, SRS-022)
+      - name: Evaluation datasets check
+        run: uv run python -m fhir_agent_eval build --check
       # Matrix up to date; IDs defined; implemented => verified; marker placement (ADR 0004)
       - name: Traceability checks
         run: uv run python scripts/traceability.py --check
