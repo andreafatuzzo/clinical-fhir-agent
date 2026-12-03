@@ -87,6 +87,7 @@ class _AnthropicConversation:
 
     async def next_turn(self) -> LLMTurn:
         s = self._settings
+        error: ProviderError | None = None
         try:
             request: dict[str, Any] = {
                 "model": s.model_id,
@@ -100,7 +101,11 @@ class _AnthropicConversation:
             }
             response = await self._client.messages.create(**request)
         except anthropic.APIError as exc:
-            raise _provider_error(exc) from None
+            error = _provider_error(exc)
+        if error is not None:
+            # Raised outside the handler, so the SDK exception (which may carry the API
+            # response body) is not even kept as __context__ (SRS-018).
+            raise error
         # Appended unchanged: thinking blocks must go back while tool use continues.
         self._messages.append({"role": "assistant", "content": response.content})
         texts: list[str] = []
