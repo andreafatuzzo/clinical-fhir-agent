@@ -193,7 +193,7 @@ def dump_items(items: Sequence[Item]) -> bytes:
 
 
 def read_items(path: Path) -> tuple[Item, ...]:
-    """Read a dataset file; ``DatasetError`` when unreadable, invalid or not in canonical form."""
+    """Read a dataset file; ``DatasetError`` when unreadable, not UTF-8, or a line is not a valid item."""
     try:
         raw = path.read_bytes()
     except OSError as exc:
