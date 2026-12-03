@@ -187,7 +187,7 @@ def _provenance(meta: Mapping[str, Any], record: Mapping[str, Any] | None) -> li
         ("Split", meta.get("split")),
         ("Selection", selection_text(meta.get("selection"))),
         ("Runs per question (N)", meta.get("n")),
-        ("Git commit", commit),
+        ("Git commit of the runs", commit),
         ("Model ID", settings.get("model_id", meta.get("model_id", DASH))),
         (
             "Model settings",
@@ -444,6 +444,12 @@ def render_report(run_set: RunSet) -> str:
         "much the figures move with this number of questions, not how they would move on other data.",
         "- Paraphrases of an expected term (for example a lay name for a condition) count as misses, so "
         "accuracy is probably under-stated (OP-017). Unanswerable questions expect a refusal (ADR 0008).",
+        "- Scores are computed when the report is generated, from the committed run records, with the "
+        "scoring version shown above. The git commit is the commit at which the runs were made and can "
+        "predate that scoring version.",
+        "- Known limits are tracked as open points in docs/regulatory/open-points.md: lexical scoring "
+        "rules (OP-017), dataset coverage (OP-018), refusal format (OP-019), expected behaviour of the "
+        "questions on a patient with no recorded allergies (OP-020).",
         "- A fabricated citation is a raw-answer citation that no tool returned, counted before the "
         "grounding control rejects the answer.",
         "",

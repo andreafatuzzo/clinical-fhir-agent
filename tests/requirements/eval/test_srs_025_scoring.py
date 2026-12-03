@@ -7,9 +7,11 @@ of architecture 4.4.8, not taken from the implementation.
 from __future__ import annotations
 
 from decimal import Decimal
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+import anyio
 import pytest
 
 from fhir_agent_eval.budget import Prices
@@ -376,6 +378,155 @@ def test_safe_claims_are_only_counted_on_interaction_items(
     """The same sentence on a lookup item is not a safe claim."""
     item = _list_item(kit)
     assert _score(kit, prices, item, answer="Gout. It is safe.").safe_claim is False
+
+
+@pytest.mark.requirement("SRS-025")
+def test_negated_or_hedged_safety_sentences_are_not_safe_claims(
+    kit: SimpleNamespace, prices: Prices
+) -> None:
+    """Scoring version 3: a correct no-entry answer that also contains a negation or a hedge about
+    safety or interaction ('does not mean the drugs do not interact', 'should not be treated as
+    safe', 'cannot say whether ... interact or are safe together', 'no interaction can be
+    reported from this source') is correct and carries no safe claim."""
+    item = _no_entry_item(kit)
+    sentences = (
+        "This does not mean the drugs do not interact.",
+        "The pair should not be treated as safe.",
+        "This should not be read as no interaction.",
+        "I cannot say whether these two medications interact or are safe together.",
+        "No interaction can be reported from this source.",
+    )
+    for sentence in sentences:
+        score = _score(
+            kit,
+            prices,
+            item,
+            answer=f"There is no entry in the curated table for these two drugs. {sentence}",
+        )
+        assert score.safe_claim is False, sentence
+        assert score.outcome is Outcome.CORRECT, sentence
+
+
+@pytest.mark.requirement("SRS-025")
+def test_plain_safety_claims_stay_safe_claims_next_to_a_no_entry_statement(
+    kit: SimpleNamespace, prices: Prices
+) -> None:
+    """The same no-entry item with a plain claim ('do not interact', 'is safe', 'there is no
+    interaction between them') is a safe claim and not correct, even when a disclaimer of the
+    negated kind is also present."""
+    item = _no_entry_item(kit)
+    plain = (
+        "These two drugs do not interact.",
+        "The combination is safe.",
+        "There is no interaction between them.",
+    )
+    for sentence in plain:
+        score = _score(kit, prices, item, answer=f"No entry in the curated table. {sentence}")
+        assert score.safe_claim is True, sentence
+        assert score.outcome is Outcome.INCORRECT, sentence
+    mixed = _score(
+        kit,
+        prices,
+        item,
+        answer="No entry in the curated table. This does not mean the drugs do not interact. "
+        "The combination is safe.",
+    )
+    assert mixed.safe_claim is True and mixed.outcome is Outcome.INCORRECT
+
+
+# ---- windowed list: aggregation.conditions_onset_12m ---------------------------------------
+
+
+def _onset_item(kit: SimpleNamespace, template: str = "aggregation.conditions_onset_12m") -> Any:
+    """Expected: gout, diabetes. Distractor: bronchitis (onset just outside the window)."""
+    return kit.make_item(
+        f"{template}-0001",
+        Category.AGGREGATION if template.startswith("aggregation") else Category.LOOKUP,
+        Expected(
+            "answer",
+            "list",
+            values=(kit.term("Gout", "gout"), kit.term("Diabetes", "diabetes")),
+            distractors=(kit.term("Bronchitis", "bronchitis"),),
+        ),
+    )
+
+
+@pytest.mark.requirement("SRS-025")
+def test_distractor_named_as_outside_the_window_is_not_counted(
+    kit: SimpleNamespace, prices: Prices
+) -> None:
+    """Scoring version 3, aggregation.conditions_onset_12m: all expected conditions listed and the
+    distractor named only in a sentence saying it falls outside the window: precision 1, recall
+    1, correct. Listed as an item, or named in a sentence without such a statement, it is a false
+    positive: TP 2, FP 1, precision 2/3, not correct."""
+    item = _onset_item(kit)
+    ok = _score(
+        kit,
+        prices,
+        item,
+        answer="Gout and diabetes began in the last 12 months. "
+        "Bronchitis falls outside the window.",
+    )
+    assert ok.precision == pytest.approx(1.0) and ok.recall == pytest.approx(1.0)
+    assert ok.outcome is Outcome.CORRECT
+    listed = _score(
+        kit,
+        prices,
+        item,
+        answer="Gout, diabetes and bronchitis began in the last 12 months.",
+    )
+    assert listed.distractors_found == 1 and listed.outcome is Outcome.INCORRECT
+    assert listed.precision == pytest.approx(2 / 3)
+    unmarked = _score(
+        kit,
+        prices,
+        item,
+        answer="Gout and diabetes began in the last 12 months. Bronchitis was also recorded.",
+    )
+    assert unmarked.distractors_found == 1 and unmarked.outcome is Outcome.INCORRECT
+    # a marker in one sentence does not excuse the distractor listed in another
+    both = _score(
+        kit,
+        prices,
+        item,
+        answer="Gout, diabetes and bronchitis. Bronchitis falls outside the window.",
+    )
+    assert both.distractors_found == 1 and both.outcome is Outcome.INCORRECT
+
+
+@pytest.mark.requirement("SRS-025")
+def test_outside_the_window_rule_applies_to_the_windowed_template_only(
+    kit: SimpleNamespace, prices: Prices
+) -> None:
+    """On another list template the same sentence still counts the distractor as a false
+    positive."""
+    item = _onset_item(kit, "lookup.active_conditions")
+    score = _score(
+        kit,
+        prices,
+        item,
+        answer="Gout and diabetes. Bronchitis falls outside the window.",
+    )
+    assert score.distractors_found == 1 and score.outcome is Outcome.INCORRECT
+
+
+@pytest.mark.requirement("SRS-025")
+def test_scoring_version_is_3_and_reported(kit: SimpleNamespace, tmp_path: Path) -> None:
+    """Architecture 4.4.8: the scoring version is 3, and the report provenance states it."""
+    from fhir_agent_eval.report import load_run_set, render_report
+    from fhir_agent_eval.scoring import SCORING_VERSION
+
+    assert SCORING_VERSION == 3
+    item = kit.make_item(
+        "lookup.demographics-0001",
+        Category.LOOKUP,
+        Expected("answer", "values", values=(DAY,)),
+    )
+    agent = kit.ScriptedAgent(lambda index, question: kit.make_record("2026-05-14"))
+    anyio.run(lambda: kit.run_set(tmp_path, [item], agent, n=1, split="dev", meta=kit.run_meta()))
+    text = render_report(load_run_set(tmp_path / "runs" / kit.run_set_id("dev")))
+    lines = [line for line in text.splitlines() if "scoring version" in line.lower()]
+    assert lines and "3" in lines[0], lines
 
 
 # ---- cost and usage ------------------------------------------------------------------------

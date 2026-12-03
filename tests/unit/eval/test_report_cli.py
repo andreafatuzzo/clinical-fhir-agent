@@ -253,6 +253,8 @@ def test_report_is_deterministic_and_has_every_provenance_field(run_set: Path) -
         meta["run_set_id"], meta["git_commit"], "fake-model", "p" * 64, "t" * 64, meta["interaction_table_sha256"],
         meta["dataset_sha256"], meta["cohort_manifest_sha256"], meta["generator"]["name"], str(meta["seed"]),
         meta["reference_date"], "2000 resamples", "20261203", "Scoring version",
+        "Git commit of the runs", "can predate that scoring version", "(OP-017), dataset coverage (OP-018)",
+        "refusal format (OP-019)", "(OP-020)",
     ):  # fmt: skip
         assert text in first, text
     for heading in (
