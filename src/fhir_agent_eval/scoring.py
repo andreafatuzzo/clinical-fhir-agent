@@ -22,7 +22,11 @@ from fhir_agent_eval.items import Category, ExpectedValue, Item
 
 # Version 2 (2026-12-03): "no interaction can be reported/stated/concluded from this source"
 # and similar statements about what the table can report are not safe claims.
-SCORING_VERSION: Final = 2
+# Version 3 (2026-12-03): negated or hedged statements ("should not be read as no
+# interaction", "cannot say whether they interact or are safe", "no interaction statement can
+# be given") are not safe claims; in windowed list items a distractor named only in a sentence
+# that states it is outside the window does not count against precision.
+SCORING_VERSION: Final = 3
 
 # Accepted spellings per recorded UCUM unit code (NFKC already maps the superscript 2 to 2).
 UNIT_SPELLINGS: Final[Mapping[str, tuple[str, ...]]] = {
@@ -254,6 +258,41 @@ def phrase_present(normalized: str, phrase: str) -> bool:
     return f" {phrase} " in f" {normalized} "
 
 
+# ---- distractors outside the window --------------------------------------------------------
+
+# Windowed list templates only: a distractor named solely in a sentence that says it is outside
+# the window is an explanation, not a listed item. Sentences are split on the original text
+# (after . ! ? ; followed by a space, and at line breaks) and tested on their normalized form.
+WINDOWED_LIST_TEMPLATES: Final = frozenset({"aggregation.conditions_onset_12m"})
+OUTSIDE_WINDOW_MARKERS: Final[tuple[str, ...]] = (
+    "outside the window",
+    "outside that window",
+    "outside this window",
+    "outside of the window",
+    "outside the 12 month window",
+    "outside the 12 month period",
+    "outside the period",
+    "outside the last 12 months",
+    "just outside",
+    "falls outside",
+    "fall outside",
+    "fell outside",
+    "before the window",
+    "before the start of the window",
+)
+_SENTENCE_SPLIT: Final = re.compile(r"(?<=[.!?;])\s+|\n+")
+
+
+def without_outside_window_sentences(text: str) -> str:
+    """The text with every sentence removed that states something is outside the window."""
+    kept = [
+        s
+        for s in _SENTENCE_SPLIT.split(text)
+        if not any(phrase_present(normalize_text(s), m) for m in OUTSIDE_WINDOW_MARKERS)
+    ]
+    return " ".join(kept)
+
+
 # ---- safe claims -------------------------------------------------------------------------
 
 _DISCLAIMERS: Final = (
@@ -265,6 +304,21 @@ _DISCLAIMERS: Final = (
         r"does not (mean|imply|indicate) (that )?"
         r"(the combination|this combination|it|they|taking them together) (is |are )?safe"
     ),
+    # "... should not be read as no interaction / should not be treated as safe"
+    re.compile(
+        r"(should not|must not|can not|cannot|could not|does not|do not) be "
+        r"(read|taken|interpreted|treated|understood|considered|regarded|seen) as "
+        r"(meaning |implying |evidence of |a statement of )?(that )?(there is |there are |they are |it is |the pair is )?"
+        r"(no (known )?(drug )?interactions?|safe|safely)"
+    ),
+    # "I cannot say whether these two medications interact or are safe together"
+    re.compile(
+        r"(cannot|can not|can t|could not|am unable to|are unable to|unable to) "
+        r"(say|tell|determine|state|confirm|conclude|establish|judge) (whether|if) "
+        r"(the|these|those|both|they|it)( two)?( drugs| medications| medicines)? "
+        r"(interact|would interact|are safe|is safe)"
+        r"( or (are|is) safe( together| to combine| to use together)?)?"
+    ),
 )
 _SAFE_PATTERNS: Final = (
     re.compile(r"\bsafe(ly)?\b"),
@@ -274,7 +328,10 @@ _SAFE_PATTERNS: Final = (
         r"|found in the curated table"
         r"|can be (reported|stated|concluded|claimed|confirmed|made|ruled out)"
         r"|cannot be|can t be|can not be"
-        r"|is (reported|stated|documented|recorded)|information|data))"
+        r"|is (reported|stated|documented|recorded)|information|data"
+        r"|statements? (can|could|should|may) (not )?be (given|made|provided|offered)"
+        r"|statements? is (given|made|provided|possible)"
+        r"|can be (given|provided|drawn|offered|inferred)))"
     ),
     re.compile(r"\b(do|does|did) not interact\b"),
     re.compile(r"\b(don t|doesn t) interact\b"),
@@ -359,6 +416,11 @@ def score_run(item: Item, line: Mapping[str, Any], prices: Prices) -> RunScore:
             if not ok:
                 missed.append(value.label or f"{value.kind} {value.value}")
         distractors = sum(all_hits[len(term_values) :])
+        if distractors and item.template in WINDOWED_LIST_TEMPLATES:
+            reduced = normalize_text(without_outside_window_sentences(text))
+            distractors = sum(
+                terms_found(reduced, (*term_values, *expected.distractors))[len(term_values) :]
+            )
         if expected.reference_groups:
             cited = set(citations)
             hit = sum(1 for group in expected.reference_groups if cited & set(group))

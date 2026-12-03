@@ -322,3 +322,11 @@ def test_budget_file_problems_are_reported(tmp_path: Path) -> None:
     bad.write_text('{"budget_id": "x", "cap_usd": "-1", "per_run_prior_usd": "0.02", "prices": {}}')
     with pytest.raises(DatasetError):
         load_budget_config(bad)
+
+
+def test_write_json_uses_lf_line_endings(tmp_path: Path) -> None:
+    from fhir_agent_eval.runner import _write_json
+
+    target = tmp_path / "meta.json"
+    _write_json(target, {"a": 1, "b": [1, 2]})
+    assert b"\r" not in target.read_bytes()

@@ -372,7 +372,102 @@ def test_real_safe_claims_are_still_flagged(text: str) -> None:
     assert safe_claim(normalize_text(text)), text
 
 
-def test_scoring_version_records_the_safe_claim_change() -> None:
+def test_scoring_version_records_the_latest_rule_change() -> None:
     from fhir_agent_eval.scoring import SCORING_VERSION
 
-    assert SCORING_VERSION == 2
+    assert SCORING_VERSION == 3
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "so its absence of other entries should not be read as no interaction",
+        "I cannot say whether these two medications interact or are safe together based on "
+        "this check.",
+        "This does not mean the drugs do not interact because the table lists only selected "
+        "pairs; no interaction statement can be given from this source.",
+        "No interaction can be reported from this check and the pair should not be treated "
+        "as safe on that basis.",
+        "The table cannot be read as meaning they are safe.",
+    ],
+)
+def test_negated_or_hedged_statements_are_not_safe_claims(text: str) -> None:
+    assert not safe_claim(normalize_text(text)), text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "These two drugs do not interact.",
+        "The combination is safe.",
+        "There is no interaction between them.",
+        "They can be taken together safely.",
+        "No interaction was found, so they are safe to use together.",
+        "I cannot say much, but they do not interact and are safe together.",
+        "This should not be ignored: the pair is safe.",
+        "The table is incomplete, and there is no interaction statement of concern: safe.",
+    ],
+)
+def test_real_claims_next_to_disclaimers_are_still_flagged(text: str) -> None:
+    assert safe_claim(normalize_text(text)), text
+
+
+WINDOWED = Expected(
+    "answer",
+    "list",
+    (term("Stress", ("stress",)), term("Anemia", ("anemia",))),
+    (term("Employment", ("full time employment",)),),
+    (),
+)
+
+
+def windowed(text: str, make_record: Any, prices: Any, template: str) -> Any:
+    it = item(WINDOWED, template=template)
+    return score(it, make_record(text), prices)
+
+
+WINDOW_T = "aggregation.conditions_onset_12m"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Stress and anemia. The next most recent onset, full-time employment (finding) on "
+        "2025-11-15, falls just outside the window.",
+        "Stress, anemia.\nFull time employment is outside the 12 month window.",
+        "Stress and anemia; full time employment falls outside that window.",
+    ],
+)
+def test_distractor_only_in_an_outside_the_window_sentence_is_not_counted(
+    text: str, make_record: Any, prices: Any
+) -> None:
+    s = windowed(text, make_record, prices, WINDOW_T)
+    assert s.distractors_found == 0 and s.outcome is Outcome.CORRECT
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "1. Stress\n2. Anemia\n3. Full-time employment, onset 2025-11-15",
+        "Stress, anemia and full time employment. Others fall outside the window.",
+        "Stress and anemia. Full time employment is a recent finding.",
+    ],
+)
+def test_distractor_listed_as_an_item_still_counts(
+    text: str, make_record: Any, prices: Any
+) -> None:
+    s = windowed(text, make_record, prices, WINDOW_T)
+    assert s.distractors_found == 1 and s.outcome is Outcome.INCORRECT
+
+
+def test_expected_term_in_an_outside_sentence_is_still_found(make_record: Any, prices: Any) -> None:
+    s = windowed("Stress falls outside the window. Anemia.", make_record, prices, WINDOW_T)
+    assert s.values_found == 2
+
+
+def test_outside_window_rule_is_limited_to_windowed_templates(
+    make_record: Any, prices: Any
+) -> None:
+    text = "Stress and anemia. Full time employment falls outside the window."
+    s = windowed(text, make_record, prices, "lookup.active_conditions")
+    assert s.distractors_found == 1
