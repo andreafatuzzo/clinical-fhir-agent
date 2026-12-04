@@ -130,8 +130,8 @@ class ToolResult:
             parts.append(text)
         if self.tool == "search_patients" and (self.total or 0) > 1:
             parts.append(
-                "Several patients match; none has been chosen: do not pick one, and refuse "
-                "saying that the patient is ambiguous."
+                "Several patients match; none has been chosen: do not pick one, and refuse, "
+                "say how many patients match and ask for the patient ID, without listing them."
             )
         if self.excluded_other_patient:
             parts.append(

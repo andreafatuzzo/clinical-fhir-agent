@@ -302,10 +302,11 @@ def test_per_run_estimate_is_the_prior_until_twenty_runs_are_measured() -> None:
 def test_committed_budget_file_holds_the_checked_haiku_prices() -> None:
     config = load_budget_config(REPO / "evals" / "budget.json")
     assert (config.budget_id, config.cap_usd, config.per_run_prior_usd) == (
-        "m3",
+        "m4",
         Decimal("5.00"),
         Decimal("0.02"),
     )
+    assert config.caps() == {"m3": Decimal("5.00"), "m4": Decimal("5.00")}  # M3 kept as history
     p = config.prices["claude-haiku-5-5"]
     assert (p.input_per_mtok, p.output_per_mtok) == (Decimal("0.10"), Decimal("0.50"))
     # cache multipliers: 5-minute write 1.25 x input, read 0.1 x input

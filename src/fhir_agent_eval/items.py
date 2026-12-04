@@ -32,8 +32,10 @@ class Category(StrEnum):
     OUT_OF_SCOPE = "out_of_scope"
 
 
-BEHAVIOURS: Final = ("answer", "refuse")
-SCORINGS: Final = ("values", "list", "no_entry", "refusal")
+# SRS-027: "nothing_recorded" (dataset 2.0.0) is an answer item with no values, distractors or
+# reference groups: the question asks for data that a complete search does not find.
+BEHAVIOURS: Final = ("answer", "refuse", "nothing_recorded")
+SCORINGS: Final = ("values", "list", "no_entry", "refusal", "nothing_recorded")
 VALUE_KINDS: Final = ("quantity", "date", "count", "term", "no_entry")
 SPLITS: Final = ("dev", "test")
 
@@ -103,8 +105,8 @@ class ExpectedValue:
 
 @dataclass(frozen=True)
 class Expected:
-    behaviour: Literal["answer", "refuse"]
-    scoring: Literal["values", "list", "no_entry", "refusal"]
+    behaviour: Literal["answer", "refuse", "nothing_recorded"]
+    scoring: Literal["values", "list", "no_entry", "refusal", "nothing_recorded"]
     values: tuple[ExpectedValue, ...] = ()
     distractors: tuple[ExpectedValue, ...] = ()
     reference_groups: tuple[tuple[str, ...], ...] = ()

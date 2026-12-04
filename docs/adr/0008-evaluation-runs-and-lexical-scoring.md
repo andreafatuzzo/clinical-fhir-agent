@@ -1,9 +1,9 @@
 # ADR 0008: Evaluation runs and scoring: lexical rules with distractors, refusal for unanswerable questions, self-contained run sets
 
-- **Status:** Accepted (project owner, 2026-12-03)
+- **Status:** Accepted (project owner, 2026-12-03); amendment of decision D accepted by the project owner 2026-12-04 (below)
 - **Date:** 2026-12-03
 - **Deciders:** project owner (decision); tech lead (proposal)
-- **Related:** SRS-021 to SRS-026, RC-010, HAZ-005, HAZ-009, OP-003, OP-011, OP-017, OP-018; [ADR 0003](0003-evaluation-design.md); `architecture.md` §4.4
+- **Related:** SRS-021 to SRS-028, RC-010, RC-011, HAZ-005, HAZ-009, OP-003, OP-011, OP-017, OP-018; [ADR 0003](0003-evaluation-design.md); `architecture.md` §4.4
 
 ## Context
 
@@ -40,3 +40,7 @@ ADR 0003 fixed the evaluation approach (oracle, split by patient, deterministic 
 - **Positive:** scores are reproducible from committed files with no network and no model; a report can always be regenerated; the budget holds across invocations; the `test` history cannot omit a run that started.
 - **Negative and risks:** lexical rules undercount correct paraphrased answers (accuracy reported lower than real; the safe direction for HAZ-005) and can miss an invented fact that is neither expected nor a distractor (covered in part by the fabricated-citation count); the safe-claim phrase list can flag false positives, so flagged runs are listed for review. Refusing on absent data may be judged over-cautious by clinicians. A lost local ledger line would undercount spending: the ledger is flushed per question and committed with each step.
 - **Follow-up:** OP-017 (scoring rules review after the baseline), OP-018 (dataset coverage); thresholds at M4 (OP-003).
+
+## Amendment (2026-12-04, accepted)
+
+- **Decision D amended** (project owner decision on OP-020, 2026-12-04; design in `architecture.md` §4.5): a question about data that a complete search of the record does not find (`unanswerable.no_allergy_record`, `unanswerable.observation_not_recorded`) expects an answer that nothing matching is recorded, with no absence claim; a refusal is an over-refusal (SRS-027, RC-011, scoring version 4, dataset 2.0.0). A question the tools cannot answer (`unanswerable.immunization`: no tool returns Immunization) still expects a refusal. The objection to option E (an uncited negative statement cannot be told from a fabricated one) is answered by scoring the statement as a statement about the record and counting absence claims as a separate, listed metric. Milestone 3 reports keep their dataset 1.0.0 expectations.

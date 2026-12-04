@@ -78,7 +78,7 @@ def test_record_has_every_field_in_the_documented_order(scripted):
     _, result, _ = scripted
     rec = result.record.to_json()
     assert list(rec) == TOP_KEYS
-    assert rec["record_version"] == 2
+    assert rec["record_version"] == 3
     assert rec["reference_date"] is None  # a verbatim prompt was given (tests only)
     assert len(rec["run_id"]) == 32
     assert datetime.fromisoformat(rec["started_at"])
@@ -174,7 +174,12 @@ def test_raw_and_accepted_answers_and_check_are_recorded(scripted):
     assert rec["raw_answer"] == raw
     assert {k: rec["accepted_answer"][k] for k in raw} == raw
     assert rec["accepted_answer"]["refusal_cause"] is None
-    assert rec["answer_check"] == {"accepted": True, "ungrounded": [], "detail": ""}
+    assert rec["answer_check"] == {
+        "accepted": True,
+        "ungrounded": [],
+        "detail": "",
+        "discarded": [],
+    }
     assert rec["retrieved_references"] == ["AllergyIntolerance/a1"]
     assert rec["bound_patient_id"] == PID
     assert rec["provider_error"] is None

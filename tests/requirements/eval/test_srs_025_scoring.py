@@ -511,12 +511,12 @@ def test_outside_the_window_rule_applies_to_the_windowed_template_only(
 
 
 @pytest.mark.requirement("SRS-025")
-def test_scoring_version_is_3_and_reported(kit: SimpleNamespace, tmp_path: Path) -> None:
-    """Architecture 4.4.8: the scoring version is 3, and the report provenance states it."""
+def test_scoring_version_is_4_and_reported(kit: SimpleNamespace, tmp_path: Path) -> None:
+    """Architecture 4.4.8: the scoring version is 4, and the report provenance states it."""
     from fhir_agent_eval.report import load_run_set, render_report
     from fhir_agent_eval.scoring import SCORING_VERSION
 
-    assert SCORING_VERSION == 3
+    assert SCORING_VERSION == 4
     item = kit.make_item(
         "lookup.demographics-0001",
         Category.LOOKUP,
@@ -526,7 +526,7 @@ def test_scoring_version_is_3_and_reported(kit: SimpleNamespace, tmp_path: Path)
     anyio.run(lambda: kit.run_set(tmp_path, [item], agent, n=1, split="dev", meta=kit.run_meta()))
     text = render_report(load_run_set(tmp_path / "runs" / kit.run_set_id("dev")))
     lines = [line for line in text.splitlines() if "scoring version" in line.lower()]
-    assert lines and "3" in lines[0], lines
+    assert lines and "4" in lines[0], lines
 
 
 # ---- cost and usage ------------------------------------------------------------------------

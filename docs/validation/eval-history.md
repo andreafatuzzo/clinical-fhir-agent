@@ -14,9 +14,11 @@ No run of the `test` split has been made.
 | 20261203T172116Z-dev | 2026-12-03 | dev | per_template=1 | claude-haiku-5-5 | 1 | 19 | complete | 19 | 0.0319 |
 | 20261203T185314Z-dev | 2026-12-03 | dev | all | claude-haiku-5-5 | 3 | 69 | complete | 207 | 0.2520 |
 | 20261203T194454Z-dev | 2026-12-03 | dev | all | claude-haiku-5-5 | 3 | 69 | complete | 207 | 0.2391 |
+| 20261204T170032Z-dev | 2026-12-04 | dev | all | claude-haiku-5-5 | 3 | 69 | complete | 207 | 0.2442 |
 
 ## Budget
 
 | Budget | Cap USD | Spent USD | Remaining USD |
 |---|---|---|---|
 | m3 | 5.0000 | 0.5535 | 4.4465 |
+| m4 | 5.0000 | 0.2442 | 4.7558 |

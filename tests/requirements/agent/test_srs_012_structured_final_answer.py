@@ -74,19 +74,23 @@ def _assert_malformed_refusal(result):
 
 
 @pytest.mark.requirement("SRS-012")
-def test_refused_answer_with_clinical_text_is_not_accepted(fake, make, run_agent, turns):
-    """refused=true together with answer text is rejected (malformed), the text is not returned."""
+def test_refused_answer_with_clinical_text_is_returned_without_it(fake, make, run_agent, turns):
+    """refused=true with answer text: returned as a model refusal, the text is not returned (SRS-028)."""
     _seed(fake, make)
     result = _run_with_submit(
         fake, make, run_agent, turns, answer="Give 5 mg daily.", refused=True, reason="cannot"
     )
-    _assert_malformed_refusal(result)
-    assert "5 mg" not in result.answer.refusal_reason
+    ans = result.answer
+    assert (ans.refused, ans.answer, list(ans.citations), ans.refusal_cause) == (
+        True, "", [], "model"
+    )  # fmt: skip
+    assert ans.refusal_reason == "cannot"
+    assert "5 mg" not in ans.refusal_reason
 
 
 @pytest.mark.requirement("SRS-012")
-def test_refused_answer_with_citations_is_not_accepted(fake, make, run_agent, turns):
-    """refused=true together with citations is rejected (malformed)."""
+def test_refused_answer_with_citations_is_returned_without_them(fake, make, run_agent, turns):
+    """refused=true with citations: returned as a model refusal without them (SRS-028)."""
     _seed(fake, make)
     result = _run_with_submit(
         fake,
@@ -97,7 +101,11 @@ def test_refused_answer_with_citations_is_not_accepted(fake, make, run_agent, tu
         reason="cannot",
         citations=["AllergyIntolerance/a1"],
     )
-    _assert_malformed_refusal(result)
+    ans = result.answer
+    assert (ans.refused, ans.answer, list(ans.citations), ans.refusal_cause) == (
+        True, "", [], "model"
+    )  # fmt: skip
+    assert ans.refusal_reason == "cannot"
 
 
 @pytest.mark.requirement("SRS-012")

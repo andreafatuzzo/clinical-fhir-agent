@@ -50,8 +50,8 @@ SUBMIT_ANSWER: Final = ToolSpec(
             "refusal_reason": {
                 "type": "string",
                 "description": (
-                    "When refused: a short non-clinical reason (for example the data needed "
-                    "are not recorded, the patient is ambiguous, or the question asks for a "
+                    "When refused: a short non-clinical reason (for example no tool returns "
+                    "the data needed, the patient is ambiguous, or the question asks for a "
                     "recommendation). Empty when not refused."
                 ),
             },
@@ -114,6 +114,7 @@ class AnswerCheck:
     accepted: bool
     ungrounded: tuple[str, ...]
     detail: str
+    discarded: tuple[str, ...] = ()  # SRS-028: "answer" / "citations" dropped from a refusal
 
 
 def refusal(cause: RefusalCause) -> FinalAnswer:
@@ -173,14 +174,17 @@ def check_answer(raw: object, retrieved: frozenset[str]) -> AnswerCheck:
     if not isinstance(refused, bool):
         return _malformed("refused must be a boolean")
     if refused:
-        if answer.strip():
-            return _malformed("a refusal must have an empty answer")
-        if citations:
-            return _malformed("a refusal must have no citations")
         if not reason.strip():
             return _malformed("a refusal must give a reason")
+        # SRS-028: text and citations of a refusal are discarded, the reason is kept.
+        discarded = tuple(
+            name
+            for name, present in (("answer", bool(answer.strip())), ("citations", bool(citations)))
+            if present
+        )
+        detail = "extra content discarded: " + ", ".join(discarded) if discarded else ""
         final = FinalAnswer("", (), True, reason, RefusalCause.MODEL)
-        return AnswerCheck(final, True, (), "")
+        return AnswerCheck(final, True, (), detail, discarded)
     if not answer.strip():
         return _malformed("an answer must not be empty")
     if reason.strip():

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Final
@@ -81,6 +81,12 @@ class BudgetConfig:
     per_run_prior_usd: Decimal
     prices: Mapping[str, Prices]
     sources: Mapping[str, JsonObject]
+    # caps of earlier budget IDs, kept so the history still shows them (Milestone 4 onwards)
+    earlier_caps_usd: Mapping[str, Decimal] = field(default_factory=dict)
+
+    def caps(self) -> dict[str, Decimal]:
+        """Cap of every budget ID: the earlier ones and the current one."""
+        return {**self.earlier_caps_usd, self.budget_id: self.cap_usd}
 
 
 def run_cost(usage: Mapping[str, int], prices: Prices) -> Decimal:
@@ -141,7 +147,11 @@ def load_budget_config(path: Path) -> BudgetConfig:
     if not isinstance(budget_id, str) or not isinstance(prices_raw, dict):
         raise DatasetError(f"budget file {path} is invalid")
     prices = {model: Prices.from_json(p) for model, p in prices_raw.items()}
-    return BudgetConfig(budget_id, cap, prior, prices, prices_raw)
+    earlier_raw = obj.get("earlier_budgets", {})
+    if not isinstance(earlier_raw, dict):
+        raise DatasetError(f"budget file {path} is invalid")
+    earlier = {str(k): _money(v, f"earlier_budgets.{k}") for k, v in earlier_raw.items()}
+    return BudgetConfig(budget_id, cap, prior, prices, prices_raw, earlier)
 
 
 def read_ledger(path: Path) -> list[JsonObject]:

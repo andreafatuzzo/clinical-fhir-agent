@@ -265,8 +265,8 @@ def test_intervals_are_bootstrap_intervals_by_question_with_the_documented_seed(
     row = next(line for line in text.splitlines() if line.startswith("| all | 4 | 8 |"))
     assert cell([0.5, 1.0, 0.5, 1.0], "dev|all|accuracy") in row
     assert cell([0.0, 0.0, 0.0, 0.5], "dev|all|fabricated_citation") in row
-    # fabricated runs 1, safe claims 1 (the interaction question's second run)
-    assert row.rstrip().endswith("| 1 | 1 |")
+    # fabricated runs 1, safe claims 1, absence claims "-" (no nothing-recorded item; the interaction question's second run)
+    assert row.rstrip().endswith("| 1 | 1 | " + chr(0x2014) + " |")
     lookup = next(line for line in text.splitlines() if line.startswith("| lookup | 1 | 2 |"))
     assert "1.000 (1 question: no interval)" in lookup
     temporal = next(line for line in text.splitlines() if line.startswith("| temporal | 1 | 2 |"))

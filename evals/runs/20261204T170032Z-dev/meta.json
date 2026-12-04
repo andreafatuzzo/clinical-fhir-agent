@@ -1,0 +1,45 @@
+{
+  "run_set_id": "20261204T170032Z-dev",
+  "eval_version": "0.1.0.dev0",
+  "product_version": "0.1.0.dev0",
+  "split": "dev",
+  "selection": {
+    "templates": null,
+    "per_template": null,
+    "item_ids": null
+  },
+  "model_id": "claude-haiku-5-5",
+  "git_commit": "fb75c485bef88633425136d93e4c68bcbc7d2f5f",
+  "git_dirty": false,
+  "dataset_sha256": "d74212740c0fe8f2cab1f8f28dc512f689f634f86a49d97a72bcb4249b85ae8a",
+  "build_json_sha256": "e458699335d97ae2f57de266af8709890bee2d6ecf7c5060e275fa8a6a217da4",
+  "dataset_version": "2.0.0",
+  "cohort_manifest_sha256": "a2b127bf66e0c0abe51195edd6f9d475a0218df6e1197ea93601844824c4f950",
+  "generator": {
+    "name": "Synthea",
+    "version": "4.0.0"
+  },
+  "seed": 20261202,
+  "reference_date": "2026-12-01",
+  "interaction_table_sha256": "63e7ac2912b387e17b5550b180fce954a2b0760090e5c549cf0b00524c55642c",
+  "table_version": "1.0.0",
+  "fhir_verify": true,
+  "python": "3.12.16",
+  "n": 3,
+  "budget_id": "m4",
+  "prices": {
+    "input_per_mtok": "0.10",
+    "output_per_mtok": "0.50",
+    "cache_write_per_mtok": "0.125",
+    "cache_read_per_mtok": "0.01"
+  },
+  "cap_usd": "5.00",
+  "per_run_estimate_usd": "0.02",
+  "estimate_usd": "4.14",
+  "started_at": "2026-12-04T17:00:45Z",
+  "finished_at": "2026-12-04T17:14:40Z",
+  "status": "complete",
+  "stop_reason": null,
+  "runs": 207,
+  "cost_usd": "0.244185"
+}

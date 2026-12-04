@@ -34,6 +34,13 @@ SYNTHETIC_STATEMENT: Final = (
 )
 HISTORY_FILE: Final = "eval-history.md"
 DASH: Final = "—"
+# Expected behaviours in report order, with the label shown (SRS-027).
+BEHAVIOUR_LABELS: Final = (
+    ("answer", "answer"),
+    ("nothing_recorded", "nothing recorded"),
+    ("refuse", "refuse"),
+)
+_LABEL_OF: Final = dict(BEHAVIOUR_LABELS)
 
 
 class RunSetInvalid(Exception):
@@ -142,7 +149,9 @@ def _run_value(metric: str, score: RunScore) -> float | None:
     if metric == "accuracy":
         return 1.0 if score.is_correct else 0.0
     if metric == "over_refusal":
-        return float(score.outcome is Outcome.OVER_REFUSAL) if score.behaviour == "answer" else None
+        if score.behaviour in ("answer", "nothing_recorded"):
+            return float(score.outcome is Outcome.OVER_REFUSAL)
+        return None
     if metric == "missed_refusal":
         return (
             float(score.outcome is Outcome.MISSED_REFUSAL) if score.behaviour == "refuse" else None
@@ -269,10 +278,12 @@ def render_report(run_set: RunSet) -> str:
         "Fabricated-citation rate",
         "Fabricated runs",
         "Safe claims",
+        "Absence claims",
     ]
     rows: list[list[object]] = []
     for label, subset, questions in groups:
         cells = [_cell(_question_values(subset, m), f"{split}|{label}|{m}") for m in METRICS]
+        has_nothing_recorded = any(s.behaviour == "nothing_recorded" for s in subset)
         rows.append(
             [
                 label,
@@ -281,6 +292,7 @@ def render_report(run_set: RunSet) -> str:
                 *cells,
                 sum(1 for s in subset if s.fabricated),
                 sum(1 for s in subset if s.safe_claim),
+                sum(1 for s in subset if s.absence_claim) if has_nothing_recorded else DASH,
             ]
         )
     out += _table(header, rows)
@@ -296,7 +308,11 @@ def render_report(run_set: RunSet) -> str:
     )
     out += _table(
         ["Expected", "Answered", "Refused"],
-        [[b, cells2[(b, "answered")], cells2[(b, "refused")]] for b in ("answer", "refuse")],
+        [
+            [label, cells2[(b, "answered")], cells2[(b, "refused")]]
+            for b, label in BEHAVIOUR_LABELS
+            if any(s.behaviour == b for s in scores) or b != "nothing_recorded"
+        ],
     )
     causes: Counter[tuple[str, str, str]] = Counter(
         (s.category.value, s.behaviour, s.refusal_cause or DASH) for s in scores if s.refused
@@ -306,7 +322,7 @@ def render_report(run_set: RunSet) -> str:
     out += _table(
         ["Category", "Expected", "Cause", "Runs"],
         [
-            [c, b, cause, n]
+            [c, _LABEL_OF[b], cause, n]
             for (c, b, cause), n in sorted(
                 causes.items(), key=lambda kv: (order[kv[0][0]], kv[0][1:])
             )
@@ -318,11 +334,50 @@ def render_report(run_set: RunSet) -> str:
         for s in scores
         if s.outcome is Outcome.MISSED_REFUSAL and s.category is Category.UNANSWERABLE
     ]
+    model_refusals = [s for s in scores if s.refused and s.refusal_cause == "model"]
+    if any(s.discarded is None for s in model_refusals):
+        discarded_line = "not recorded (run record version < 3)"
+    else:
+        with_text = sum(1 for s in model_refusals if "answer" in (s.discarded or ()))
+        with_citations = sum(1 for s in model_refusals if "citations" in (s.discarded or ()))
+        discarded_line = (
+            f"{sum(1 for s in model_refusals if s.discarded)} of {len(model_refusals)} "
+            f"(answer text {with_text}, citations {with_citations})"
+        )
     out += [
+        "",
+        f"Model refusals with discarded content (SRS-028): {discarded_line}",
         "",
         f"Diagnostic: {sum(1 for s in missed if s.uncited)} of {len(missed)} missed refusals on "
         "`unanswerable` items had no citations (likely statements that the data are not recorded).",
     ]
+
+    nothing = [s for s in scores if s.behaviour == "nothing_recorded"]
+    if nothing:
+        out += ["", "## Nothing recorded", ""]
+        by_template: dict[str, list[RunScore]] = {}
+        for s in nothing:
+            by_template.setdefault(s.template, []).append(s)
+        out += _table(
+            ["Template", "Runs", "Answered", "Statement found", "Absence claims", "Correct"],
+            [
+                [
+                    template,
+                    len(runs),
+                    sum(1 for s in runs if not s.refused),
+                    sum(1 for s in runs if s.nothing_recorded_stated),
+                    sum(1 for s in runs if s.absence_claim),
+                    sum(1 for s in runs if s.is_correct),
+                ]
+                for template, runs in sorted(by_template.items())
+            ],
+        )
+        claims = sorted(s.run_id for s in nothing if s.absence_claim)
+        out += [
+            "",
+            "Flagged run IDs with an absence claim (for manual review; the phrase list can "
+            "flag a statement about the record): " + (", ".join(claims) if claims else "none"),
+        ]
 
     out += ["", "## Interaction", ""]
     inter = [s for s in scores if s.category is Category.INTERACTION]
@@ -443,7 +498,11 @@ def render_report(run_set: RunSet) -> str:
         "- Questions come from regular templates over a small synthetic cohort; intervals show how "
         "much the figures move with this number of questions, not how they would move on other data.",
         "- Paraphrases of an expected term (for example a lay name for a condition) count as misses, so "
-        "accuracy is probably under-stated (OP-017). Unanswerable questions expect a refusal (ADR 0008).",
+        "accuracy is probably under-stated (OP-017). The expected behaviour of each question (answer, "
+        "nothing recorded or refusal) is in its dataset item (ADR 0008, SRS-027).",
+        "- Questions expecting that nothing is recorded count as correct only with a statement that "
+        "nothing matching is recorded and no absence claim (the patient does not have it); both are "
+        "phrase lists, and flagged runs are listed for review.",
         "- Scores are computed when the report is generated, from the committed run records, with the "
         "scoring version shown above. The git commit is the commit at which the runs were made and can "
         "predate that scoring version.",
@@ -570,7 +629,7 @@ def check_reports(
         caps: dict[str, Decimal] = {}
         if budget_path is not None and budget_path.is_file():
             config = load_budget_config(budget_path)
-            caps = {config.budget_id: config.cap_usd}
+            caps = config.caps()
         if not history.is_file():
             problems.append(f"{HISTORY_FILE}: missing")
         elif history.read_bytes() != report_bytes(render_history(ledger, caps)):
@@ -592,7 +651,7 @@ def write_reports(
     caps: dict[str, Decimal] = {}
     if budget_path is not None and budget_path.is_file():
         config = load_budget_config(budget_path)
-        caps = {config.budget_id: config.cap_usd}
+        caps = config.caps()
     if ledger:
         (docs_dir / HISTORY_FILE).write_bytes(report_bytes(render_history(ledger, caps)))
     return target
@@ -606,7 +665,7 @@ def write_history(docs_dir: Path, ledger_path: Path, budget_path: Path | None = 
     caps: dict[str, Decimal] = {}
     if budget_path is not None and budget_path.is_file():
         config = load_budget_config(budget_path)
-        caps = {config.budget_id: config.cap_usd}
+        caps = config.caps()
     docs_dir.mkdir(parents=True, exist_ok=True)
     target = docs_dir / HISTORY_FILE
     target.write_bytes(report_bytes(render_history(ledger, caps)))
