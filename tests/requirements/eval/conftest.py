@@ -332,7 +332,7 @@ def make_record(
     provider_error: bool = False,
     run_id: str = "run",
 ) -> dict[str, Any]:
-    """A run record with the fields of architecture 4.3.10 (record version 2) the evaluation reads."""
+    """A run record with the fields of architecture 4.3.10 (record version 3) the evaluation reads."""
     raw_answer = raw
     if raw_answer is None and not provider_error:
         raw_answer = {
@@ -342,7 +342,7 @@ def make_record(
             "refusal_reason": "",
         }
     return {
-        "record_version": 2,
+        "record_version": 3,
         "run_id": run_id,
         "question": "q",
         "reference_date": "2027-03-15",
@@ -367,6 +367,11 @@ def make_record(
             "refusal_reason": "",
             "refusal_cause": (cause or "model") if refused else None,
         },
+        "answer_check": (
+            None
+            if raw_answer is None
+            else {"accepted": True, "ungrounded": [], "detail": "", "discarded": []}
+        ),
         "provider_error": (
             {"error_type": "X", "status_code": None, "request_id": None} if provider_error else None
         ),

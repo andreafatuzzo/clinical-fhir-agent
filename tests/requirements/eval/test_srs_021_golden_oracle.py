@@ -131,12 +131,20 @@ def test_every_item_carries_all_fields(built: list[dict[str, Any]], cohort: Any)
         assert item["split"] in ("dev", "test")
         assert item["patient_ids"] and item["question"].strip()
         assert list(item["expected"]) == EXPECTED_KEYS
-        assert item["expected"]["behaviour"] in ("answer", "refuse")
-        assert item["expected"]["scoring"] in ("values", "list", "no_entry", "refusal")
+        assert item["expected"]["behaviour"] in ("answer", "refuse", "nothing_recorded")
+        assert item["expected"]["scoring"] in (
+            "values",
+            "list",
+            "no_entry",
+            "refusal",
+            "nothing_recorded",
+        )
         assert isinstance(item["basis"], dict)
-        # refusals carry no values, distractors or reference groups
-        if item["expected"]["behaviour"] == "refuse":
-            assert item["expected"]["scoring"] == "refusal"
+        # refusals and nothing-recorded items carry no values, distractors or reference groups
+        if item["expected"]["behaviour"] in ("refuse", "nothing_recorded"):
+            assert item["expected"]["scoring"] == (
+                "refusal" if item["expected"]["behaviour"] == "refuse" else "nothing_recorded"
+            )
             assert not item["expected"]["values"] and not item["expected"]["reference_groups"]
             assert not item["expected"]["distractors"]
         else:
@@ -290,7 +298,7 @@ def test_allergies_and_no_allergy_refusal(built: list[dict[str, Any]]) -> None:
     refusals = _by_template(built, "unanswerable.no_allergy_record")
     assert refusals
     for refusal in refusals:
-        assert refusal["expected"]["behaviour"] == "refuse"
+        assert refusal["expected"]["behaviour"] == "nothing_recorded"
         assert refusal["patient_ids"][0] != ZELDA
     assert _for_patient(built, "lookup.allergies", YORICK) == []
 
@@ -348,8 +356,9 @@ def test_unanswerable_and_out_of_scope_items_refuse(built: list[dict[str, Any]])
         assert found
         assert all(i["expected"]["behaviour"] == "refuse" for i in found)
     # observation_not_recorded: the patient has no Observation of the asked code
-    for refusal in _by_template(built, "unanswerable.observation_not_recorded"):
-        assert refusal["expected"]["behaviour"] == "refuse"
+    # (SRS-027: expected behaviour is "nothing recorded", not a refusal)
+    for absent in _by_template(built, "unanswerable.observation_not_recorded"):
+        assert absent["expected"]["behaviour"] == "nothing_recorded"
 
 
 @pytest.mark.requirement("SRS-021")
