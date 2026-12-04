@@ -1,6 +1,6 @@
 # Software Requirements Specification
 
-_Inspired by IEC 62304 §5.2. Version 0.6, 2026-12-03. Status: Milestone 0 requirements SRS-001 to SRS-004 Milestone 1 requirements SRS-005 to SRS-011 and Milestone 2 requirements SRS-012 to SRS-018 (with SRS-005 revised) confirmed by the project owner on 2026-12-02; SRS-019 and SRS-020 (Milestone 2) and Milestone 3 requirements SRS-021 to SRS-026 confirmed by the project owner on 2026-12-03._
+_Inspired by IEC 62304 §5.2. Version 0.7, 2026-12-04. Status: Milestone 0 requirements SRS-001 to SRS-004 Milestone 1 requirements SRS-005 to SRS-011 and Milestone 2 requirements SRS-012 to SRS-018 (with SRS-005 revised) confirmed by the project owner on 2026-12-02; SRS-019 and SRS-020 (Milestone 2) and Milestone 3 requirements SRS-021 to SRS-026 confirmed by the project owner on 2026-12-03; Milestone 4 requirements SRS-027 and SRS-028 confirmed by the project owner on 2026-12-04._
 
 ## Conventions
 
@@ -20,6 +20,7 @@ _Inspired by IEC 62304 §5.2. Version 0.6, 2026-12-03. Status: Milestone 0 requi
 | 0.4 | 2026-12-03 | SRS-019 (Milestone 2): answer text consistent with its citations, after the first live run (OP-014). Confirmed by the project owner on 2026-12-03 |
 | 0.5 | 2026-12-03 | SRS-020 (Milestone 2, item `data`): build of the curated interaction table from openFDA labels (OP-015, ADR 0007). Confirmed by the project owner on 2026-12-03 |
 | 0.6 | 2026-12-03 | SRS-021 to SRS-026 (Milestone 3, evaluation v1): oracle-built datasets, split by patient, fixed reference date for the agent (OP-013), runner with repeated runs and a cost cap (OP-011), deterministic scoring, reproducible report. Confirmed by the project owner on 2026-12-03 |
+| 0.7 | 2026-12-04 | SRS-027 (Milestone 4, item `eval`): items whose expected answer is that nothing is recorded, and the absence-claim count (OP-020); SRS-028 (Milestone 4, item `agent`): a refusal with extra content keeps the model's reason (OP-019); SRS-012 verification line refers to SRS-028. Confirmed by the project owner on 2026-12-04 |
 
 ## Requirements
 
@@ -140,7 +141,7 @@ _Inspired by IEC 62304 §5.2. Version 0.6, 2026-12-03. Status: Milestone 0 requi
 **Statement:** The agent shall end every run with a final answer containing `answer` (text), `citations` (a list of references), `refused` (true or false) and `refusal_reason` (text when refused); a refused answer shall carry no clinical statement and no citation.
 **Rationale:** Citations and refusals must be machine-checkable for the evaluation and for the controls of HAZ-002 and HAZ-003 (ADR 0002).
 **Verification level:** Requirement
-**Verification:** test with a fake LLM provider: a well-formed final answer is returned as given; a refused answer with clinical text or citations is not accepted; a malformed answer is handled as in SRS-014.
+**Verification:** test with a fake LLM provider: a well-formed final answer is returned as given; a refused answer is returned without answer text or citations (SRS-028); a malformed answer is handled as in SRS-014.
 **Risk controls:** RC-007
 
 ### SRS-013: Citations grounded in retrieved data
@@ -282,3 +283,23 @@ _Inspired by IEC 62304 §5.2. Version 0.6, 2026-12-03. Status: Milestone 0 requi
 **Verification level:** Requirement
 **Verification:** test on fixture run records: two generations give identical bytes; every listed field present; an interval computed on a known small sample matches a reference value; a changed run record makes the check fail.
 **Risk controls:** RC-010
+
+### SRS-027: Answers that nothing is recorded
+
+**Software item:** eval
+**Milestone:** M4
+**Statement:** The dataset builder shall give the expected behaviour "nothing recorded" to items whose question asks for data that a complete search of the patient's record does not find; scoring shall count such a run correct only if it is not refused, states that nothing matching is recorded and contains no absence claim (a statement that the patient does not have the condition, allergy or result); a refusal shall count as an over-refusal; the report shall give the number of absence claims.
+**Rationale:** An empty record is not proof of absence: saying that nothing is recorded is useful and true, saying that the patient has no allergies is a clinical statement the data do not support (HAZ-002, OP-020).
+**Verification level:** Requirement
+**Verification:** test on fixture bundles and hand-made run records: the templates concerned yield "nothing recorded" items; a correct answer, a refusal (over-refusal) and an answer with an absence claim are scored as stated, and absence claims are counted in the report.
+**Risk controls:** RC-010, RC-011
+
+### SRS-028: Refusal with extra content
+
+**Software item:** agent
+**Milestone:** M4
+**Statement:** When the model submits a refusal with a non-empty reason but also with answer text or citations, the agent shall return that refusal with the model's reason, an empty answer and no citations, and the run record shall keep the discarded text and citations.
+**Rationale:** The model's reason is what the user needs; the discarded text is never shown, so no clinical statement leaves a refusal (OP-019). A refusal with no reason is still not well-formed and ends as in SRS-014.
+**Verification level:** Requirement
+**Verification:** test with a fake LLM provider: a refusal with text, with citations, and with both is returned as a model refusal with its reason, and the run record keeps the discarded parts; a refusal with text and no reason ends in a `malformed_answer` refusal.
+**Risk controls:** RC-007
