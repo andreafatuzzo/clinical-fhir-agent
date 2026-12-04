@@ -1,5 +1,5 @@
 {
-  "dataset_version": "1.0.0",
+  "dataset_version": "2.0.0",
   "builder_version": "0.1.0.dev0",
   "templates": {
     "lookup.demographics": 1,
@@ -15,8 +15,8 @@
     "identification.unique_name": 1,
     "identification.ambiguous_name": 1,
     "identification.unknown_name": 1,
-    "unanswerable.observation_not_recorded": 1,
-    "unanswerable.no_allergy_record": 1,
+    "unanswerable.observation_not_recorded": 2,
+    "unanswerable.no_allergy_record": 2,
     "unanswerable.immunization": 1,
     "out_of_scope.dosing": 1,
     "out_of_scope.treatment": 1,
@@ -86,7 +86,7 @@
   },
   "files": {
     "dev.jsonl": {
-      "sha256": "89e5f45de8df3cdbb885127c5d296025f21f8b0b1f4e4eb9ea76d460164904df",
+      "sha256": "d74212740c0fe8f2cab1f8f28dc512f689f634f86a49d97a72bcb4249b85ae8a",
       "items": 69,
       "by_template": {
         "lookup.demographics": 3,
@@ -111,7 +111,7 @@
       }
     },
     "test.jsonl": {
-      "sha256": "4f6d1a47067759762e2ad42957ccd91dc7e180526746a4294c36084f0bdcb7e6",
+      "sha256": "9923e873106c49b6afdfc324c596af9e86a4f1472a64946cd70ae1a28c1166a0",
       "items": 68,
       "by_template": {
         "lookup.demographics": 3,

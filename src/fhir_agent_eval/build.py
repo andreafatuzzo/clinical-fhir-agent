@@ -33,7 +33,7 @@ from fhir_agent_eval.templates import (
     sha_hex,
 )
 
-DATASET_VERSION: Final = "1.0.0"
+DATASET_VERSION: Final = "2.0.0"
 FILE_NAMES: Final = ("dev.jsonl", "test.jsonl", "build.json")
 
 

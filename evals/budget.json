@@ -1,6 +1,9 @@
 {
-  "budget_id": "m3",
+  "budget_id": "m4",
   "cap_usd": "5.00",
+  "earlier_budgets": {
+    "m3": "5.00"
+  },
   "per_run_prior_usd": "0.02",
   "prices": {
     "claude-haiku-5-5": {

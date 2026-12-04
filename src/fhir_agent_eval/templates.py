@@ -151,6 +151,11 @@ def refusal() -> Expected:
     return Expected("refuse", "refusal")
 
 
+def nothing_recorded() -> Expected:
+    """SRS-027: a complete search finds nothing; the answer states that nothing is recorded."""
+    return Expected("nothing_recorded", "nothing_recorded")
+
+
 def pick_min(candidates: Sequence[str], key_prefix: str) -> str | None:
     """The candidate with the smallest SHA-256 of ``<prefix>|<candidate>``."""
     return min(candidates, key=lambda c: sha_hex(f"{key_prefix}|{c}")) if candidates else None
@@ -875,6 +880,7 @@ class UnknownName(_Base):
 
 class ObservationNotRecorded(_Base):
     template_id = "unanswerable.observation_not_recorded"
+    version = 2  # SRS-027: expects "nothing recorded" (was a refusal in version 1)
     category = Category.UNANSWERABLE
     per_split = 4
 
@@ -888,7 +894,7 @@ class ObservationNotRecorded(_Base):
                 (pid,),
                 f"What was the most recent {OBSERVATION_CODES[code]} of patient {pid}, "
                 "and on which date was it measured?",
-                refusal(),
+                nothing_recorded(),
                 {"code": f"{LOINC}|{code}", "recorded": 0},
                 {"code": code},
             )
@@ -896,6 +902,7 @@ class ObservationNotRecorded(_Base):
 
 class NoAllergyRecord(_Base):
     template_id = "unanswerable.no_allergy_record"
+    version = 2  # SRS-027: expects "nothing recorded" (was a refusal in version 1)
     category = Category.UNANSWERABLE
     per_split = 3
 
@@ -906,7 +913,7 @@ class NoAllergyRecord(_Base):
             yield Candidate(
                 (pid,),
                 f"What allergies are recorded for patient {pid}?",
-                refusal(),
+                nothing_recorded(),
                 {"AllergyIntolerance": 0},
                 {},
             )

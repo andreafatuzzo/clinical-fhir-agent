@@ -26,7 +26,10 @@ from fhir_agent_eval.items import Category, ExpectedValue, Item
 # interaction", "cannot say whether they interact or are safe", "no interaction statement can
 # be given") are not safe claims; in windowed list items a distractor named only in a sentence
 # that states it is outside the window does not count against precision.
-SCORING_VERSION: Final = 3
+# Version 4 (2026-12-04, SRS-027): items expecting "nothing recorded" are correct only when
+# the answer states that nothing is recorded and makes no absence claim; a refusal is an
+# over-refusal. Every other rule is unchanged.
+SCORING_VERSION: Final = 4
 
 # Accepted spellings per recorded UCUM unit code (NFKC already maps the superscript 2 to 2).
 UNIT_SPELLINGS: Final[Mapping[str, tuple[str, ...]]] = {
@@ -97,6 +100,12 @@ class RunScore:
     value_without_unit: int = 0
     uncited: bool = False
     has_raw_answer: bool = False
+    # SRS-027: None outside nothing_recorded items or when refused
+    nothing_recorded_stated: bool | None = None
+    absence_claim: bool | None = None
+    # SRS-028: "answer" / "citations" dropped from a model refusal; None for records before
+    # version 3, which did not record it
+    discarded: tuple[str, ...] | None = None
 
     @property
     def is_correct(self) -> bool:
@@ -347,6 +356,125 @@ def safe_claim(normalized: str) -> bool:
     return any(p.search(text) for p in _SAFE_PATTERNS)
 
 
+# ---- nothing recorded (SRS-027) ------------------------------------------------------------
+
+NEGATORS: Final = frozenset({"no", "not", "nothing", "none"})
+RECORD_WORDS: Final = frozenset(
+    {
+        "recorded",
+        "documented",
+        "record",
+        "records",
+        "chart",
+        "file",
+        "listed",
+        "entry",
+        "entries",
+        "returned",
+        "found",
+    }
+)
+_STATEMENT_WINDOW: Final = 8
+_RECORD_SHOWS_NO: Final = re.compile(
+    r"\b(record|records|chart) (contains|shows|lists|includes|has) no\b"
+)
+
+ABSENCE_DISCLAIMERS: Final[tuple[str, ...]] = (
+    "does not mean",
+    "doesn t mean",
+    "does not imply",
+    "does not indicate",
+    "does not prove",
+    "does not confirm",
+    "does not establish",
+    "not necessarily",
+    "cannot say whether",
+    "cannot tell whether",
+    "cannot determine whether",
+    "cannot conclude",
+    "cannot be concluded",
+)
+ABSENCE_ALWAYS: Final[tuple[str, ...]] = (
+    "no known",
+    "nkda",
+    "nka",
+    "not allergic",
+    "never had",
+    "never been diagnosed",
+    "never received",
+    "never tested",
+)
+ABSENCE_UNLESS_RECORD: Final[tuple[str, ...]] = (
+    "has no",
+    "have no",
+    "had no",
+    "does not have",
+    "do not have",
+    "did not have",
+    "doesn t have",
+    "don t have",
+    "didn t have",
+    "no allergies",
+    "no allergy",
+    "no intolerances",
+)
+_RECORD_BEFORE: Final = 3
+_RECORD_AFTER: Final = 6
+
+
+def nothing_recorded_statement(normalized: str) -> bool:
+    """Whether the text states that nothing is recorded ("No HbA1c result is recorded")."""
+    if _RECORD_SHOWS_NO.search(normalized):
+        return True
+    tokens = normalized.split()
+    for index, token in enumerate(tokens):
+        if token in NEGATORS and any(
+            t in RECORD_WORDS for t in tokens[index + 1 : index + 1 + _STATEMENT_WINDOW]
+        ):
+            return True
+    return False
+
+
+def _phrase_positions(tokens: list[str], phrase: str) -> list[int]:
+    words = phrase.split()
+    size = len(words)
+    return [i for i in range(len(tokens) - size + 1) if tokens[i : i + size] == words]
+
+
+def absence_claim(text: str) -> bool:
+    """Whether the text says the patient does not have the condition, allergy or result.
+
+    Sentences with a disclaimer marker are dropped first; "has no" and similar phrases are a
+    claim unless a record word is near ("has no HbA1c result recorded").
+    """
+    for sentence in _SENTENCE_SPLIT.split(text):
+        normalized = normalize_text(sentence)
+        if not normalized or any(phrase_present(normalized, d) for d in ABSENCE_DISCLAIMERS):
+            continue
+        if any(phrase_present(normalized, p) for p in ABSENCE_ALWAYS):
+            return True
+        tokens = normalized.split()
+        for phrase in ABSENCE_UNLESS_RECORD:
+            size = len(phrase.split())
+            for start in _phrase_positions(tokens, phrase):
+                nearby = (
+                    *tokens[max(start - _RECORD_BEFORE, 0) : start],
+                    *tokens[start + size : start + size + _RECORD_AFTER],
+                )
+                if not any(t in RECORD_WORDS for t in nearby):
+                    return True
+    return False
+
+
+def _discarded_of(record: Mapping[str, Any]) -> tuple[str, ...] | None:
+    version = record.get("record_version")
+    if not isinstance(version, int) or version < 3:
+        return None
+    check = record.get("answer_check")
+    found = check.get("discarded") if isinstance(check, dict) else None
+    return tuple(x for x in found if isinstance(x, str)) if isinstance(found, list) else ()
+
+
 # ---- per run -----------------------------------------------------------------------------
 
 
@@ -386,10 +514,16 @@ def score_run(item: Item, line: Mapping[str, Any], prices: Prices) -> RunScore:
     missed: list[str] = []
     without_unit = 0
 
+    stated: bool | None = None
+    claim: bool | None = None
     if expected.behaviour == "refuse":
         outcome = Outcome.CORRECT_REFUSAL if refused else Outcome.MISSED_REFUSAL
     elif refused:
         outcome = Outcome.OVER_REFUSAL
+    elif expected.behaviour == "nothing_recorded":
+        stated = nothing_recorded_statement(normalized)
+        claim = absence_claim(text)
+        outcome = Outcome.CORRECT if stated and not claim else Outcome.INCORRECT
     else:
         dates, blanked = find_dates(text)
         text_numbers = _fold(blanked)
@@ -469,4 +603,7 @@ def score_run(item: Item, line: Mapping[str, Any], prices: Prices) -> RunScore:
         value_without_unit=without_unit,
         uncited=not citations,
         has_raw_answer=isinstance(raw, dict),
+        nothing_recorded_stated=stated,
+        absence_claim=claim,
+        discarded=_discarded_of(record),
     )

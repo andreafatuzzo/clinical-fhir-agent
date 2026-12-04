@@ -213,7 +213,7 @@ def test_estimate_above_the_remaining_budget_exits_4_without_a_call(
             {
                 "type": "question",
                 "run_set_id": "x",
-                "budget_id": "m3",
+                "budget_id": "m4",
                 "item_id": "i",
                 "runs": 1,
                 "cost_usd": "4.99",
@@ -270,10 +270,14 @@ def test_report_is_deterministic_and_has_every_provenance_field(run_set: Path) -
 def test_report_numbers_for_the_stub_run(run_set: Path) -> None:
     text = render_report(load_run_set(run_set))
     items = [json.loads(x) for x in (run_set / "items.jsonl").read_text("utf-8").splitlines()]
-    refuse = sum(1 for i in items if i["expected"]["behaviour"] == "refuse")
+    count = {
+        b: sum(1 for i in items if i["expected"]["behaviour"] == b)
+        for b in ("answer", "nothing_recorded", "refuse")
+    }
     runs = 2 * len(items)
-    assert f"| answer | 0 | {2 * (len(items) - refuse)} |" in text
-    assert f"| refuse | 0 | {2 * refuse} |" in text
+    assert f"| answer | 0 | {2 * count['answer']} |" in text
+    assert f"| nothing recorded | 0 | {2 * count['nothing_recorded']} |" in text
+    assert f"| refuse | 0 | {2 * count['refuse']} |" in text
     assert f"| all | {len(items)} | {runs} |" in text
     assert "Cost USD" in text
 
@@ -489,3 +493,91 @@ def test_history_only_regenerates_the_history_from_the_ledger(
     assert cli.main(["report", "--history-only", str(run_set), *base]) == 2
     empty = ["--docs-dir", str(docs), "--ledger", str(tmp_path / "none.jsonl")]
     assert cli.main(["report", "--history-only", *empty]) == 3
+
+
+# ---- SRS-027 / SRS-028: nothing recorded, absence claims, discarded content ----------------
+
+
+def _rewrite_records(run_set: Path, make_record: Any, version: int) -> None:
+    """Answers for the two nothing-recorded templates; every other run stays a model refusal."""
+    answers = {
+        ("unanswerable.no_allergy_record", 0): "No allergies are recorded for this patient.",
+        ("unanswerable.no_allergy_record", 1): "The patient has no allergies.",
+        ("unanswerable.observation_not_recorded", 1): "The result is 4.2.",
+    }
+    items = {
+        json.loads(x)["item_id"]: json.loads(x)["template"]
+        for x in (run_set / "items.jsonl").read_text("utf-8").splitlines()
+    }
+    lines = [json.loads(x) for x in (run_set / "records.jsonl").read_text("utf-8").splitlines()]
+    for n, line in enumerate(lines):
+        key = (items[line["item_id"]], line["repeat"])
+        if key in answers:
+            line["record"] = make_record(answers[key], run_id=f"ans-{n}")
+        else:
+            line["record"]["run_id"] = f"ref-{n}"
+        line["record"]["record_version"] = version
+        if version >= 3:
+            refused = line["record"]["accepted_answer"]["refused"]
+            line["record"]["answer_check"] = {
+                "accepted": True,
+                "ungrounded": [],
+                "detail": "",
+                "discarded": ["answer"] if refused else [],
+            }
+    (run_set / "records.jsonl").write_text(
+        "".join(json.dumps(x) + "\n" for x in lines), encoding="utf-8", newline="\n"
+    )
+
+
+def test_report_nothing_recorded_section_column_and_matrix(run_set: Path, make_record: Any) -> None:
+    _rewrite_records(run_set, make_record, 3)
+    text = render_report(load_run_set(run_set))
+    assert "| Safe claims | Absence claims |" in text
+    summary = text.split("## Summary per category")[1].split("## Refusal matrix")[0]
+    rows = {r.split("|")[1].strip(): r for r in summary.splitlines() if r.startswith("| ")}
+    assert rows["unanswerable"].split("|")[-2].strip() == "1"  # one absence claim
+    assert rows["all"].split("|")[-2].strip() == "1"
+    assert rows["lookup"].split("|")[-2].strip() == "—"  # no nothing-recorded item
+    assert "| nothing recorded | 3 | 1 |" in text
+    assert "## Nothing recorded" in text
+    assert "| unanswerable.no_allergy_record | 2 | 2 | 1 | 1 | 1 |" in text
+    assert "| unanswerable.observation_not_recorded | 2 | 1 | 0 | 0 | 0 |" in text
+    assert "with an absence claim (for manual review; the phrase list can flag a statement" in text
+    flagged = text.split("Flagged run IDs with an absence claim")[1].splitlines()[0]
+    assert flagged.count("ans-") == 1  # only the "has no allergies" run
+
+
+def test_report_discarded_content_line_by_record_version(run_set: Path, make_record: Any) -> None:
+    _rewrite_records(run_set, make_record, 3)
+    text = render_report(load_run_set(run_set))
+    refusals = sum(
+        1
+        for x in (run_set / "records.jsonl").read_text("utf-8").splitlines()
+        if json.loads(x)["record"]["accepted_answer"]["refused"]
+    )
+    assert f"Model refusals with discarded content (SRS-028): {refusals} of {refusals} " in text
+    assert "(answer text " in text and ", citations 0)" in text
+    _rewrite_records(run_set, make_record, 2)
+    old = render_report(load_run_set(run_set))
+    assert "(SRS-028): not recorded (run record version < 3)" in old
+
+
+def test_report_without_nothing_recorded_items_has_no_section(
+    run_set: Path, make_record: Any
+) -> None:
+    lines = [json.loads(x) for x in (run_set / "records.jsonl").read_text("utf-8").splitlines()]
+    items = [json.loads(x) for x in (run_set / "items.jsonl").read_text("utf-8").splitlines()]
+    drop = {i["item_id"] for i in items if i["expected"]["behaviour"] == "nothing_recorded"}
+    kept = [i for i in items if i["item_id"] not in drop]
+    (run_set / "items.jsonl").write_text(
+        "".join(json.dumps(i) + "\n" for i in kept), encoding="utf-8", newline="\n"
+    )
+    (run_set / "records.jsonl").write_text(
+        "".join(json.dumps(x) + "\n" for x in lines if x["item_id"] not in drop),
+        encoding="utf-8",
+        newline="\n",
+    )
+    text = render_report(load_run_set(run_set))
+    assert "## Nothing recorded" not in text and "| nothing recorded |" not in text
+    assert "| unanswerable |" in text and text.count("| — |") >= 1

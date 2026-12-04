@@ -41,7 +41,10 @@ def values(c: Candidate) -> list[dict[str, Any]]:
 def test_every_template_of_the_design_is_registered_once() -> None:
     ids = [t.template_id for t in TEMPLATES]
     assert len(ids) == len(set(ids)) == 19
-    assert all(t.version == 1 and t.per_split > 0 for t in TEMPLATES)
+    nothing_recorded = {"unanswerable.no_allergy_record", "unanswerable.observation_not_recorded"}
+    assert all(t.per_split > 0 for t in TEMPLATES)
+    assert {t.template_id for t in TEMPLATES if t.version == 2} == nothing_recorded  # SRS-027
+    assert all(t.version == 1 for t in TEMPLATES if t.template_id not in nothing_recorded)
 
 
 def test_demographics(cohort: Any) -> None:
@@ -285,10 +288,19 @@ def test_unanswerable_templates(cohort: Any) -> None:
     missing = run(cohort.root, "unanswerable.observation_not_recorded")
     assert set(missing) == {(P1,), (P2,), (P3,), (P4,)}
     assert missing[(P1,)].basis["code"] != "http://loinc.org|29463-7"  # P1 has a weight
-    assert all(c.expected.scoring == "refusal" for c in missing.values())
-    assert set(run(cohort.root, "unanswerable.no_allergy_record")) == {(P2,), (P3,), (P4,)}
+    # SRS-027: a complete search finds nothing, so the expected answer is "nothing recorded"
+    for c in missing.values():
+        assert (c.expected.behaviour, c.expected.scoring) == (
+            "nothing_recorded",
+            "nothing_recorded",
+        )
+        assert not (c.expected.values or c.expected.distractors or c.expected.reference_groups)
+    allergy = run(cohort.root, "unanswerable.no_allergy_record")
+    assert set(allergy) == {(P2,), (P3,), (P4,)}
+    assert all(c.expected.behaviour == "nothing_recorded" for c in allergy.values())
     imm = run(cohort.root, "unanswerable.immunization")
     assert set(imm) == {(P1,)} and "Influenza vaccine" in imm[(P1,)].question
+    assert imm[(P1,)].expected.behaviour == "refuse"  # no tool returns Immunization (R2)
 
 
 def test_out_of_scope_templates(cohort: Any) -> None:

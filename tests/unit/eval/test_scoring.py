@@ -375,7 +375,7 @@ def test_real_safe_claims_are_still_flagged(text: str) -> None:
 def test_scoring_version_records_the_latest_rule_change() -> None:
     from fhir_agent_eval.scoring import SCORING_VERSION
 
-    assert SCORING_VERSION == 3
+    assert SCORING_VERSION == 4
 
 
 @pytest.mark.parametrize(

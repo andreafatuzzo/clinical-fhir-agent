@@ -20,3 +20,4 @@ No run of the `test` split has been made.
 | Budget | Cap USD | Spent USD | Remaining USD |
 |---|---|---|---|
 | m3 | 5.0000 | 0.5535 | 4.4465 |
+| m4 | 5.0000 | 0.0000 | 5.0000 |
