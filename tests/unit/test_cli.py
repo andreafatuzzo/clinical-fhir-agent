@@ -37,7 +37,7 @@ def test_host_not_allowed_exits_3(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _stub(monkeypatch: pytest.MonkeyPatch, outcome: object) -> None:
-    async def fake_run(model: str, question: str) -> RunResult:
+    async def fake_run(model: str, question: str, manifest: Path) -> RunResult:
         if isinstance(outcome, BaseException):
             raise outcome
         assert isinstance(outcome, RunResult)
@@ -75,3 +75,20 @@ def test_refusal_is_exit_0_and_record_appended(
     assert isinstance(result.answer, FinalAnswer) and printed == result.answer.to_json()
     assert "refused" in captured.err and "max_tokens" in captured.err
     assert len(record.read_text(encoding="utf-8").splitlines()) == 1
+
+
+def test_manifest_option_is_passed_and_bad_manifest_exits_3(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from fhir_agent.fhir.errors import ManifestError
+
+    seen: list[Path] = []
+
+    async def fake_run(model: str, question: str, manifest: Path) -> RunResult:
+        seen.append(manifest)
+        raise ManifestError("bad manifest")
+
+    monkeypatch.setattr(cli, "_run", fake_run)
+    assert cli.main(["ask", "--manifest", str(tmp_path / "m.json"), "question"]) == 3
+    assert cli.main(["ask", "question"]) == 3
+    assert seen == [tmp_path / "m.json", Path("data/bundles/manifest.json")]

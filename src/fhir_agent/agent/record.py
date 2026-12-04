@@ -15,7 +15,7 @@ from typing import Any
 from fhir_agent.agent.answer import FinalAnswer
 from fhir_agent.llm.types import JsonObject, TokenUsage, ToolSpec
 
-RECORD_VERSION = 1
+RECORD_VERSION = 2
 
 
 def sha256_text(text: str) -> str:
@@ -74,6 +74,8 @@ class ToolCallRecord:
     blocked: str | None
     is_error: bool
     status: str | None
+    total: int | None
+    complete: bool | None
     result_sha256: str
     result_chars: int
     references: tuple[str, ...]
@@ -90,6 +92,8 @@ class ToolCallRecord:
             "blocked": self.blocked,
             "is_error": self.is_error,
             "status": self.status,
+            "total": self.total,
+            "complete": self.complete,
             "result_sha256": self.result_sha256,
             "result_chars": self.result_chars,
             "references": list(self.references),
@@ -132,6 +136,7 @@ class RunRecord:
     started_at: str
     duration_s: float
     question: str
+    reference_date: str | None
     provider: str
     settings: JsonObject
     system_prompt_sha256: str
@@ -159,6 +164,7 @@ class RunRecord:
             "started_at": self.started_at,
             "duration_s": self.duration_s,
             "question": self.question,
+            "reference_date": self.reference_date,
             "model": {"provider": self.provider, "settings": self.settings},
             "digests": {
                 "system_prompt_sha256": self.system_prompt_sha256,
