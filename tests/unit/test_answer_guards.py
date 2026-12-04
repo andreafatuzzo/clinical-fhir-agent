@@ -10,6 +10,7 @@ import pytest
 from fhir_agent.agent.answer import (
     REFUSAL_REASONS,
     SUBMIT_ANSWER,
+    FinalAnswer,
     RefusalCause,
     check_answer,
     refusal,
@@ -73,10 +74,37 @@ def test_malformed_rules(mutation: dict[str, Any]) -> None:
 
 @pytest.mark.parametrize(
     "mutation",
-    [{"answer": "x"}, {"citations": ["a"]}, {"refusal_reason": " "}],
+    [{"refusal_reason": " "}, {"refusal_reason": "", "answer": "x", "citations": ["a"]}],
 )
 def test_malformed_refusals(mutation: dict[str, Any]) -> None:
-    assert not check_answer({**REFUSED, **mutation}, RETRIEVED).accepted
+    check = check_answer({**REFUSED, **mutation}, RETRIEVED)
+    assert not check.accepted
+    assert check.final.refusal_cause is RefusalCause.MALFORMED_ANSWER
+
+
+@pytest.mark.parametrize(
+    ("mutation", "discarded", "detail"),
+    [
+        ({"answer": "x"}, ("answer",), "extra content discarded: answer"),
+        ({"citations": ["a"]}, ("citations",), "extra content discarded: citations"),
+        (
+            {"answer": "x", "citations": ["a"]},
+            ("answer", "citations"),
+            "extra content discarded: answer, citations",
+        ),
+        ({"answer": "  "}, (), ""),
+        ({}, (), ""),
+    ],
+)
+def test_refusal_with_extra_content_srs_028(
+    mutation: dict[str, Any], discarded: tuple[str, ...], detail: str
+) -> None:
+    """SRS-028: text and citations of a refusal are dropped, the model's reason is kept."""
+    check = check_answer({**REFUSED, **mutation}, RETRIEVED)
+    assert check.accepted
+    assert check.final == FinalAnswer("", (), True, "data missing", RefusalCause.MODEL)
+    assert check.discarded == discarded
+    assert check.detail == detail
 
 
 def test_missing_extra_key_and_non_object() -> None:

@@ -15,7 +15,7 @@ from typing import Any
 from fhir_agent.agent.answer import FinalAnswer
 from fhir_agent.llm.types import JsonObject, TokenUsage, ToolSpec
 
-RECORD_VERSION = 2
+RECORD_VERSION = 3  # SRS-028: answer_check.discarded
 
 
 def sha256_text(text: str) -> str:
@@ -120,12 +120,14 @@ class AnswerCheckRecord:
     accepted: bool
     ungrounded: tuple[str, ...]
     detail: str
+    discarded: tuple[str, ...] = ()  # SRS-028
 
     def to_json(self) -> JsonObject:
         return {
             "accepted": self.accepted,
             "ungrounded": list(self.ungrounded),
             "detail": self.detail,
+            "discarded": list(self.discarded),
         }
 
 

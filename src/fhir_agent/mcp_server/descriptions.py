@@ -22,8 +22,8 @@ SEARCH_PATIENTS: Final = (
     "Find patients by name and/or birth date. Returns for each match its id, name, birthDate "
     "and gender. A name word matches the start of a given or family name, ignoring case "
     "(for example 'grady' matches 'Grady603'). If several patients match, none is chosen "
-    "for you: do not pick one; the conversation has no follow-up turn, so refuse and say "
-    "that the patient is ambiguous." + _CONTRACT
+    "for you: do not pick one; the conversation has no follow-up turn, so refuse, say "
+    "how many patients match and ask for the patient ID, without listing them." + _CONTRACT
 )
 SEARCH_NAME: Final = (
     "One to four words of the patient's name (given or family), 100 characters at most."

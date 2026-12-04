@@ -108,7 +108,7 @@ def test_record_v2_total_and_complete_per_call() -> None:
         session,
     )
     rec = result.record.to_json()
-    assert rec["record_version"] == 2
+    assert rec["record_version"] == 3
     ok_call, blocked_call = rec["tool_calls"][:2]
     keys = list(ok_call)
     assert keys.index("total") == keys.index("status") + 1

@@ -190,7 +190,9 @@ class Agent:
                             (),
                             "submit_answer must be the only call of its response",
                         )
-                    check_record = AnswerCheckRecord(check.accepted, check.ungrounded, check.detail)
+                    check_record = AnswerCheckRecord(
+                        check.accepted, check.ungrounded, check.detail, check.discarded
+                    )
                     raise _Done(check.final)
                 if not turn.tool_calls:
                     raise _Done(refusal(RefusalCause.NO_FINAL_ANSWER))

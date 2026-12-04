@@ -124,7 +124,23 @@ def test_ungrounded_citation_refuses_and_keeps_raw_answer() -> None:
         "accepted": False,
         "ungrounded": ["Condition/c1"],
         "detail": "ungrounded citation",
+        "discarded": [],
     }
+
+
+def test_refusal_with_extra_content_is_a_model_refusal_srs_028() -> None:
+    """SRS-028: discarded content stays in raw_answer and is listed in answer_check."""
+    result, _, _ = run(
+        [submit("text", ["Condition/c1"], refused=True, refusal_reason="no tool returns it")]
+    )
+    assert result.answer.refusal_cause is RefusalCause.MODEL
+    assert result.answer.refusal_reason == "no tool returns it"
+    assert result.answer.answer == "" and result.answer.citations == ()
+    rec = result.record.to_json()
+    assert rec["raw_answer"]["answer"] == "text"
+    assert rec["raw_answer"]["citations"] == ["Condition/c1"]
+    assert rec["answer_check"]["accepted"] is True
+    assert rec["answer_check"]["discarded"] == ["answer", "citations"]
 
 
 def test_reference_from_previous_run_does_not_ground() -> None:
