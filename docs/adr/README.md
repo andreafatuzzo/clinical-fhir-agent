@@ -12,3 +12,4 @@ Each significant technical decision is recorded as an ADR (template: [`0000-temp
 | [0006](0006-agent-session-guards-and-run-record.md) | Agent session with per-run guards, fixed refusal causes, key from the environment, curated table as digested package data | Accepted |
 | [0007](0007-interaction-table-from-openfda-labels.md) | Interaction table built offline from a committed openFDA label snapshot, verbatim sentences, severity as label placement, reviewed entries | Accepted |
 | [0008](0008-evaluation-runs-and-lexical-scoring.md) | Evaluation runs and scoring: lexical rules with distractors, refusal for unanswerable questions, self-contained run sets | Accepted; amended 2026-12-04 |
+| [0009](0009-llm-judge.md) | LLM judge on flagged runs: replayed tool results, best two of three, calibration before use | Proposed |

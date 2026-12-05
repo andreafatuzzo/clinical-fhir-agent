@@ -21,7 +21,7 @@ A model is SOUP: its behaviour is not specified by its supplier in a verifiable 
 | Model ID | Provider | Used by | Settings | Version reviewed | Known limitations reviewed |
 |---|---|---|---|---|---|
 | `claude-haiku-5-5` | Anthropic (Claude API) | Agent (M2); the only agent model (OP-002, amended 2026-12-03) | effort `medium`; `max_tokens` 16,000; tool-call cap 12; request timeout 300 s, 2 SDK retries; `tool_choice` auto, `strict` on `submit_answer`; automatic prompt caching; thinking adaptive (cannot be disabled; parameter not sent); no sampling parameters (rejected by the API). Recorded in every run record (`architecture.md` §4.3.4) Prompts limited to 100K tokens (OP-012) | — | Not yet reviewed |
-| `claude-sonnet-5-5` | Anthropic (Claude API) | LLM judge of the evaluation (M3), different from the agent model (OP-002) | Set in the Milestone 3 design | — | Not yet reviewed |
+| `claude-sonnet-5-5` | Anthropic (Claude API) | LLM judge of the evaluation (M4, SRS-029, SRS-030), different from the agent model (OP-002); grades only the runs flagged by the deterministic scoring | Proposed (`architecture.md` §4.6.5, awaiting approval): effort `medium`; `max_tokens` 8,000; request timeout 300 s, 2 SDK retries; one strict tool `submit_verdict`, `tool_choice` auto; automatic prompt caching; thinking adaptive (parameter not sent); no sampling parameters (rejected by the API); up to three judgments per run (best two of three); tool results at most 40,000 characters per case. Recorded in every judge pass with the judge prompt digest | — | Not yet reviewed |
 
 ## Tools and services used to produce or serve the data
 
