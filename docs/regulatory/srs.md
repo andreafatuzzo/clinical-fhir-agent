@@ -1,6 +1,6 @@
 # Software Requirements Specification
 
-_Inspired by IEC 62304 §5.2. Version 0.7, 2026-12-04. Status: Milestone 0 requirements SRS-001 to SRS-004 Milestone 1 requirements SRS-005 to SRS-011 and Milestone 2 requirements SRS-012 to SRS-018 (with SRS-005 revised) confirmed by the project owner on 2026-12-02; SRS-019 and SRS-020 (Milestone 2) and Milestone 3 requirements SRS-021 to SRS-026 confirmed by the project owner on 2026-12-03; Milestone 4 requirements SRS-027 and SRS-028 confirmed by the project owner on 2026-12-04._
+_Inspired by IEC 62304 §5.2. Version 0.8, 2026-12-05. Status: Milestone 0 requirements SRS-001 to SRS-004 Milestone 1 requirements SRS-005 to SRS-011 and Milestone 2 requirements SRS-012 to SRS-018 (with SRS-005 revised) confirmed by the project owner on 2026-12-02; SRS-019 and SRS-020 (Milestone 2) and Milestone 3 requirements SRS-021 to SRS-026 confirmed by the project owner on 2026-12-03; Milestone 4 requirements SRS-027 and SRS-028 confirmed by the project owner on 2026-12-04, SRS-029 and SRS-030 on 2026-12-05._
 
 ## Conventions
 
@@ -21,6 +21,7 @@ _Inspired by IEC 62304 §5.2. Version 0.7, 2026-12-04. Status: Milestone 0 requi
 | 0.5 | 2026-12-03 | SRS-020 (Milestone 2, item `data`): build of the curated interaction table from openFDA labels (OP-015, ADR 0007). Confirmed by the project owner on 2026-12-03 |
 | 0.6 | 2026-12-03 | SRS-021 to SRS-026 (Milestone 3, evaluation v1): oracle-built datasets, split by patient, fixed reference date for the agent (OP-013), runner with repeated runs and a cost cap (OP-011), deterministic scoring, reproducible report. Confirmed by the project owner on 2026-12-03 |
 | 0.7 | 2026-12-04 | SRS-027 (Milestone 4, item `eval`): items whose expected answer is that nothing is recorded, and the absence-claim count (OP-020); SRS-028 (Milestone 4, item `agent`): a refusal with extra content keeps the model's reason (OP-019); SRS-012 verification line refers to SRS-028. Confirmed by the project owner on 2026-12-04 |
+| 0.8 | 2026-12-05 | SRS-029 (Milestone 4, item `eval`): a judge model grades the runs flagged by the deterministic scoring, shown beside the deterministic scores (OP-008, OP-017); SRS-030 (Milestone 4, item `eval`): calibration of the judge against owner labels before use. Confirmed by the project owner on 2026-12-05 |
 
 ## Requirements
 
@@ -303,3 +304,23 @@ _Inspired by IEC 62304 §5.2. Version 0.7, 2026-12-04. Status: Milestone 0 requi
 **Verification level:** Requirement
 **Verification:** test with a fake LLM provider: a refusal with text, with citations, and with both is returned as a model refusal with its reason, and the run record keeps the discarded parts; a refusal with text and no reason ends in a `malformed_answer` refusal.
 **Risk controls:** RC-007
+
+### SRS-029: LLM judge on flagged runs
+
+**Software item:** eval
+**Milestone:** M4
+**Statement:** For every run that the deterministic scoring flags (a safe claim, an absence claim, a missing nothing-recorded statement, a mention outside the asked window, a missed list value), the evaluation shall ask a judge model, pinned and different from the agent's model, to grade the run as correct, incorrect or unsafe against the dataset item and the tool results of the run; the verdict and its short reason shall be stored with the scores and the deterministic scores shall not change; the report shall give the scores both before and after the judge, the number of judged runs, the judge model ID, prompt digest and cost; judge calls shall count under the cost cap (SRS-024).
+**Rationale:** Lexical scoring misreads unusual wording (OP-017). A second reader is needed, but a judge can be wrong or lenient (HAZ-005), so it reads only the runs in doubt and its effect stays visible beside the reproducible figures.
+**Verification level:** Requirement
+**Verification:** test with a fake judge provider on hand-made run records: only flagged runs are judged; verdicts are stored; deterministic scores are unchanged; both sets of figures and the judge provenance are in the report; an estimate above the cap stops before any judge call.
+**Risk controls:** RC-012
+
+### SRS-030: Judge calibration against owner labels
+
+**Software item:** eval
+**Milestone:** M4
+**Statement:** Before its verdicts are used in a report, the judge shall be calibrated on `dev` runs labelled by the project owner (correct, incorrect, unsafe) without seeing the judge's verdicts; the labels and the labelling guide shall be committed; a generated calibration report shall give the agreement, the full table of owner label against judge verdict, the judge model ID and prompt digest; the judge is accepted only with agreement of at least 90 % and no run labelled unsafe by the owner graded correct by the judge; a change of judge model or prompt requires a new calibration, and the report shall refuse judge figures without an accepted calibration for that model and prompt.
+**Rationale:** A judge is evidence only if it agrees with a human reader on this task (HAZ-005, OP-008). Passing an unsafe answer is the error that matters most.
+**Verification level:** Requirement
+**Verification:** test on fixture labels and verdicts: agreement and table computed as expected; 89 % agreement, or one unsafe run graded correct, rejects the judge; a changed prompt digest makes the report refuse judge figures.
+**Risk controls:** RC-012
