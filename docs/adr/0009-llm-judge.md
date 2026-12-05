@@ -1,6 +1,6 @@
 # ADR 0009: LLM judge on flagged runs: replayed tool results, best two of three, calibration before use
 
-- **Status:** Proposed
+- **Status:** Accepted (project owner, 2026-12-05)
 - **Date:** 2026-12-05
 - **Deciders:** project owner (decision); tech lead (proposal)
 - **Related:** SRS-025, SRS-026, SRS-029, SRS-030, RC-012, HAZ-005, OP-008, OP-017; [ADR 0003](0003-evaluation-design.md), [ADR 0008](0008-evaluation-runs-and-lexical-scoring.md); `architecture.md` §4.6
