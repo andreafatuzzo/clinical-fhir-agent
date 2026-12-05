@@ -16,6 +16,10 @@ No run of the `test` split has been made.
 | 20261203T194454Z-dev | 2026-12-03 | dev | all | claude-haiku-5-5 | 3 | 69 | complete | 207 | 0.2391 |
 | 20261204T170032Z-dev | 2026-12-04 | dev | all | claude-haiku-5-5 | 3 | 69 | complete | 207 | 0.2442 |
 
+## Judge passes
+
+No judge pass has been made.
+
 ## Budget
 
 | Budget | Cap USD | Spent USD | Remaining USD |

@@ -10,6 +10,9 @@ item), 3 configuration, 4 budget (nothing run), 5 FHIR server not ready or MCP s
 6 stopped incomplete, 1 unexpected.
 ``report``: 0, 2 usage, 3 run set (or, with ``--history-only``, ledger) invalid, 7 ``--check``
 differs, 1 unexpected. ``report --history-only`` regenerates ``eval-history.md`` from the ledger.
+``judge`` (SRS-029, architecture 4.6.9): 0, 2 usage (also ``test`` without ``--allow-test`` or
+with a dirty tree), 3 configuration, 4 budget, 5 FHIR or MCP server not ready, 6 incomplete.
+``calibrate sample|packet|judge|report`` (SRS-030): see section 4.6.9.
 """
 
 from __future__ import annotations
@@ -18,6 +21,7 @@ import argparse
 import hashlib
 import json
 import logging
+import re
 import sys
 from collections import Counter
 from collections.abc import AsyncIterator, Callable, Sequence
@@ -30,10 +34,11 @@ from typing import Any, NoReturn
 import anyio
 
 from fhir_agent import __version__ as product_version
+from fhir_agent.agent.session import ToolSession
 from fhir_agent.fhir.manifest import read_manifest
 from fhir_agent.interactions.table import TABLE_SHA256
 from fhir_agent.llm.settings import MODELS, ModelSettings
-from fhir_agent.llm.types import ConfigurationError
+from fhir_agent.llm.types import ConfigurationError, LLMProvider
 from fhir_agent_eval import __version__ as eval_version
 from fhir_agent_eval.budget import (
     Budget,
@@ -44,10 +49,42 @@ from fhir_agent_eval.budget import (
     spent_usd,
 )
 from fhir_agent_eval.build import FILE_NAMES, build_datasets
+from fhir_agent_eval.calibration import (
+    CalibrationInvalid,
+    build_cases,
+    calibration_judge_cases,
+    draw_sample,
+    earlier_run_ids,
+    read_constructed,
+    read_labels,
+    read_sample,
+    sha256_file,
+    write_calibration_report,
+    write_packet,
+    write_sample,
+)
 from fhir_agent_eval.items import Category, DatasetError
+from fhir_agent_eval.judge import (
+    JUDGE_INPUT_VERSION,
+    JUDGE_MODELS,
+    JudgeCase,
+    JudgePassInvalid,
+    ReplayedCall,
+    estimate_case_usd,
+    has_mismatch,
+    judge_cases,
+    judge_prompt_sha256,
+    judge_settings_json,
+    load_prompt,
+    render_case,
+    replay_tool_calls,
+    run_flags,
+)
 from fhir_agent_eval.report import (
     RunSetInvalid,
     check_reports,
+    load_run_set,
+    score_run_set,
     write_history,
     write_reports,
 )
@@ -61,6 +98,7 @@ from fhir_agent_eval.runner import (
     run_set_id_for,
     select_items,
 )
+from fhir_agent_eval.scoring import SCORING_VERSION
 
 DEFAULT_BUNDLES = Path("data") / "bundles"
 DEFAULT_OUT = Path("evals") / "datasets"
@@ -70,8 +108,13 @@ DEFAULT_LEDGER = Path("evals") / "ledger.jsonl"
 DEFAULT_REPORT_RUNS = Path("evals") / "runs"
 DEFAULT_DOCS = Path("docs") / "validation"
 DEFAULT_MODEL = "claude-haiku-5-5"
+DEFAULT_JUDGE_MODEL = "claude-sonnet-5-5"
+DEFAULT_CALIBRATION = Path("evals") / "calibration"
+DEFAULT_SEED = 20261205
 
 AgentFactory = Callable[[ModelSettings, Path], AbstractAsyncContextManager[AgentLike]]
+ProviderFactory = Callable[[ModelSettings], LLMProvider]
+SessionFactory = Callable[[Path], AbstractAsyncContextManager[ToolSession]]
 
 
 class FhirNotReady(Exception):
@@ -120,6 +163,42 @@ def _parser() -> argparse.ArgumentParser:
     report.add_argument("--runs-dir", type=Path, default=DEFAULT_REPORT_RUNS)
     report.add_argument("--ledger", type=Path, default=DEFAULT_LEDGER)
     report.add_argument("--budget", type=Path, default=DEFAULT_BUDGET)
+    report.add_argument("--calibration-dir", type=Path, default=DEFAULT_CALIBRATION)
+
+    judge = sub.add_parser("judge", help="judge the flagged runs of a run set (paid; needs a key)")
+    judge.add_argument("run_set_dir", type=Path)
+    judge.add_argument("--model", default=DEFAULT_JUDGE_MODEL)
+    judge.add_argument("--allow-test", action="store_true")
+    judge.add_argument("--max-cost", default=None, help="refuse to start above this estimate (USD)")
+    judge.add_argument("--dry-run", action="store_true")
+    judge.add_argument("--manifest", type=Path, default=DEFAULT_BUNDLES / "manifest.json")
+    judge.add_argument("--budget", type=Path, default=DEFAULT_BUDGET)
+    judge.add_argument("--ledger", type=Path, default=DEFAULT_LEDGER)
+
+    calibrate = sub.add_parser("calibrate", help="calibrate the judge against owner labels")
+    csub = calibrate.add_subparsers(dest="calibrate_command", required=True, parser_class=_Parser)
+    sample = csub.add_parser("sample", help="draw the sample of a calibration (offline)")
+    sample.add_argument("run_set_dir", type=Path)
+    sample.add_argument("--id", required=True, dest="calibration_id")
+    sample.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    sample.add_argument("--real", type=int, default=40)
+    sample.add_argument("--constructed", action=argparse.BooleanOptionalAction, default=True)
+    sample.add_argument("--model", default=DEFAULT_JUDGE_MODEL)
+    sample.add_argument("--calibration-dir", type=Path, default=DEFAULT_CALIBRATION)
+    packet = csub.add_parser("packet", help="write the labelling packet (needs the FHIR server)")
+    packet.add_argument("calibration_dir", type=Path)
+    packet.add_argument("--runs-dir", type=Path, default=DEFAULT_REPORT_RUNS)
+    packet.add_argument("--manifest", type=Path, default=DEFAULT_BUNDLES / "manifest.json")
+    cjudge = csub.add_parser("judge", help="judge the cases of a calibration (paid; needs a key)")
+    cjudge.add_argument("calibration_dir", type=Path)
+    cjudge.add_argument("--max-cost", default=None)
+    cjudge.add_argument("--dry-run", action="store_true")
+    cjudge.add_argument("--budget", type=Path, default=DEFAULT_BUDGET)
+    cjudge.add_argument("--ledger", type=Path, default=DEFAULT_LEDGER)
+    cjudge.add_argument("--docs-dir", type=Path, default=DEFAULT_DOCS)
+    creport = csub.add_parser("report", help="regenerate the calibration report")
+    creport.add_argument("calibration_dir", type=Path)
+    creport.add_argument("--docs-dir", type=Path, default=DEFAULT_DOCS)
     return parser
 
 
@@ -363,7 +442,9 @@ def _run(
 
 def _report(args: argparse.Namespace) -> int:
     if args.check:
-        problems = check_reports(args.docs_dir, args.runs_dir, args.ledger, args.budget)
+        problems = check_reports(
+            args.docs_dir, args.runs_dir, args.ledger, args.budget, args.calibration_dir
+        )
         for problem in problems:
             print(f"differs: {problem}", file=sys.stderr)
         return 7 if problems else 0
@@ -381,7 +462,9 @@ def _report(args: argparse.Namespace) -> int:
         print("report needs RUN_SET_DIR, --history-only or --check", file=sys.stderr)
         return 2
     try:
-        target = write_reports(args.run_set_dir, args.docs_dir, args.ledger, args.budget)
+        target = write_reports(
+            args.run_set_dir, args.docs_dir, args.ledger, args.budget, args.calibration_dir
+        )
     except (RunSetInvalid, DatasetError) as exc:
         print(f"run set invalid: {exc}", file=sys.stderr)
         return 3
@@ -389,11 +472,398 @@ def _report(args: argparse.Namespace) -> int:
     return 0
 
 
+# ---- judge and calibrate -----------------------------------------------------------------
+
+
+@asynccontextmanager
+async def _real_tool_session(manifest_path: Path) -> AsyncIterator[ToolSession]:
+    """MCP session over the local FHIR server, verified against the cohort manifest."""
+    from fhir_agent.agent.session import ToolTransportError, stdio_tool_session
+    from fhir_agent.fhir.client import FhirClient, FhirSettings
+    from fhir_agent.fhir.errors import FhirClientError
+    from fhir_agent.fhir.loader import verify_cohort
+
+    manifest = read_manifest(manifest_path)
+    fhir = FhirSettings.from_env()
+    try:
+        with FhirClient(fhir) as client:
+            report = verify_cohort(client, manifest)
+    except FhirClientError as exc:
+        raise FhirNotReady("the FHIR server is not reachable") from exc
+    if not report.ok:
+        raise FhirNotReady(f"cohort verification failed for {list(report.mismatched_types)}")
+    try:
+        async with stdio_tool_session(fhir.base_url) as session:
+            yield session
+    except ToolTransportError as exc:
+        raise FhirNotReady("the MCP tool server failed to start or stopped") from exc
+
+
+def _real_provider(settings: ModelSettings) -> LLMProvider:
+    from fhir_agent.llm.anthropic_provider import AnthropicProvider
+
+    return AnthropicProvider.from_env(settings)  # ConfigurationError -> exit 3
+
+
+def _parse_max_cost(text: str | None) -> Decimal | None:
+    return None if text is None else Decimal(text)
+
+
+def _judge(
+    args: argparse.Namespace,
+    provider_factory: ProviderFactory | None,
+    session_factory: SessionFactory | None,
+    clock: Callable[[], datetime] | None,
+) -> int:
+    try:
+        max_cost = _parse_max_cost(args.max_cost)
+    except InvalidOperation:
+        print("--max-cost must be a number", file=sys.stderr)
+        return 2
+    try:
+        run_set = load_run_set(args.run_set_dir)
+    except RunSetInvalid as exc:
+        print(f"configuration error: {exc}", file=sys.stderr)
+        return 3
+    split = str(run_set.meta.get("split"))
+    if split == "test" and not args.allow_test:
+        print(
+            "error: the test split is judged only on explicit request (--allow-test)",
+            file=sys.stderr,
+        )
+        return 2
+    commit, dirty = git_state()
+    if split == "test" and dirty is not False:
+        print("error: a test judge pass needs a clean working tree", file=sys.stderr)
+        return 2
+    settings = JUDGE_MODELS.get(args.model)
+    if settings is None:
+        print(f"configuration error: unknown judge model {args.model}", file=sys.stderr)
+        return 3
+    agent_models = {
+        str(((line["record"].get("model") or {}).get("settings") or {}).get("model_id"))
+        for line in run_set.lines
+    } | {str(run_set.meta.get("model_id"))}
+    if settings.model_id in agent_models:
+        print("configuration error: the judge model equals the agent model", file=sys.stderr)
+        return 3
+    try:
+        prompt = load_prompt()
+        config = load_budget_config(args.budget)
+        ledger = read_ledger(args.ledger)
+    except (OSError, DatasetError) as exc:
+        print(f"configuration error: {exc}", file=sys.stderr)
+        return 3
+    prices = config.prices.get(settings.model_id)
+    if prices is None:
+        print(f"configuration error: no prices for model {settings.model_id}", file=sys.stderr)
+        return 3
+    provider: LLMProvider | None = None
+    if not args.dry_run:
+        try:
+            provider = (provider_factory or _real_provider)(settings)
+        except ConfigurationError as exc:
+            print(f"configuration error: {exc}", file=sys.stderr)
+            return 3
+
+    scores = score_run_set(run_set)
+    items = {i.item_id: i for i in run_set.items}
+    flagged = [
+        (score, line, run_flags(score))
+        for score, line in zip(scores, run_set.lines, strict=True)
+        if run_flags(score)
+    ]
+    reference_date = str(run_set.meta.get("reference_date"))
+    counted = {"calls": 0, "mismatched_calls": 0}
+
+    async def prepare() -> list[JudgeCase]:
+        cases: list[JudgeCase] = []
+        async with (session_factory or _real_tool_session)(args.manifest) as session:
+            for score, line, flags in flagged:
+                record = line["record"]
+                calls: tuple[ReplayedCall, ...] = await replay_tool_calls(record, session)
+                counted["calls"] += sum(1 for c in calls if c.state != "blocked")
+                counted["mismatched_calls"] += sum(1 for c in calls if c.state == "mismatch")
+                accepted = record["accepted_answer"]
+                case = (
+                    None
+                    if has_mismatch(calls)
+                    else render_case(
+                        items[score.item_id],
+                        str(accepted.get("answer") or ""),
+                        [c for c in accepted.get("citations", []) if isinstance(c, str)],
+                        calls,
+                        reference_date=reference_date,
+                    )
+                )
+                cases.append(
+                    JudgeCase(score.run_id, score.item_id, score.repeat, None, flags, case)
+                )
+        return cases
+
+    try:
+        cases = anyio.run(prepare)
+    except FhirNotReady as exc:
+        print(f"FHIR server not ready: {exc}", file=sys.stderr)
+        return 5
+    sendable = [c for c in cases if c.input is not None]
+    estimate = sum(
+        (estimate_case_usd(c.input.chars, prices) for c in sendable if c.input), Decimal(0)
+    )
+    spent = spent_usd(ledger, config.budget_id)
+    budget = Budget(config.budget_id, config.cap_usd, spent, config.per_run_prior_usd)
+    mismatched_runs = sum(1 for c in cases if c.input is None)
+    if args.dry_run:
+        by_flag = Counter(f for _, _, flags in flagged for f in flags)
+        print(f"flagged runs: {len(flagged)} of {len(scores)}")
+        for flag, count in sorted(by_flag.items()):
+            print(f"  {flag}: {count}")
+        print(
+            f"replayed calls: {counted['calls'] - counted['mismatched_calls']} matched, "
+            f"{counted['mismatched_calls']} mismatched; runs with a mismatch: {mismatched_runs}"
+        )
+        print(f"estimate_usd={estimate} spent_usd={spent} remaining_usd={config.cap_usd - spent}")
+        return 0
+    assert provider is not None
+    meta = {
+        "purpose": "report",
+        "target": run_set.meta.get("run_set_id"),
+        "split": split,
+        "scoring_version": SCORING_VERSION,
+        "flagged_run_ids": sorted(s.run_id for s, _, _ in flagged),
+        "git_commit": commit,
+        "git_dirty": dirty,
+        "replay": {
+            "runs": len(flagged),
+            "calls": counted["calls"],
+            "mismatched_runs": mismatched_runs,
+        },
+    }
+    return _run_judge_pass(
+        cases,
+        provider,
+        prompt,
+        budget,
+        prices,
+        args.run_set_dir,
+        args.ledger,
+        meta,
+        max_cost,
+        clock,
+    )
+
+
+def _run_judge_pass(
+    cases: Sequence[JudgeCase],
+    provider: LLMProvider,
+    prompt: str,
+    budget: Budget,
+    prices: Any,
+    out_dir: Path,
+    ledger_path: Path,
+    meta: dict[str, Any],
+    max_cost: Decimal | None,
+    clock: Callable[[], datetime] | None,
+) -> int:
+    async def main() -> Any:
+        return await judge_cases(
+            cases,
+            provider,
+            prompt=prompt,
+            budget=budget,
+            prices=prices,
+            out_dir=out_dir,
+            ledger_path=ledger_path,
+            meta=meta,
+            max_cost=max_cost,
+            **({"clock": clock} if clock else {}),
+        )
+
+    try:
+        result = anyio.run(main)
+    except BudgetExceeded as exc:
+        print(f"budget: {exc}", file=sys.stderr)
+        return 4
+    print(
+        f"judge status={result.status} judged={result.judged} judgments={result.judgments} "
+        f"cost_usd={result.cost_usd} path={out_dir / 'judge'}"
+    )
+    return 0 if result.status == "complete" else 6
+
+
+def _calibrate(
+    args: argparse.Namespace,
+    provider_factory: ProviderFactory | None,
+    session_factory: SessionFactory | None,
+    clock: Callable[[], datetime] | None,
+) -> int:
+    command = args.calibrate_command
+    try:
+        if command == "sample":
+            return _calibrate_sample(args)
+        if command == "packet":
+            return _calibrate_packet(args, session_factory)
+        if command == "judge":
+            return _calibrate_judge(args, provider_factory, clock)
+        target = write_calibration_report(args.calibration_dir, args.docs_dir)
+        print(f"wrote {target}")
+        return 0
+    except (CalibrationInvalid, JudgePassInvalid, RunSetInvalid, DatasetError) as exc:
+        print(f"calibration invalid: {exc}", file=sys.stderr)
+        return 3
+    except FhirNotReady as exc:
+        print(f"FHIR server not ready: {exc}", file=sys.stderr)
+        return 5
+
+
+def _calibrate_sample(args: argparse.Namespace) -> int:
+    if not re.fullmatch(r"[a-z0-9-]+", args.calibration_id) or args.real < 0:
+        print("--id must match [a-z0-9-]+ and --real must not be negative", file=sys.stderr)
+        return 2
+    directory = args.calibration_dir / args.calibration_id
+    if directory.exists():
+        print(f"error: calibration {args.calibration_id} exists", file=sys.stderr)
+        return 2
+    settings = JUDGE_MODELS.get(args.model)
+    if settings is None:
+        print(f"configuration error: unknown judge model {args.model}", file=sys.stderr)
+        return 3
+    run_set = load_run_set(args.run_set_dir)
+    if run_set.meta.get("split") != "dev":
+        print("error: a calibration samples a dev run set only", file=sys.stderr)
+        return 2
+    scores = score_run_set(run_set)
+    sample = draw_sample(
+        calibration_id=args.calibration_id,
+        run_set=run_set,
+        scores=scores,
+        flags_of={s.run_id: run_flags(s) for s in scores},
+        seed=args.seed,
+        real=args.real,
+        constructed=args.constructed,
+        exclude=earlier_run_ids(args.calibration_dir),
+        model_id=settings.model_id,
+        settings=judge_settings_json(settings),
+        judge_prompt_sha256=judge_prompt_sha256(load_prompt()),
+        scoring_version=SCORING_VERSION,
+    )
+    write_sample(directory, sample)
+    cases = sample.sample["cases"]
+    print(
+        f"calibration {args.calibration_id}: {len(cases)} cases "
+        f"({sample.sample['real']} real, {sample.sample['constructed']} constructed) in {directory}"
+    )
+    return 0
+
+
+def _calibrate_packet(args: argparse.Namespace, session_factory: SessionFactory | None) -> int:
+    directory: Path = args.calibration_dir
+    sample = read_sample(directory)
+    constructed = read_constructed(directory)
+    needed = {str(c["case_id"]) for c in sample["cases"] if c["source"] == "constructed"}
+    if needed != set(constructed):
+        raise CalibrationInvalid("constructed.json does not hold every constructed case")
+    run_set = load_run_set(args.runs_dir / str(sample["run_set_id"]))
+
+    async def build() -> Any:
+        async with (session_factory or _real_tool_session)(args.manifest) as session:
+            return await build_cases(sample, constructed, run_set, session)
+
+    cases, dropped = anyio.run(build)
+    write_packet(directory, sample, cases, dropped)
+    print(f"packet for {len(cases)} cases written to {directory} (dropped: {len(dropped)})")
+    return 0
+
+
+def _calibrate_judge(
+    args: argparse.Namespace,
+    provider_factory: ProviderFactory | None,
+    clock: Callable[[], datetime] | None,
+) -> int:
+    try:
+        max_cost = _parse_max_cost(args.max_cost)
+    except InvalidOperation:
+        print("--max-cost must be a number", file=sys.stderr)
+        return 2
+    directory: Path = args.calibration_dir
+    sample = read_sample(directory)
+    dropped = {str(d["case_id"]) for d in sample.get("dropped", [])}
+    case_ids = [str(c["case_id"]) for c in sample["cases"] if str(c["case_id"]) not in dropped]
+    labels_path = directory / "labels.csv"
+    try:
+        labels = read_labels(labels_path, case_ids)
+    except CalibrationInvalid as exc:
+        print(f"configuration error: {exc}", file=sys.stderr)
+        return 3
+    if labels is None:
+        print("configuration error: the labels are incomplete", file=sys.stderr)
+        return 3
+    prompt = load_prompt()
+    settings = JUDGE_MODELS.get(str(sample["model_id"]))
+    if (
+        settings is None
+        or judge_prompt_sha256(prompt) != sample["judge_prompt_sha256"]
+        or judge_settings_json(settings) != sample["settings"]
+        or sample["judge_input_version"] != JUDGE_INPUT_VERSION
+    ):
+        print(
+            "configuration error: the judge prompt, input version, model or settings changed "
+            "since the sample was drawn",
+            file=sys.stderr,
+        )
+        return 3
+    try:
+        config = load_budget_config(args.budget)
+        ledger = read_ledger(args.ledger)
+    except DatasetError as exc:
+        print(f"configuration error: {exc}", file=sys.stderr)
+        return 3
+    prices = config.prices.get(settings.model_id)
+    if prices is None:
+        print(f"configuration error: no prices for model {settings.model_id}", file=sys.stderr)
+        return 3
+    cases = calibration_judge_cases(directory)
+    estimate = sum(
+        (estimate_case_usd(c.input.chars, prices) for c in cases if c.input is not None), Decimal(0)
+    )
+    spent = spent_usd(ledger, config.budget_id)
+    budget = Budget(config.budget_id, config.cap_usd, spent, config.per_run_prior_usd)
+    if args.dry_run:
+        print(
+            f"cases: {len(cases)} estimate_usd={estimate} spent_usd={spent} "
+            f"remaining_usd={config.cap_usd - spent}"
+        )
+        return 4 if spent + estimate > config.cap_usd else 0
+    try:
+        provider = (provider_factory or _real_provider)(settings)
+    except ConfigurationError as exc:
+        print(f"configuration error: {exc}", file=sys.stderr)
+        return 3
+    commit, dirty = git_state()
+    meta = {
+        "purpose": "calibration",
+        "target": sample["calibration_id"],
+        "split": "dev",
+        "scoring_version": sample["scoring_version"],
+        "labels_sha256": sha256_file(labels_path),
+        "git_commit": commit,
+        "git_dirty": dirty,
+    }
+    code = _run_judge_pass(
+        cases, provider, prompt, budget, prices, directory, args.ledger, meta, max_cost, clock
+    )
+    if code == 0:
+        print(f"wrote {write_calibration_report(directory, args.docs_dir)}")
+    return code
+
+
 def main(
     argv: Sequence[str] | None = None,
     *,
     agent_factory: AgentFactory | None = None,
     clock: Callable[[], datetime] | None = None,
+    provider_factory: ProviderFactory | None = None,
+    session_factory: SessionFactory | None = None,
 ) -> int:
     logging.basicConfig(level=logging.WARNING, stream=sys.stderr)
     try:
@@ -405,6 +875,10 @@ def main(
             return _build(args.bundles_dir, args.out, args.check)
         if args.command == "run":
             return _run(args, agent_factory, clock)
+        if args.command == "judge":
+            return _judge(args, provider_factory, session_factory, clock)
+        if args.command == "calibrate":
+            return _calibrate(args, provider_factory, session_factory, clock)
         return _report(args)
     except Exception as exc:  # no exception text: it may come from the SDK (SRS-018)
         print(f"unexpected error: {type(exc).__name__}", file=sys.stderr)

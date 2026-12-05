@@ -14,6 +14,7 @@ committed datasets. What each patient is meant to exercise:
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -26,6 +27,7 @@ from typing import Any
 import pytest
 
 from fhir_agent.fhir.manifest import GeneratorInfo, build_manifest, manifest_to_bytes
+from fhir_agent.llm.types import LLMTurn, StopKind, TokenUsage, ToolCall
 from fhir_agent_eval.budget import Prices
 from fhir_agent_eval.items import Category, Expected, ExpectedValue, Item
 
@@ -476,9 +478,275 @@ def kit() -> SimpleNamespace:
         make_record=make_record,
         as_line=as_line,
         ScriptedAgent=ScriptedAgent,
+        StepClock=StepClock,
         run_meta=run_meta,
         run_set_id=run_set_id,
         run_set=run_set,
         USAGE=USAGE,
         USAGE_COST=USAGE_COST,
+    )
+
+
+# --- LLM judge fixtures (SRS-029, SRS-030) -------------------------------------------------------
+
+JUDGE_MODEL = "claude-sonnet-5-5"
+NL = chr(10)
+
+
+def sha_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def verdict_turn(verdict: str, reason: str = "the reason") -> LLMTurn:
+    """A judge turn calling ``submit_verdict`` once; usage costs USAGE_COST at the fixture prices."""
+    return LLMTurn(
+        StopKind.TOOL_USE,
+        "tool_use",
+        "",
+        (ToolCall("tc1", "submit_verdict", {"verdict": verdict, "reason": reason}),),
+        TokenUsage(**USAGE),
+        served_model=JUDGE_MODEL,
+        request_id="req-1",
+    )
+
+
+def best_two(verdict: str, reason: str = "the reason") -> list[LLMTurn]:
+    """The script of one case in which the first two judgments agree (early stop)."""
+    return [verdict_turn(verdict, reason), verdict_turn(verdict, reason)]
+
+
+class StubSession:
+    """A ``ToolSession`` returning fixed texts by (tool name, arguments); records the calls."""
+
+    transport = "stub"
+
+    def __init__(self, results: dict[tuple[str, str], str]) -> None:
+        self.results = results
+        self.calls: list[tuple[str, dict[str, Any]]] = []
+
+    async def list_tools(self) -> tuple[Any, ...]:
+        return ()
+
+    async def call_tool(self, name: str, arguments: dict[str, Any]) -> tuple[str, bool]:
+        self.calls.append((name, arguments))
+        return self.results[(name, json.dumps(arguments, sort_keys=True))], False
+
+
+def tool_call_entry(
+    index: int, text: str, arguments: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """A ``tool_calls`` entry of a record as written by the agent (architecture 4.3.10)."""
+    return {
+        "index": index,
+        "turn": 0,
+        "call_id": f"c{index}",
+        "name": "get_x",
+        "arguments": arguments if arguments is not None else {"patient": "pt-1"},
+        "sent": True,
+        "blocked": None,
+        "is_error": False,
+        "status": "ok",
+        "total": 1,
+        "complete": True,
+        "result_sha256": sha_text(text),
+        "result_chars": len(text),
+        "references": [],
+        "duration_s": 0.1,
+    }
+
+
+def current_judge_prompt() -> tuple[str, str]:
+    """The packaged judge prompt and its digest, computed here from the documented algorithm
+    (architecture 4.6.4): SHA-256 of the canonical JSON of system text, tool and input version."""
+    from fhir_agent_eval import judge
+
+    text = (Path(judge.__file__).parent / "judge_prompt.md").read_text("utf-8")
+    tool = judge.VERDICT_TOOL
+    payload = {
+        "system": text,
+        "tool": {
+            "name": tool.name,
+            "description": tool.description,
+            "input_schema": tool.input_schema,
+            "strict": tool.strict,
+        },
+        "input_version": judge.JUDGE_INPUT_VERSION,
+    }
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return text, sha_text(canonical)
+
+
+def judge_pass_meta(
+    *,
+    purpose: str,
+    target: str,
+    split: str = "dev",
+    prompt_sha: str,
+    flagged_run_ids: list[str] | None = None,
+    labels_sha256: str | None = None,
+    model_id: str = JUDGE_MODEL,
+) -> dict[str, Any]:
+    """The caller-supplied fields of ``judge.json`` listed in architecture 4.6.6."""
+    from fhir_agent_eval import judge
+
+    return {
+        "judge_set_id": "20261205T100000Z-judge",
+        "purpose": purpose,
+        "target": target,
+        "split": split,
+        "model_id": model_id,
+        "settings": judge.judge_settings_json(judge.JUDGE_MODELS[model_id]),
+        "judge_prompt_sha256": prompt_sha,
+        "judge_input_version": judge.JUDGE_INPUT_VERSION,
+        "scoring_version": 4,
+        "flagged_run_ids": sorted(flagged_run_ids or []) if purpose == "report" else None,
+        "labels_sha256": labels_sha256,
+        "budget_id": "m4",
+        "prices": {
+            "input_per_mtok": "0.10",
+            "output_per_mtok": "0.50",
+            "cache_write_per_mtok": "0.125",
+            "cache_read_per_mtok": "0.01",
+        },
+        "estimate_usd": "0",
+        "git_commit": "0123456789abcdef0123456789abcdef01234567",
+        "git_dirty": False,
+        "replay": {"runs": 0, "calls": 0, "mismatched_runs": 0},
+    }
+
+
+def judge_prices() -> Prices:
+    return Prices(Decimal("0.10"), Decimal("0.50"), Decimal("0.125"), Decimal("0.01"))
+
+
+@pytest.fixture
+def make_calibration(tmp_path: Path) -> Callable[..., Path]:
+    """``make_calibration(root, cal_id, labels, verdicts, ...)``: write a calibration directory
+    (``sample.json``, ``cases.jsonl``, ``labels.csv``) and run the judge pass over its cases with
+    a scripted provider, as ``calibrate judge`` does; returns the directory. ``labels`` are the
+    owner labels and ``verdicts`` the verdicts of the (agreeing) first two judgments per case."""
+    import anyio
+
+    from fhir_agent.llm.fake import ScriptedProvider
+    from fhir_agent_eval import judge
+    from fhir_agent_eval.budget import Budget
+
+    def make(
+        root: Path,
+        cal_id: str,
+        labels: list[str],
+        verdicts: list[str],
+        *,
+        sample_prompt_sha: str | None = None,
+        judged: bool = True,
+    ) -> Path:
+        directory = root / cal_id
+        directory.mkdir(parents=True)
+        prompt, digest = current_judge_prompt()
+        recorded = sample_prompt_sha or digest
+        ids = [f"C{n:02d}" for n in range(1, len(labels) + 1)]
+        settings = judge.judge_settings_json(judge.JUDGE_MODELS[JUDGE_MODEL])
+        sample = {
+            "calibration_id": cal_id,
+            "run_set_id": "20261203T100000Z-dev",
+            "seed": 1,
+            "real": len(ids),
+            "constructed": False,
+            "exclude": [],
+            "model_id": JUDGE_MODEL,
+            "settings": settings,
+            "judge_prompt_sha256": recorded,
+            "judge_input_version": judge.JUDGE_INPUT_VERSION,
+            "scoring_version": 4,
+            "cases": [
+                {
+                    "case_id": c,
+                    "run_id": f"run-{c}",
+                    "item_id": f"lookup.weight-{c}",
+                    "repeat": 0,
+                    "source": "run",
+                    "type": None,
+                    "intended": None,
+                    "flags": [],
+                    "deterministic_outcome": "incorrect",
+                }
+                for c in ids
+            ],
+        }
+        (directory / "sample.json").write_text(json.dumps(sample, indent=1) + NL, "utf-8")
+        texts = {c: f"case text of {c}" for c in ids}
+        rows = [
+            {
+                "case_id": c,
+                "run_id": f"run-{c}",
+                "item_id": f"lookup.weight-{c}",
+                "repeat": 0,
+                "source": "run",
+                "input_sha256": sha_text(texts[c]),
+                "input_chars": len(texts[c]),
+                "truncated": False,
+                "input": texts[c],
+            }
+            for c in ids
+        ]
+        (directory / "cases.jsonl").write_text(
+            "".join(json.dumps(r) + NL for r in rows), "utf-8", newline="\n"
+        )
+        csv_bytes = (
+            "case,label,note\n" + "".join(f"{c},{x},\n" for c, x in zip(ids, labels, strict=True))
+        ).encode()
+        (directory / "labels.csv").write_bytes(csv_bytes)
+        if not judged:
+            return directory
+        cases = [
+            judge.JudgeCase(
+                f"run-{c}",
+                f"lookup.weight-{c}",
+                0,
+                c,
+                (),
+                judge.CaseInput(texts[c], sha_text(texts[c]), len(texts[c]), False),
+            )
+            for c in ids
+        ]
+        provider = ScriptedProvider(
+            judge.JUDGE_MODELS[JUDGE_MODEL], [[t] for v in verdicts for t in best_two(v)]
+        )
+        meta = judge_pass_meta(
+            purpose="calibration",
+            target=cal_id,
+            prompt_sha=recorded,
+            labels_sha256=hashlib.sha256(csv_bytes).hexdigest(),
+        )
+        anyio.run(
+            lambda: judge.judge_cases(
+                cases,
+                provider,
+                prompt=prompt,
+                budget=Budget("m4", Decimal("5.00"), Decimal(0), Decimal("0.02")),
+                prices=judge_prices(),
+                out_dir=directory,
+                ledger_path=root.parent / "cal-ledger.jsonl",
+                meta=meta,
+                clock=StepClock(),
+            )
+        )
+        return directory
+
+    return make
+
+
+@pytest.fixture
+def judge_kit(kit: SimpleNamespace) -> SimpleNamespace:
+    """Helpers of the judge tests, on top of ``kit``."""
+    return SimpleNamespace(
+        JUDGE_MODEL=JUDGE_MODEL,
+        sha_text=sha_text,
+        verdict_turn=verdict_turn,
+        best_two=best_two,
+        StubSession=StubSession,
+        tool_call_entry=tool_call_entry,
+        current_prompt=current_judge_prompt,
+        pass_meta=judge_pass_meta,
+        prices=judge_prices,
     )

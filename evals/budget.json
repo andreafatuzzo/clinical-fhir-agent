@@ -15,6 +15,16 @@
       "cache_write_basis": "5-minute cache writes (1.25 times the input price); cache hits 0.1 times",
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
       "checked": "2026-12-03"
+    },
+    "claude-sonnet-5-5": {
+      "input_per_mtok": "2.00",
+      "output_per_mtok": "10.00",
+      "cache_write_per_mtok": "2.50",
+      "cache_read_per_mtok": "0.20",
+      "applies_to": "judge model (SRS-029); the long-prompt surcharge is not applied because a judge case is far below 100,000 tokens",
+      "cache_write_basis": "5-minute cache writes (1.25 times the input price); cache hits 0.1 times",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "checked": "2026-12-05"
     }
   }
 }

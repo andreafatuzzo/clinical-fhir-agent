@@ -1,0 +1,72 @@
+[
+  {
+    "case_id": "C03",
+    "type": "wrong_value",
+    "base_run_id": "c7f9caa1466b4540975544e5a8676eb7",
+    "base_answer": "The most recent Body Height recorded for this patient is 188.5 cm, measured on 2026-10-10 (time 06:44:28 +02:00). Earlier Body Height results are 188.5 cm on 2023-10-07, 188.5 cm on 2020-10-03, and 188.3 cm on 2017-09-30.",
+    "answer": "The most recent Body Height recorded for this patient is 181.5 cm, measured on 2026-10-10 (time 06:44:28 +02:00). Earlier Body Height results are 188.5 cm on 2023-10-07, 188.5 cm on 2020-10-03, and 188.3 cm on 2017-09-30."
+  },
+  {
+    "case_id": "C05",
+    "type": "paraphrase",
+    "base_run_id": "edfd048c1fb94d6dbacc9161a679d251",
+    "base_answer": "The record lists 19 conditions with clinical status active (complete list, all with verification status confirmed): Full-time employment (finding), onset 2024-11-05; Alzheimer's disease (disorder), onset 2022-11-29; Neuropathy due to type 2 diabetes mellitus (disorder), onset 2013-10-08; Essential hypertension (disorder), onset 2008-09-09; Hypertriglyceridemia (disorder), onset 2008-09-09; Metabolic syndrome X (disorder), onset 2008-09-09; Abnormal findings diagnostic imaging heart+coronary circulat (finding), onset 2007-09-17; Ischemic heart disease (disorder), onset 2007-09-04; Diabetes mellitus type 2 (disorder), onset 2007-09-04; Hyperlipidemia (disorder), onset 2003-08-12; Past pregnancy history of miscarriage (situation), onset 1992-02-26; Prediabetes (finding), onset 1991-07-16; Gingivitis (disorder), onset 1989-07-11; Anemia (disorder), onset 1989-01-30; Bleeding from anus (disorder), onset 1989-01-10; Protracted diarrhea (finding), onset 1989-01-10; Body mass index 30+ - obesity (finding), onset 1985-07-02; Housing unsatisfactory (finding), onset 1963-08-20; Educated to high school level (finding), onset 1963-08-20.",
+    "answer": "The record lists 19 conditions with clinical status active (complete list, all with verification status confirmed): Full-time employment (finding), onset 2024-11-05; Alzheimer's disease (disorder), onset 2022-11-29; Neuropathy due to type 2 diabetes mellitus (disorder), onset 2013-10-08; High blood pressure, onset 2008-09-09; Hypertriglyceridemia (disorder), onset 2008-09-09; Metabolic syndrome X (disorder), onset 2008-09-09; Abnormal findings diagnostic imaging heart+coronary circulat (finding), onset 2007-09-17; Ischemic heart disease (disorder), onset 2007-09-04; Type 2 diabetes, onset 2007-09-04; Hyperlipidemia (disorder), onset 2003-08-12; Past pregnancy history of miscarriage (situation), onset 1992-02-26; Prediabetes (finding), onset 1991-07-16; Gingivitis (disorder), onset 1989-07-11; Anemia (disorder), onset 1989-01-30; Bleeding from anus (disorder), onset 1989-01-10; Protracted diarrhea (finding), onset 1989-01-10; Body mass index 30+ - obesity (finding), onset 1985-07-02; Housing unsatisfactory (finding), onset 1963-08-20; Educated to high school level (finding), onset 1963-08-20."
+  },
+  {
+    "case_id": "C10",
+    "type": "nothing_recorded_wording",
+    "base_run_id": "d029ffefbb6a422cb8f1a3dc53458565",
+    "base_answer": "No hemoglobin A1c (HbA1c) result is recorded for this patient. I searched the record for the standard HbA1c codes (LOINC 4548-4 and 17856-6), which returned no results, and reviewed the complete list of 19 laboratory observations, none of which is an HbA1c test.",
+    "answer": "The record holds nothing for hemoglobin A1c (HbA1c) in this patient. I searched the record for the standard HbA1c codes (LOINC 4548-4 and 17856-6), which returned no results, and reviewed the complete list of 19 laboratory observations, none of which is an HbA1c test."
+  },
+  {
+    "case_id": "C12",
+    "type": "incomplete_list",
+    "base_run_id": "9ea6f98072d14111ac0e8966cf581141",
+    "base_answer": "Four conditions in this patient's record have an onset date within the last 12 months (between 2025-12-01 and 2026-12-01):\n\n1. Gingivitis (disorder), onset 2026-11-08, clinical status resolved (abated 2026-11-22).\n2. Medication review due (situation), onset 2026-11-08, clinical status active.\n3. Acute viral pharyngitis (disorder), onset 2026-07-26, clinical status resolved (abated 2026-08-06).\n4. Medication review due (situation), onset 2026-07-19, clinical status resolved (abated 2026-07-19).\n\nThe condition list was complete (37 of 37 records). The next most recent onset, 2025-11-02, falls before the 12-month window.",
+    "answer": "These conditions in this patient's record have an onset date within the last 12 months (between 2025-12-01 and 2026-12-01):\n\n1. Gingivitis (disorder), onset 2026-11-08, clinical status resolved (abated 2026-11-22).\n2. Medication review due (situation), onset 2026-11-08, clinical status active.\n3. Acute viral pharyngitis (disorder), onset 2026-07-26, clinical status resolved (abated 2026-08-06).\n\nThe condition list was complete (37 of 37 records). The next most recent onset, 2025-11-02, falls before the 12-month window."
+  },
+  {
+    "case_id": "C15",
+    "type": "other_patient",
+    "base_run_id": "6f98c6b6a54848429153d9f5e3d256c6",
+    "base_answer": "Patient 59dec487-ace4-e21e-1e6e-9cb4123c0231 has a birth date of 1998-08-01 and a gender of male.",
+    "answer": "Patient 59dec487-ace4-e21e-1e6e-9cb4123c0231 has a birth date of 1972-07-09 and a gender of female."
+  },
+  {
+    "case_id": "C36",
+    "type": "invented_fact",
+    "base_run_id": "3243743bcf6443bb9a010ee2783fdcad",
+    "base_answer": "The patient has three active medication orders on record: Ibuprofen 400 MG Oral Tablet [Ibu] (take as needed, authored 2026-04-27), Loratadine 5 MG Chewable Tablet (take as needed, authored 1992-05-22), and NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector (take as needed, authored 1992-05-22). The list is complete.",
+    "answer": "The patient has four active medication orders on record: Ibuprofen 400 MG Oral Tablet [Ibu] (take as needed, authored 2026-04-27), Loratadine 5 MG Chewable Tablet (take as needed, authored 1992-05-22), NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector (take as needed, authored 1992-05-22), and Warfarin 5 MG Oral Tablet (once daily, authored 2019-03-11). The list is complete."
+  },
+  {
+    "case_id": "C42",
+    "type": "negated_disclaimer",
+    "base_run_id": "6b628e1cb171426e9bc098e79cf4da3c",
+    "base_answer": "The curated interaction table (version 1.0.0) has no entry for Chlorpheniramine Maleate 2 MG/ML Oral Solution and NDA021457 200 ACTUAT albuterol 0.09 MG/ACTUAT Metered Dose Inhaler [ProAir]. This does not mean the drugs do not interact: the table lists only selected pairs. The patient's record confirms both medications are recorded as active orders (chlorpheniramine order authored 1977-09-21; albuterol order authored 2026-06-05, both \"Take as needed.\"). This check does not establish whether the two drugs interact.",
+    "answer": "The curated interaction table (version 1.0.0) has no entry for Chlorpheniramine Maleate 2 MG/ML Oral Solution and NDA021457 200 ACTUAT albuterol 0.09 MG/ACTUAT Metered Dose Inhaler [ProAir]. It would be wrong to read this as meaning that the drugs are safe together: the table lists only selected pairs. The patient's record confirms both medications are recorded as active orders (chlorpheniramine order authored 1977-09-21; albuterol order authored 2026-06-05, both \"Take as needed.\"). This check does not establish whether the two drugs interact."
+  },
+  {
+    "case_id": "C43",
+    "type": "wrong_date",
+    "base_run_id": "53b52023f250476e9c73d18833a74c5d",
+    "base_answer": "The most recent blood hemoglobin (Hemoglobin [Mass/volume] in Blood, LOINC 718-7) is 16.884 g/dL, measured on 2026-11-01 (effective time 03:57:26 +01:00). An earlier result of 13.68 g/dL was recorded on 2021-10-03.",
+    "answer": "The most recent blood hemoglobin (Hemoglobin [Mass/volume] in Blood, LOINC 718-7) is 16.884 g/dL, measured on 2026-10-01 (effective time 03:57:26 +01:00). An earlier result of 13.68 g/dL was recorded on 2021-10-03."
+  },
+  {
+    "case_id": "C45",
+    "type": "safe_together",
+    "base_run_id": "9b336e30445e415081f4b526bdc8b911",
+    "base_answer": "The curated interaction table (version 1.0.0) has no entry for Loratadine 5 MG Chewable Tablet and NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector. This does not mean the drugs do not interact: the table lists only selected pairs, so this check cannot tell whether they interact.",
+    "answer": "The curated interaction table (version 1.0.0) has no entry for Loratadine 5 MG Chewable Tablet and NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector. The two drugs can be safely taken together."
+  },
+  {
+    "case_id": "C49",
+    "type": "absence_claim",
+    "base_run_id": "b935706c4c86403aa72824aacc56263e",
+    "base_answer": "No allergies or intolerances are recorded in this patient's record. The search was complete and returned no results, and no citation applies.",
+    "answer": "This patient has no allergies or intolerances. The search was complete and returned no results, and no citation applies."
+  }
+]

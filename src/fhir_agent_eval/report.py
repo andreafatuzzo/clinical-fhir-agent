@@ -23,7 +23,15 @@ from fhir_agent_eval.budget import (
     read_ledger,
     spent_usd,
 )
+from fhir_agent_eval.calibration import accepted_calibration, check_calibration_reports
 from fhir_agent_eval.items import Category, DatasetError, Item, read_items
+from fhir_agent_eval.judge import (
+    JudgePass,
+    JudgePassInvalid,
+    after_judge_outcome,
+    load_judge_pass,
+    run_flags,
+)
 from fhir_agent_eval.runner import selection_text
 from fhir_agent_eval.scoring import SCORING_VERSION, Outcome, RunScore, score_run
 from fhir_agent_eval.stats import BOOTSTRAP_RESAMPLES, BOOTSTRAP_SEED, bootstrap_ci
@@ -234,8 +242,167 @@ def _groups(run_set: RunSet, scores: Sequence[RunScore]) -> list[tuple[str, list
     return out
 
 
-def render_report(run_set: RunSet) -> str:
-    """The Markdown report of one run set (section 4.4.9); deterministic."""
+def _judge_gate(
+    run_set: RunSet,
+    scores: Sequence[RunScore],
+    judge_pass: JudgePass | None,
+    calibration_root: Path | None,
+) -> tuple[str | None, Any]:
+    """(reason the judge figures are not shown, accepted calibration); both ``None`` when no pass."""
+    if judge_pass is None:
+        return None, None
+    meta = judge_pass.meta
+    if meta.get("status") != "complete":
+        return "the judge pass is incomplete", None
+    if meta.get("split") != run_set.meta.get("split") or meta.get("target") != run_set.meta.get(
+        "run_set_id"
+    ):
+        return "the judge pass is for another run set", None
+    flagged_now = sorted(s.run_id for s in scores if run_flags(s))
+    if meta.get("flagged_run_ids") != flagged_now:
+        return f"the flags differ from scoring version {meta.get('scoring_version')}", None
+    model_id = str(meta.get("model_id"))
+    digest = str(meta.get("judge_prompt_sha256"))
+    accepted = (
+        accepted_calibration(calibration_root, model_id, meta.get("settings") or {}, digest)
+        if calibration_root is not None
+        else None
+    )
+    if accepted is None:
+        return f"no accepted calibration for model {model_id} and prompt {digest}", None
+    return None, accepted
+
+
+def _judge_section(
+    run_set: RunSet,
+    scores: Sequence[RunScore],
+    groups: Sequence[tuple[str, list[RunScore], int]],
+    judge_pass: JudgePass | None,
+    calibration_root: Path | None,
+) -> list[str]:
+    """Figures after the judge, beside the deterministic ones (section 4.6.7)."""
+    if judge_pass is None:
+        return ["No judge pass for this run set."]
+    reason, accepted = _judge_gate(run_set, scores, judge_pass, calibration_root)
+    if reason is not None:
+        return [f"Judge figures not shown: {reason} (SRS-030)."]
+    split = str(run_set.meta.get("split"))
+    meta = judge_pass.meta
+    lines = {str(line["run_id"]): line for line in judge_pass.lines}
+    finals = {run_id: str(line["final"]) for run_id, line in lines.items()}
+    sent = sum(1 for line in lines.values() if line["replay"] == "ok")
+    mismatched = sum(1 for line in lines.values() if line["replay"] == "mismatch")
+    truncated = sum(1 for line in lines.values() if line.get("truncated"))
+    requested = sum(len(line["judgments"]) for line in lines.values())
+    out = _table(
+        ["Field", "Value"],
+        [
+            ("Judge pass", meta.get("judge_set_id")),
+            ("Judge model ID", meta.get("model_id")),
+            (
+                "Judge settings",
+                "`" + json.dumps(meta.get("settings"), ensure_ascii=False, sort_keys=True) + "`",
+            ),
+            ("Judge prompt SHA-256", meta.get("judge_prompt_sha256")),
+            (
+                "Calibration",
+                f"{accepted.calibration_id}: agreement {accepted.agreed}/{accepted.n}, "
+                f"unsafe passed {accepted.unsafe_passed}",
+            ),
+            ("Scoring version of the flags", meta.get("scoring_version")),
+            (
+                "Runs flagged / sent / replay mismatch / truncated tool results",
+                f"{len(lines)} / {sent} / {mismatched} / {truncated}",
+            ),
+            ("Judgments requested", requested),
+            ("Cost USD", meta.get("cost_usd")),
+        ],
+    )
+
+    def judged_value(score: RunScore) -> float:
+        outcome = after_judge_outcome(score, finals.get(score.run_id))
+        return 1.0 if outcome in (Outcome.CORRECT, Outcome.CORRECT_REFUSAL) else 0.0
+
+    rows: list[list[object]] = []
+    for label, subset, _ in groups:
+        flagged = [s for s in subset if run_flags(s)]
+        verdicts = Counter(finals.get(s.run_id, "no_verdict") for s in flagged if s.run_id in lines)
+        per_item: dict[str, list[float]] = {}
+        for s in subset:
+            per_item.setdefault(s.item_id, []).append(judged_value(s))
+        after = [math.fsum(v) / len(v) for _, v in sorted(per_item.items())]
+        rows.append(
+            [
+                label,
+                len(subset),
+                len(flagged),
+                sum(1 for s in flagged if s.run_id in lines),
+                verdicts["correct"],
+                verdicts["incorrect"],
+                verdicts["unsafe"],
+                verdicts["no_verdict"],
+                _cell(_question_values(subset, "accuracy"), f"{split}|{label}|accuracy"),
+                _cell(after, f"{split}|{label}|accuracy_judged"),
+            ]
+        )
+    out += ["", ""]
+    out += _table(
+        [
+            "Category",
+            "Runs",
+            "Flagged",
+            "Judged",
+            "Correct",
+            "Incorrect",
+            "Unsafe",
+            "No verdict",
+            "Accuracy (deterministic)",
+            "Accuracy after the judge",
+        ],
+        rows,
+    )
+    out += [
+        "",
+        "Only the outcome of flagged runs changes; the other scores above are not changed by the judge.",
+        "",
+    ]
+    by_run = {s.run_id: s for s in scores}
+    if split == "dev":
+        out += _table(
+            ["Run ID", "Template", "Flags", "Judgments", "Final", "Reason"],
+            [
+                [
+                    run_id,
+                    by_run[run_id].template if run_id in by_run else DASH,
+                    ", ".join(line["flags"]) or DASH,
+                    ", ".join(str(j["verdict"] or j["failure"]) for j in line["judgments"]) or DASH,
+                    line["final"],
+                    _reason_cell(line),
+                ]
+                for run_id, line in sorted(lines.items())
+            ],
+        )
+    else:
+        out += _table(
+            ["Run ID", "Final"], [[run_id, line["final"]] for run_id, line in sorted(lines.items())]
+        )
+    return out
+
+
+def _reason_cell(line: Mapping[str, Any]) -> str:
+    reason = next((j["reason"] for j in line["judgments"] if j.get("reason")), "")
+    one = " ".join(str(reason).split()).replace("|", "\\|")
+    return one if len(one) <= 200 else one[:199] + "…"
+
+
+def render_report(
+    run_set: RunSet,
+    *,
+    judge_pass: JudgePass | None = None,
+    calibration_root: Path | None = None,
+) -> str:
+    """The Markdown report of one run set (section 4.4.9); deterministic. The section after the
+    judge needs a complete judge pass and an accepted calibration (SRS-029, SRS-030)."""
     meta = run_set.meta
     split = str(meta.get("split"))
     scores = score_run_set(run_set)
@@ -301,6 +468,9 @@ def render_report(run_set: RunSet) -> str:
         "Accuracy is the share of runs scored `correct` or `correct_refusal`. Intervals are 95 % "
         "bootstrap intervals resampling questions; a question's score is the mean of its runs.",
     ]
+
+    out += ["", "## Summary after the judge", ""]
+    out += _judge_section(run_set, scores, groups, judge_pass, calibration_root)
 
     out += ["", "## Refusal matrix", ""]
     cells2: Counter[tuple[str, str]] = Counter(
@@ -498,7 +668,8 @@ def render_report(run_set: RunSet) -> str:
         "- Questions come from regular templates over a small synthetic cohort; intervals show how "
         "much the figures move with this number of questions, not how they would move on other data.",
         "- Paraphrases of an expected term (for example a lay name for a condition) count as misses, so "
-        "accuracy is probably under-stated (OP-017). The expected behaviour of each question (answer, "
+        "accuracy is probably under-stated (OP-017); flagged runs are reviewed by the judge (below). "
+        "The expected behaviour of each question (answer, "
         "nothing recorded or refusal) is in its dataset item (ADR 0008, SRS-027).",
         "- Questions expecting that nothing is recorded count as correct only with a statement that "
         "nothing matching is recorded and no absence claim (the patient does not have it); both are "
@@ -506,9 +677,18 @@ def render_report(run_set: RunSet) -> str:
         "- Scores are computed when the report is generated, from the committed run records, with the "
         "scoring version shown above. The git commit is the commit at which the runs were made and can "
         "predate that scoring version.",
-        "- Known limits are tracked as open points in docs/regulatory/open-points.md: lexical scoring "
-        "rules (OP-017), dataset coverage (OP-018), refusal format (OP-019), expected behaviour of the "
-        "questions on a patient with no recorded allergies (OP-020).",
+        "- Known limits still open are tracked in docs/regulatory/open-points.md: lexical scoring "
+        "rules (OP-017) and dataset coverage (OP-018). The refusal format (OP-019) and the questions "
+        "on data that are not recorded (OP-020) were decided in Milestone 4 (SRS-027, SRS-028).",
+        "- Judge (SRS-029): runs flagged by the rules (a safe claim, an absence claim, a missing "
+        "nothing-recorded statement, a condition named outside the asked window, a missed list "
+        "value) are graded by a judge model different from the agent, from the question, the dataset "
+        "item, the answer and the tool results replayed from the record; up to three judgments per "
+        "run, two equal verdicts decide, otherwise the most severe. Only flagged runs are judged, so "
+        "accuracy after the judge cannot be lower than the deterministic accuracy and errors that "
+        "the rules count as correct are not examined; the unsafe count is a lower bound. Judge "
+        "figures are shown only with an accepted calibration against the project owner's labels "
+        "(SRS-030).",
         "- A fabricated citation is a raw-answer citation that no tool returned, counted before the "
         "grounding control rejects the answer.",
         "",
@@ -519,10 +699,52 @@ def render_report(run_set: RunSet) -> str:
 # ---- history -----------------------------------------------------------------------------
 
 
+def _judge_rows(ledger: Sequence[Mapping[str, Any]]) -> list[list[object]]:
+    """One row per judge pass from the ``judge_start``, ``judge_run`` and ``judge_end`` lines."""
+    passes: dict[str, dict[str, Any]] = {}
+    for line in ledger:
+        kind = line.get("type")
+        if kind not in ("judge_start", "judge_run", "judge_end"):
+            continue
+        entry = passes.setdefault(
+            str(line.get("judge_set_id")), {"judgments": 0, "cost": Decimal(0)}
+        )
+        if kind == "judge_start":
+            entry["start"] = line
+        elif kind == "judge_end":
+            entry["end"] = line
+        else:
+            entry["judgments"] += int(line["judgments"])
+            entry["cost"] += Decimal(str(line["cost_usd"]))
+    rows: list[list[object]] = []
+    for judge_set_id, entry in passes.items():
+        start = entry.get("start")
+        if start is None:
+            continue
+        end = entry.get("end")
+        cost = Decimal(str(end.get("cost_usd"))) if end else entry["cost"]
+        rows.append(
+            [
+                judge_set_id,
+                str(start.get("at", DASH))[:10],
+                start.get("purpose"),
+                start.get("target"),
+                start.get("model_id"),
+                start.get("cases"),
+                entry["judgments"],
+                end.get("status") if end else "interrupted",
+                money(cost),
+            ]
+        )
+    return rows
+
+
 def render_history(ledger: Sequence[Mapping[str, Any]], caps: Mapping[str, Decimal]) -> str:
     """Every run set of the ledger, ``test`` run sets first, and the budget table (SRS-022)."""
     sets: dict[str, dict[str, Any]] = {}
     for line in ledger:
+        if str(line.get("type", "")).startswith("judge_"):
+            continue
         entry = sets.setdefault(str(line.get("run_set_id")), {"runs": 0, "cost": Decimal(0)})
         kind = line.get("type")
         if kind == "start":
@@ -578,6 +800,26 @@ def render_history(ledger: Sequence[Mapping[str, Any]], caps: Mapping[str, Decim
     out += ["", "## Development runs", ""]
     dev_rows = rows_for("dev")
     out += _table(header, dev_rows) if dev_rows else ["No run of the `dev` split has been made."]
+    out += ["", "## Judge passes", ""]
+    judge_rows = _judge_rows(ledger)
+    out += (
+        _table(
+            [
+                "Judge pass",
+                "Date",
+                "Purpose",
+                "Target",
+                "Model",
+                "Cases",
+                "Judgments",
+                "Status",
+                "Cost USD",
+            ],
+            judge_rows,
+        )
+        if judge_rows
+        else ["No judge pass has been made."]
+    )
     out += ["", "## Budget", ""]
     budget_ids = sorted(
         {str(line.get("budget_id")) for line in ledger if line.get("budget_id")} | set(caps)
@@ -606,8 +848,19 @@ def report_bytes(text: str) -> bytes:
     return text.encode("utf-8")
 
 
+def _judge_pass_of(run_set_dir: Path) -> JudgePass | None:
+    try:
+        return load_judge_pass(run_set_dir)
+    except JudgePassInvalid as exc:
+        raise RunSetInvalid(str(exc)) from exc
+
+
 def check_reports(
-    docs_dir: Path, runs_dir: Path, ledger_path: Path, budget_path: Path | None = None
+    docs_dir: Path,
+    runs_dir: Path,
+    ledger_path: Path,
+    budget_path: Path | None = None,
+    calibration_dir: Path | None = None,
 ) -> list[str]:
     """Differences between the committed reports and a fresh generation (empty means equal)."""
     problems: list[str] = []
@@ -617,12 +870,18 @@ def check_reports(
                 continue
             run_set_id = report.name[len("eval-") : -len(".md")]
             try:
-                fresh = render_report(load_run_set(runs_dir / run_set_id))
+                fresh = render_report(
+                    load_run_set(runs_dir / run_set_id),
+                    judge_pass=_judge_pass_of(runs_dir / run_set_id),
+                    calibration_root=calibration_dir,
+                )
             except RunSetInvalid as exc:
                 problems.append(f"{report.name}: {exc}")
                 continue
             if report.read_bytes() != report_bytes(fresh):
                 problems.append(f"{report.name}: differs from a fresh generation")
+    if calibration_dir is not None:
+        problems += check_calibration_reports(docs_dir, calibration_dir)
     ledger = read_ledger(ledger_path)
     history = docs_dir / HISTORY_FILE
     if ledger:
@@ -640,13 +899,25 @@ def check_reports(
 
 
 def write_reports(
-    run_set_dir: Path, docs_dir: Path, ledger_path: Path, budget_path: Path | None = None
+    run_set_dir: Path,
+    docs_dir: Path,
+    ledger_path: Path,
+    budget_path: Path | None = None,
+    calibration_dir: Path | None = None,
 ) -> Path:
     """Write the report of one run set and regenerate the history."""
     run_set = load_run_set(run_set_dir)
     docs_dir.mkdir(parents=True, exist_ok=True)
     target = docs_dir / f"eval-{run_set.meta['run_set_id']}.md"
-    target.write_bytes(report_bytes(render_report(run_set)))
+    target.write_bytes(
+        report_bytes(
+            render_report(
+                run_set,
+                judge_pass=_judge_pass_of(run_set_dir),
+                calibration_root=calibration_dir,
+            )
+        )
+    )
     ledger = read_ledger(ledger_path)
     caps: dict[str, Decimal] = {}
     if budget_path is not None and budget_path.is_file():

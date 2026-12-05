@@ -182,12 +182,13 @@ def append_ledger(path: Path, line: Mapping[str, Any]) -> None:
 
 
 def spent_usd(ledger: Sequence[Mapping[str, Any]], budget_id: str) -> Decimal:
-    """Sum of ``cost_usd`` of the ``question`` lines of one budget."""
+    """Sum of ``cost_usd`` of the ``question`` and ``judge_run`` lines of one budget: one budget
+    covers the agent and the judge (SRS-029)."""
     return sum(
         (
             Decimal(str(line["cost_usd"]))
             for line in ledger
-            if line.get("type") == "question" and line.get("budget_id") == budget_id
+            if line.get("type") in ("question", "judge_run") and line.get("budget_id") == budget_id
         ),
         Decimal(0),
     )

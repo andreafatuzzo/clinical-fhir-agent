@@ -33,3 +33,14 @@ def bootstrap_ci(
         math.fsum(values[rng.randrange(n)] for _ in range(n)) / n for _ in range(resamples)
     )
     return mean, draws[math.floor(0.025 * resamples)], draws[math.ceil(0.975 * resamples) - 1]
+
+
+def wilson_interval(successes: int, n: int, *, z: float = 1.96) -> tuple[float, float]:
+    """95 % Wilson score interval of a proportion (SRS-030, calibration report)."""
+    if n <= 0 or not 0 <= successes <= n:
+        raise ValueError("wilson_interval needs 0 <= successes <= n and n > 0")
+    p = successes / n
+    denominator = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denominator
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denominator
+    return max(0.0, centre - half), min(1.0, centre + half)
